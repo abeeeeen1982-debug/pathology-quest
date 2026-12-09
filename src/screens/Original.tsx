@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Check, ChevronLeft, Eye, FileText, Shuffle, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronLeft, Eye, FileText, Shuffle, SkipForward, X } from 'lucide-react'
 import { CATEGORIES } from '../data/questions'
 import { ORIG60, R6, R7, KO, type KoQ, type OrigQ, type R7Q } from '../data/original'
 import { shuffle } from '../lib/store'
@@ -178,7 +178,61 @@ function Menu({ onBack, onList, onP60, onMc, onKo }: { onList: () => void; onBac
   )
 }
 
-function Header({ title, idx, total, onExit }: { title: string; idx: number; total: number; onExit: () => void }) {
+function useQueue<T>(list: T[], onDone: (ok: number, total: number) => void) {
+  const [items, setItems] = useState(list)
+  const [idx, setIdx] = useState(0)
+  const [skipped, setSkipped] = useState<T[]>([])
+  const [gate, setGate] = useState(false)
+  const total = list.length
+  const step = (nok: number, sk: T[]) => {
+    if (idx + 1 < items.length) return setIdx(idx + 1)
+    if (sk.length) {
+      setSkipped(sk)
+      return setGate(true)
+    }
+    onDone(nok, total)
+  }
+  const remaining = gate ? skipped.length : items.length - idx + skipped.length
+  return {
+    q: items[idx],
+    done: total - remaining,
+    total,
+    gate,
+    skippedN: skipped.length,
+    next: (nok: number) => step(nok, skipped),
+    skip: (nok: number) => {
+      const sk = [...skipped, items[idx]]
+      setSkipped(sk)
+      step(nok, sk)
+    },
+    solveSkipped: () => {
+      setItems([...skipped, ...(gate ? [] : items.slice(idx))])
+      setIdx(0)
+      setSkipped([])
+      setGate(false)
+    },
+  }
+}
+
+function Gate({ n, onSolve, onFinish }: { n: number; onSolve: () => void; onFinish: () => void }) {
+  return (
+    <div className="flex h-full flex-col items-center justify-center px-6 text-center safe-top safe-bottom">
+      <div className="text-5xl">⏭️</div>
+      <h2 className="mt-3 text-xl font-black">飛ばした問題が {n}問 あります</h2>
+      <p className="mt-1 text-sm text-slate-300">まとめて解きますか?</p>
+      <div className="mt-6 grid w-full max-w-xs gap-2.5">
+        <button onClick={onSolve} className="card-btn rounded-2xl bg-amber-400 py-3.5 font-black text-[#3b2600]">
+          飛ばした{n}問を解く
+        </button>
+        <button onClick={onFinish} className="card-btn rounded-2xl border border-white/20 bg-white/5 py-3.5 font-bold">
+          このまま終了する
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function Header({ title, idx, total, onExit, skipN, onSolve }: { title: string; idx: number; total: number; onExit: () => void; skipN?: number; onSolve?: () => void }) {
   return (
     <div className="px-4 pb-2 safe-top">
       <div className="flex items-center gap-2">
@@ -186,8 +240,13 @@ function Header({ title, idx, total, onExit }: { title: string; idx: number; tot
           <ChevronLeft size={18} />
         </button>
         <div className="min-w-0 flex-1 truncate text-xs font-bold text-emerald-300">{title}</div>
+        {!!skipN && onSolve && (
+          <button onClick={onSolve} className="card-btn rounded-lg bg-amber-400 px-2 py-1 text-[11px] font-black text-[#3b2600]">
+            飛ばした{skipN}問を解く
+          </button>
+        )}
         <div className="text-xs font-bold tabular-nums">
-          {idx + 1}/{total}
+          {Math.min(idx + 1, total)}/{total}
         </div>
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-black/40">
@@ -199,10 +258,10 @@ function Header({ title, idx, total, onExit }: { title: string; idx: number; tot
 
 function Player60({ list, store, onExit, onDone }: { list: OrigQ[]; store: Store; onExit: () => void; onDone: (ok: number, total: number) => void }) {
   const { save, record } = store
-  const [idx, setIdx] = useState(0)
   const [shown, setShown] = useState(false)
   const [okCount, setOk] = useState(0)
-  const q = list[idx]
+  const Q = useQueue(list, onDone)
+  const q = Q.q
   const meta = CATEGORIES[q.cat - 1]
 
   const grade = (ok: boolean) => {
@@ -210,15 +269,19 @@ function Player60({ list, store, onExit, onDone }: { list: OrigQ[]; store: Store
     sfx(ok ? 'correct' : 'wrong', save.settings.sound)
     vibrate(ok ? 20 : [50, 40, 70])
     const nok = okCount + (ok ? 1 : 0)
-    if (idx + 1 >= list.length) return onDone(nok, list.length)
     setOk(nok)
-    setIdx(idx + 1)
     setShown(false)
+    Q.next(nok)
   }
+  const skip = () => {
+    setShown(false)
+    Q.skip(okCount)
+  }
+  if (Q.gate) return <Gate n={Q.skippedN} onSolve={Q.solveSkipped} onFinish={() => onDone(okCount, Q.total)} />
 
   return (
     <div className="flex h-full flex-col">
-      <Header title={`確認練習問題(原文)`} idx={idx} total={list.length} onExit={onExit} />
+      <Header title={`確認練習問題(原文)`} idx={Q.done} total={Q.total} onExit={onExit} skipN={Q.skippedN} onSolve={Q.solveSkipped} />
       <div className="flex-1 overflow-y-auto px-4 pb-4">
         <div className="mb-2 flex items-center gap-1.5">
           <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-bold">Q{String(q.id).padStart(2, '0')}</span>
@@ -246,9 +309,14 @@ function Player60({ list, store, onExit, onDone }: { list: OrigQ[]; store: Store
             </div>
           </div>
         ) : (
-          <button onClick={() => setShown(true)} className="card-btn mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-red-600 py-4 text-lg font-black">
-            <Eye size={20} /> 答えを見る
-          </button>
+          <>
+            <button onClick={() => setShown(true)} className="card-btn mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-red-600 py-4 text-lg font-black">
+              <Eye size={20} /> 答えを見る
+            </button>
+            <button onClick={skip} className="card-btn mt-2.5 flex w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/5 py-3 text-sm font-bold">
+              <SkipForward size={16} /> 飛ばして次へ
+            </button>
+          </>
         )}
       </div>
 
@@ -268,10 +336,10 @@ function Player60({ list, store, onExit, onDone }: { list: OrigQ[]; store: Store
 
 function PlayerMC({ title, list, store, onExit, onDone }: { title: string; list: R7Q[]; store: Store; onExit: () => void; onDone: (ok: number, total: number) => void }) {
   const { save, update } = store
-  const [idx, setIdx] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
   const [okCount, setOk] = useState(0)
-  const q = list[idx]
+  const Q = useQueue(list, onDone)
+  const q = Q.q
   const answered = picked !== null
   const correct = answered && picked === q.answer
 
@@ -285,14 +353,18 @@ function PlayerMC({ title, list, store, onExit, onDone }: { title: string; list:
     vibrate(ok ? 20 : [50, 40, 70])
   }
   const next = () => {
-    if (idx + 1 >= list.length) return onDone(okCount, list.length)
-    setIdx(idx + 1)
     setPicked(null)
+    Q.next(okCount)
   }
+  const skip = () => {
+    setPicked(null)
+    Q.skip(okCount)
+  }
+  if (Q.gate) return <Gate n={Q.skippedN} onSolve={Q.solveSkipped} onFinish={() => onDone(okCount, Q.total)} />
 
   return (
     <div className="flex h-full flex-col">
-      <Header title={title + '(原文)'} idx={idx} total={list.length} onExit={onExit} />
+      <Header title={title + '(原文)'} idx={Q.done} total={Q.total} onExit={onExit} skipN={Q.skippedN} onSolve={Q.solveSkipped} />
       <div className="flex-1 overflow-y-auto px-4 pb-4">
         <div className="mb-2">
           <span className="rounded-md bg-sky-600 px-2 py-0.5 text-[11px] font-black">問題{q.no}</span>
@@ -333,13 +405,15 @@ function PlayerMC({ title, list, store, onExit, onDone }: { title: string; list:
         )}
       </div>
       <div className="px-4 pt-2 safe-bottom">
-        <button
-          onClick={next}
-          disabled={!answered}
-          className={`card-btn flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-lg font-black ${answered ? 'bg-gradient-to-r from-emerald-500 to-emerald-400 text-[#04231a]' : 'bg-white/10 text-white/30'}`}
-        >
-          {idx + 1 >= list.length ? '結果を見る' : '次へ'} <ArrowRight size={20} />
-        </button>
+        {answered ? (
+          <button onClick={next} className="card-btn flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-400 py-4 text-lg font-black text-[#04231a]">
+            次へ <ArrowRight size={20} />
+          </button>
+        ) : (
+          <button onClick={skip} className="card-btn flex w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/5 py-4 text-base font-bold">
+            <SkipForward size={18} /> 飛ばして次へ
+          </button>
+        )}
       </div>
     </div>
   )
@@ -347,10 +421,10 @@ function PlayerMC({ title, list, store, onExit, onDone }: { title: string; list:
 
 function PlayerKo({ list, store, onExit, onDone }: { list: KoQ[]; store: Store; onExit: () => void; onDone: (ok: number, total: number) => void }) {
   const { save, update } = store
-  const [idx, setIdx] = useState(0)
   const [picked, setPicked] = useState<boolean | null>(null)
   const [okCount, setOk] = useState(0)
-  const q = list[idx]
+  const Q = useQueue(list, onDone)
+  const q = Q.q
   const answered = picked !== null
   const correct = answered && picked === q.ok
 
@@ -364,14 +438,18 @@ function PlayerKo({ list, store, onExit, onDone }: { list: KoQ[]; store: Store; 
     vibrate(ok ? 20 : [50, 40, 70])
   }
   const next = () => {
-    if (idx + 1 >= list.length) return onDone(okCount, list.length)
-    setIdx(idx + 1)
     setPicked(null)
+    Q.next(okCount)
   }
+  const skip = () => {
+    setPicked(null)
+    Q.skip(okCount)
+  }
+  if (Q.gate) return <Gate n={Q.skippedN} onSolve={Q.solveSkipped} onFinish={() => onDone(okCount, Q.total)} />
 
   return (
     <div className="flex h-full flex-col">
-      <Header title="小テスト(〇×・原文)" idx={idx} total={list.length} onExit={onExit} />
+      <Header title="小テスト(〇×・原文)" idx={Q.done} total={Q.total} onExit={onExit} skipN={Q.skippedN} onSolve={Q.solveSkipped} />
       <div className="flex-1 overflow-y-auto px-4 pb-4">
         <div className="mb-2">
           <span className="rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-black">
@@ -411,13 +489,15 @@ function PlayerKo({ list, store, onExit, onDone }: { list: KoQ[]; store: Store; 
         )}
       </div>
       <div className="px-4 pt-2 safe-bottom">
-        <button
-          onClick={next}
-          disabled={!answered}
-          className={`card-btn flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-lg font-black ${answered ? 'bg-gradient-to-r from-emerald-500 to-emerald-400 text-[#04231a]' : 'bg-white/10 text-white/30'}`}
-        >
-          {idx + 1 >= list.length ? '結果を見る' : '次へ'} <ArrowRight size={20} />
-        </button>
+        {answered ? (
+          <button onClick={next} className="card-btn flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-400 py-4 text-lg font-black text-[#04231a]">
+            次へ <ArrowRight size={20} />
+          </button>
+        ) : (
+          <button onClick={skip} className="card-btn flex w-full items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/5 py-4 text-base font-bold">
+            <SkipForward size={18} /> 飛ばして次へ
+          </button>
+        )}
       </div>
     </div>
   )
