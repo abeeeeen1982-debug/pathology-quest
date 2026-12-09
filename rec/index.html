@@ -36,6 +36,7 @@
       .note { font-size: 11px; color: #9fb3cc; line-height: 1.6; }
       .warn { font-size: 12px; background: rgba(245,158,11,.14); border: 1px solid rgba(245,158,11,.5); border-radius: 12px; padding: 8px 10px; line-height: 1.6; margin-bottom: 12px; }
       h2 { font-size: 14px; margin: 18px 0 8px; font-weight: 900; color: #7dd3fc; }
+      .sall { font: inherit; font-size: 12px; font-weight: 800; border: 0; border-radius: 999px; padding: 8px 14px; background: #38bdf8; color: #04202e; margin-bottom: 10px; }
       .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
       .tabs button, .chips button { font: inherit; font-size: 12px; font-weight: 800; border: 0; border-radius: 999px; padding: 7px 14px; background: rgba(255,255,255,.1); color: #e8f1fb; }
       .tabs button { flex: 1; } .tabs button.on { background: #38bdf8; color: #04202e; }
@@ -73,6 +74,7 @@
       <div class="tabs"><button id="tab-recent" class="on">最近</button><button id="tab-arch">📦 アーカイブ</button></div>
       <input type="text" id="q" placeholder="タイトル・文字起こし・要約から検索" />
       <div class="chips" id="chips"></div>
+      <button class="sall" id="saveall">💾 要約をまとめてファイルに保存</button>
       <div id="list"><p class="note">読み込み中…</p></div>
     </div>
 
@@ -190,6 +192,25 @@
           });
         }
 
+        // ---- 要約の書き出し(テキスト) ----
+        function aiText(r) {
+          var a = r.ai, d = new Date(r.created), L = ['【' + r.title + '】' + d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(), '', '■ 要約', a.summary];
+          if (a.keywords && a.keywords.length) { L.push('', '■ 重要語'); a.keywords.forEach(function (k) { L.push('・' + k.term + ':' + k.desc); }); }
+          if (a.questions && a.questions.length) { L.push('', '■ 練習問題'); a.questions.forEach(function (x, n) { L.push('問' + (n + 1) + '. ' + x.q); x.choices.forEach(function (c, i) { L.push('  ' + '①②③④'.charAt(i) + ' ' + c); }); L.push('  答え:' + '①②③④'.charAt(x.answer - 1) + ' ' + (x.explain || ''), ''); }); }
+          return L.join('\n');
+        }
+        function saveFile(name, text) {
+          var u = URL.createObjectURL(new Blob(['\ufeff' + text], { type: 'text/plain;charset=utf-8' })), a = document.createElement('a');
+          a.href = u; a.download = name.replace(/[\\/:*?"<>|]/g, '-') + '.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 3000);
+        }
+        $('saveall').onclick = function () {
+          tx('readonly', function (st) { return st.getAll(); }).then(function (all) {
+            all = all.filter(function (r) { return r.ai; }).sort(function (x, y) { return y.created - x.created; });
+            if (!all.length) { alert('保存できる要約がまだありません。'); return; }
+            saveFile('録音要約まとめ', all.map(aiText).join('\n\n==========\n\n'));
+          });
+        };
+
         function render() {
           chips();
           urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = [];
@@ -207,13 +228,13 @@
             if (!all.length) { box.innerHTML = '<p class="note">' + (tab === 'arch' ? 'アーカイブは空です。' : '該当する録音がありません。') + '</p>'; return; }
             box.innerHTML = '';
             all.forEach(function (r) {
-              var url = URL.createObjectURL(r.blob); urls.push(url);
+              var url = r.blob ? URL.createObjectURL(r.blob) : ''; if (url) urls.push(url);
               var ext = /mp4/.test(r.mime) ? 'm4a' : /ogg/.test(r.mime) ? 'ogg' : 'webm';
               var el = document.createElement('div'); el.className = 'item';
               var ai = r.ai;
               el.innerHTML = '<div class="t">' + esc(r.title) + (ai ? '<span class="tag">要約済み' + (ai.questions && ai.questions.length ? '・問題' + ai.questions.length : '') + '</span>' : '') + '</div><div class="m">' + mmss(r.duration) + ' ・ ' + (r.text ? r.text.length + '文字の文字起こし' : '文字起こしなし') + '</div>' +
-                '<audio controls preload="none" src="' + url + '"></audio>' +
-                '<div class="btns"><button class="ai mk">✨ 要約と練習問題を作る</button><button class="tg">文字起こし</button><button class="ar">' + (r.archived ? '↩ 最近に戻す' : '📦 アーカイブへ') + '</button><a href="' + url + '" download="' + esc(r.title.replace(/[\\/:*?"<>|]/g, '-')) + '.' + ext + '">音声保存</a><button class="del">削除</button></div>' +
+                (url ? '<audio controls preload="none" src="' + url + '"></audio>' : '<div class="note">🎵 音声は削除済み(文字起こし・要約は保存されています)</div>') +
+                '<div class="btns"><button class="ai mk">✨ 要約と練習問題を作る</button><button class="tg">文字起こし</button><button class="ar">' + (r.archived ? '↩ 最近に戻す' : '📦 アーカイブへ') + '</button>' + (url ? '<a href="' + url + '" download="' + esc(r.title.replace(/[\\/:*?"<>|]/g, '-')) + '.' + ext + '">音声保存</a><button class="da">音声だけ削除</button>' : '') + '<button class="del">削除</button></div>' +
                 '<div class="gen" style="display:none"></div><div class="ed" style="display:none"><textarea></textarea><div class="note">編集内容は自動で保存されます。</div></div><div class="res"></div>';
               var ta = el.querySelector('textarea'); ta.value = r.text || '';
               var save = function () { return tx('readwrite', function (st) { return st.put(r); }); };
@@ -224,6 +245,11 @@
                   (ai.keywords && ai.keywords.length ? '<div class="kw">' + ai.keywords.map(function (k) { return '<b>' + esc(k.term) + '</b>:' + esc(k.desc); }).join('<br>') + '</div>' : '') +
                   (ai.questions && ai.questions.length ? '<div class="m" style="margin-top:10px">▼ 練習問題(タップで答え合わせ)</div>' + quizHtml(ai.questions) : '') +
                   (ai.raw ? '<div class="note">※ 形式を読み取れなかったため、貼り付けた文章をそのまま表示しています。</div>' : '');
+                var bar = document.createElement('div'); bar.className = 'btns';
+                bar.innerHTML = '<button class="ai cpy">📋 要約をコピー</button><button class="ai fil">💾 ファイルに保存</button>';
+                res.insertBefore(bar, res.firstChild);
+                bar.querySelector('.cpy').onclick = function (ev) { var b = ev.target; (navigator.clipboard ? navigator.clipboard.writeText(aiText(r)) : Promise.reject()).then(function () { b.textContent = 'コピーしました'; }).catch(function () { b.textContent = 'コピーできませんでした'; }); };
+                bar.querySelector('.fil').onclick = function () { saveFile(r.title + ' 要約', aiText(r)); };
                 wireQuiz(res, ai.questions || []);
               }
               el.querySelector('.tg').onclick = function () { var e = el.querySelector('.ed'); e.style.display = e.style.display === 'none' ? 'block' : 'none'; };
@@ -243,6 +269,7 @@
                   r.ai = parseAi(v); save().then(render);
                 };
               };
+              var da = el.querySelector('.da'); if (da) da.onclick = function () { if (confirm('音声だけを削除します(文字起こしと要約は残ります)。よろしいですか?')) { r.blob = null; save().then(render); } };
               el.querySelector('.ar').onclick = function () { r.archived = !r.archived; save().then(render); };
               el.querySelector('.del').onclick = function () { if (confirm('この録音(音声・文字起こし・要約)を削除しますか?')) tx('readwrite', function (st) { return st.delete(r.id); }).then(render); };
               box.appendChild(el);
