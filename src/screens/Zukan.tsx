@@ -3,6 +3,7 @@ import { Bookmark, BookmarkCheck, ChevronLeft, Eye, EyeOff, Search } from 'lucid
 import { CATEGORIES, QUESTIONS } from '../data/questions'
 import { PAST_EXAMS, SHOUTEST } from '../data/notes'
 import type { useSave } from '../lib/store'
+import { Gloss } from '../lib/Gloss'
 
 type Store = ReturnType<typeof useSave>
 type Tab = 'q' | 'short' | 'past'
@@ -125,7 +126,7 @@ export default function Zukan({ store, onBack }: { store: Store; onBack: () => v
                       {flagged ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
                     </button>
                   </div>
-                  <p className="mb-2 text-[15px] font-bold leading-relaxed">{q.q}</p>
+                  <p className="mb-2 text-[15px] font-bold leading-relaxed"><Gloss text={q.q} /></p>
                   <ul className="mb-2 space-y-1 text-[13px] text-slate-200">
                     {q.choices.map((c, i) => (
                       <li key={i}>
@@ -142,7 +143,7 @@ export default function Zukan({ store, onBack }: { store: Store; onBack: () => v
                         <div className="font-black text-emerald-300">
                           正解:{NUM[q.answer]} {q.choices[q.answer]}
                         </div>
-                        <div className="mt-1 leading-relaxed text-slate-100">{q.explain}</div>
+                        <div className="mt-1 leading-relaxed text-slate-100"><Gloss text={q.explain} /></div>
                       </>
                     ) : (
                       <div className="py-2 text-center font-black tracking-widest">タップで答えを表示</div>

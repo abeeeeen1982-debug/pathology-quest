@@ -6,6 +6,8 @@ import Quiz from './screens/Quiz'
 import Result from './screens/Result'
 import Zukan from './screens/Zukan'
 import SimpleText from './screens/SimpleText'
+import Original from './screens/Original'
+import { GlossProvider } from './lib/Gloss'
 
 type Screen =
   | { name: 'home' }
@@ -13,6 +15,7 @@ type Screen =
   | { name: 'result'; summary: Summary }
   | { name: 'zukan' }
   | { name: 'map' }
+  | { name: 'orig' }
 
 export default function App() {
   const store = useSave()
@@ -21,8 +24,9 @@ export default function App() {
   const start = (cfg: QuizConfig) => setScreen({ name: 'quiz', cfg, key: Date.now() })
 
   return (
+    <GlossProvider>
     <div className="mx-auto h-full max-w-md overflow-hidden">
-      {screen.name === 'home' && <Home store={store} onStart={start} onZukan={() => setScreen({ name: 'zukan' })} onMap={() => setScreen({ name: 'map' })} />}
+      {screen.name === 'home' && <Home store={store} onStart={start} onZukan={() => setScreen({ name: 'zukan' })} onMap={() => setScreen({ name: 'map' })} onOrig={() => setScreen({ name: 'orig' })} />}
       {screen.name === 'quiz' && (
         <Quiz
           key={screen.key}
@@ -41,8 +45,10 @@ export default function App() {
           onStart={start}
         />
       )}
+      {screen.name === 'orig' && <Original store={store} onBack={() => setScreen({ name: 'home' })} />}
       {screen.name === 'map' && <SimpleText onClose={() => setScreen({ name: 'home' })} />}
       {screen.name === 'zukan' && <Zukan store={store} onBack={() => setScreen({ name: 'home' })} />}
     </div>
+    </GlossProvider>
   )
 }

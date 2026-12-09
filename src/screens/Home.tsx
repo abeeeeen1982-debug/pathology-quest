@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookOpen, Flame, Network, RotateCcw, Settings, Skull, Swords, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react'
+import { BookOpen, FileText, Flame, Network, RotateCcw, Settings, Skull, Swords, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { CATEGORIES, QUESTIONS } from '../data/questions'
 import { TRENDS } from '../data/notes'
 import { catMastered, levelOf, levelProgress, masteryPct, revengeIds, shuffle, titleOf, XP_PER_LEVEL } from '../lib/store'
@@ -14,11 +14,13 @@ export default function Home({
   onStart,
   onZukan,
   onMap,
+  onOrig,
 }: {
   store: Store
   onStart: (c: QuizConfig) => void
   onZukan: () => void
   onMap: () => void
+  onOrig: () => void
 }) {
   const { save, update, reset } = store
   const [modal, setModal] = useState<null | 'tips' | 'settings'>(null)
@@ -117,6 +119,7 @@ export default function Home({
           disabled={revenge.length === 0}
           onClick={() => go({ mode: 'revenge', title: 'リベンジモード', ids: shuffle(revenge), monster: '🔥' })}
         />
+        <ModeBtn icon={<FileText size={22} />} color="from-[#7a4a12] to-[#c98a2b]" title="原文問題集" sub="先生の問題文そのまま(記述60問＋令和7年度)" onClick={onOrig} />
         <ModeBtn icon={<Network size={22} />} color="from-[#0b6b5a] to-[#14b89a]" title="シンプルテキスト(構造マップ)" sub="全体を俯瞰:章ごとの親子関係・つながりを一望" onClick={onMap} />
         <ModeBtn icon={<BookOpen size={22} />} color="from-[#3b3f8f] to-[#6a6fe0]" title="図鑑・復習シート" sub="全60問＋小テスト＋過去問／赤シート機能" onClick={onZukan} />
       </div>

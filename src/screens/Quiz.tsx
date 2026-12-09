@@ -3,6 +3,7 @@ import { ArrowRight, Bookmark, BookmarkCheck, Heart, Lightbulb, LogOut, MessageS
 import { QUESTIONS } from '../data/questions'
 import { helpOf } from '../data/helps'
 import SimpleText from './SimpleText'
+import { Gloss } from '../lib/Gloss'
 import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
 import type { QuizConfig, Summary } from '../lib/types'
@@ -213,7 +214,7 @@ export default function Quiz({
           ))}
         </div>
         <p className={`anim-slide mb-4 rounded-2xl border p-4 text-[17px] font-bold leading-relaxed ${q.high ? 'border-red-400/40 bg-red-950/30' : 'border-white/15 bg-white/5'}`} key={`q${idx}`}>
-          {q.q}
+          <Gloss text={q.q} />
         </p>
 
         {/* ヒント / シンプルテキスト */}
@@ -283,7 +284,7 @@ export default function Quiz({
               <div className="rounded-2xl border border-amber-300/40 bg-amber-300/10 p-3.5">
                 <div className="mb-1 text-xs font-black text-amber-300">★ 試験に出るポイント・ひっかけ対策</div>
                 <div className="mb-1 text-sm font-bold">正解:{NUM[perm.indexOf(q.answer)]} {q.choices[q.answer]}</div>
-                <p className="text-[14px] leading-relaxed text-slate-100">{q.explain}</p>
+                <p className="text-[14px] leading-relaxed text-slate-100"><Gloss text={q.explain} /></p>
               </div>
             )}
             {isExam && !correct && (

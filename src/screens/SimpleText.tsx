@@ -3,6 +3,7 @@ import { ArrowDown, ChevronLeft, Layers } from 'lucide-react'
 import { CATEGORIES, QUESTIONS } from '../data/questions'
 import { CHAPTERS, OVERVIEW, type TNode } from '../data/mapdata'
 import { helpOf, trendOf } from '../data/helps'
+import { Gloss } from '../lib/Gloss'
 
 const DEPTH_COLOR = ['border-emerald-400', 'border-sky-400', 'border-violet-400', 'border-slate-400']
 const DEPTH_DOT = ['bg-emerald-400', 'bg-sky-400', 'bg-violet-400', 'bg-slate-400']
@@ -22,7 +23,7 @@ function NodeView({ n, depth, deep, focusQ }: { n: TNode; depth: number; deep: b
       >
         <div className="flex flex-wrap items-center gap-1.5">
           <span className={`inline-block h-2 w-2 shrink-0 rounded-full ${DEPTH_DOT[d]}`} />
-          <span className={`font-bold ${depth === 0 ? 'text-[15px]' : 'text-[14px]'}`}>{n.t}</span>
+          <span className={`font-bold ${depth === 0 ? 'text-[15px]' : 'text-[14px]'}`}><Gloss text={n.t} /></span>
           {n.qs?.map((id) => (
             <span
               key={id}
@@ -33,7 +34,7 @@ function NodeView({ n, depth, deep, focusQ }: { n: TNode; depth: number; deep: b
           ))}
           {hiddenCount > 0 && <span className="rounded bg-white/10 px-1.5 py-px text-[10px] text-slate-300">＋{hiddenCount}項目</span>}
         </div>
-        {n.d && <div className="mt-0.5 text-[13px] leading-relaxed text-slate-200">{n.d}</div>}
+        {n.d && <div className="mt-0.5 text-[13px] leading-relaxed text-slate-200"><Gloss text={n.d} /></div>}
         {n.w && <div className="mt-1 rounded-md bg-red-500/15 px-2 py-1 text-[12px] font-bold leading-relaxed text-red-200">⚠ {n.w}</div>}
       </div>
       {showKids && n.c!.map((c, i) => <NodeView key={i} n={c} depth={depth + 1} deep={deep} focusQ={focusQ} />)}

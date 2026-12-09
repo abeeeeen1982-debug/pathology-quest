@@ -5,6 +5,7 @@ import { levelOf, shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
 import type { QuizConfig, Summary } from '../lib/types'
 import { sfx } from '../lib/sound'
+import { Gloss } from '../lib/Gloss'
 
 type Store = ReturnType<typeof useSave>
 
@@ -146,11 +147,11 @@ export default function Result({
               return (
                 <div key={id} className="rounded-2xl border border-red-400/30 bg-red-950/20 p-3">
                   <div className="text-[11px] font-bold text-red-300">問{String(id).padStart(2, '0')}</div>
-                  <div className="text-sm font-bold">{q.q}</div>
+                  <div className="text-sm font-bold"><Gloss text={q.q} /></div>
                   <div className="mt-1 text-sm text-emerald-300">
                     正解:{q.choices[q.answer]}
                   </div>
-                  <p className="mt-1 text-[13px] leading-relaxed text-slate-200">{q.explain}</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-slate-200"><Gloss text={q.explain} /></p>
                 </div>
               )
             })}
