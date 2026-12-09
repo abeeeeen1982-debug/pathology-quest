@@ -110,15 +110,30 @@
       .range.open { background: #10b981; color: #04231a; } .range.open small { color: #064e3b; } .range.open em { font-style: normal; font-weight: 900; }
       .kine .range.open { background: #a78bfa; color: #1b0f3a; } .kine .range.open small { color: #3b2a6b; }
       .range.soon { background: rgba(0,0,0,.25); border: 1px dashed rgba(255,255,255,.25); color: #9fb3cc; } .range.soon em { font-style: normal; }
+      .yrs { margin-top: 10px; display: grid; gap: 8px; }
+      details.year { background: rgba(0,0,0,.22); border-radius: 14px; }
+      details.year > summary { list-style: none; cursor: pointer; padding: 11px 12px; font-weight: 900; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+      details.year > summary::-webkit-details-marker { display: none; }
+      details.year > summary::before { content: '▶'; font-size: 10px; color: #9fb3cc; transition: transform .15s; }
+      details.year[open] > summary::before { transform: rotate(90deg); }
+      .cnt { margin-left: auto; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(16,185,129,.25); color: #6ee7b7; }
+      .kine .cnt { background: rgba(167,139,250,.25); color: #c4b5fd; } .cnt.soon { background: rgba(255,255,255,.1); color: #9fb3cc; }
+      details.year .ranges { padding: 0 10px 10px; }
+      .season { display: grid; gap: 4px; }
+      details.toc { background: rgba(0,0,0,.2); border-radius: 12px; }
+      details.toc > summary { cursor: pointer; padding: 8px 12px; font-size: 12px; font-weight: 800; color: #c8d6e8; }
+      details.toc ol { padding: 0 8px 8px; }
+      .recfab { position: fixed; right: max(env(safe-area-inset-right), 16px); bottom: max(env(safe-area-inset-bottom), 18px); z-index: 40; width: 58px; height: 58px; border-radius: 50%; background: #dc2626; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; text-decoration: none; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
     </style>
   </head>
   <body>
     <div class="wrap">
       <div class="kicker">STUDY QUEST</div>
       <h1>学習クエスト</h1>
-      <p class="lead">科目と試験範囲を選んでください。いまは<b>中間テスト範囲</b>です。期末テスト範囲・全範囲は順次追加していきます。学習の記録は科目ごとにこの端末へ保存されます。</p>
+      <p class="lead">科目と試験範囲を選んでください。学年(1〜3年)ごとに、前期・後期の中間/期末テスト範囲を折りたたんで並べています。いま公開中なのは<b>2年 後期 中間テスト</b>のみで、ほかは順次追加します。右下の 🎙️ で授業を録音できます。学習の記録は科目ごとにこの端末へ保存されます。</p>
 
       <div id="cards"></div>
+      <a class="recfab" href="./rec/index.html" aria-label="録音ノート">🎙️</a>
 
       <div class="logbox" id="log">
         <h3>📊 学習ログ</h3>
@@ -140,16 +155,19 @@
     <script>
       // ====== 科目・試験範囲の設定(ここに足すだけで、TOP・学習ログ・マイノート一覧に自動で出る) ======
       // 新しい科目:subjects に1件追加(code は学習ログ用の1文字。アプリ側 lib/studylog.ts の SUBJ と同じ値)
-      // 新しい試験範囲:ranges の status を 'soon' → 'open' にして href(開き先)を入れる
+      // 新しい試験範囲:years → seasons の該当シーズンに status:'open' と href(開き先)・desc(説明)を入れる(無印は「準備中」表示)
       window.SQ = {
         subjects: [
           {
             id: 'pathology', code: 'p', name: '病理学クエスト', short: '病理学', icon: '🦠', theme: 'path', color: '#34d399',
             key: 'pathology-quest-v1', total: 60,
-            ranges: [
-              { label: '中間テスト範囲', status: 'open', href: './pathology/index.html', desc: '病理学概論 全60問・6章' },
-              { label: '期末テスト範囲', status: 'soon' },
-              { label: '全範囲', status: 'soon' },
+            years: [
+              { label: '1年', seasons: [{ label: '前期 中間テスト' }, { label: '前期 期末テスト' }, { label: '後期 中間テスト' }, { label: '後期 期末テスト' }] },
+              { label: '2年', current: true, seasons: [
+                { label: '前期 中間テスト' }, { label: '前期 期末テスト' },
+                { label: '後期 中間テスト', status: 'open', href: './pathology/index.html', desc: '病理学概論 全60問・6章' },
+                { label: '後期 期末テスト' } ] },
+              { label: '3年', seasons: [{ label: '前期 中間テスト' }, { label: '前期 期末テスト' }, { label: '後期 中間テスト' }, { label: '後期 期末テスト' }] },
             ],
             chapters: [
               ['🦠', '基礎の洞窟', '病理学の基礎・疾病の分類と経過'], ['🧬', '遺伝子の迷宮', '内因・先天性異常・内分泌・免疫'],
@@ -160,10 +178,13 @@
           {
             id: 'undogaku', code: 'u', name: '運動学クエスト', short: '運動学', icon: '🦴', theme: 'kine', color: '#a78bfa', isNew: true,
             key: 'undogaku-quest-v1', total: 70,
-            ranges: [
-              { label: '中間テスト範囲', status: 'open', href: './undogaku/index.html', desc: '運動学 全70問・7章(令和6年度 過去問25問つき)' },
-              { label: '期末テスト範囲', status: 'soon' },
-              { label: '全範囲', status: 'soon' },
+            years: [
+              { label: '1年', seasons: [{ label: '前期 中間テスト' }, { label: '前期 期末テスト' }, { label: '後期 中間テスト' }, { label: '後期 期末テスト' }] },
+              { label: '2年', current: true, seasons: [
+                { label: '前期 中間テスト' }, { label: '前期 期末テスト' },
+                { label: '後期 中間テスト', status: 'open', href: './undogaku/index.html', desc: '運動学 全70問・7章(令和6年度 過去問25問つき)' },
+                { label: '後期 期末テスト' } ] },
+              { label: '3年', seasons: [{ label: '前期 中間テスト' }, { label: '前期 期末テスト' }, { label: '後期 中間テスト' }, { label: '後期 期末テスト' }] },
             ],
             chapters: [
               ['🦴', '骨と関節の洞窟', '骨の機能・骨髄・ホルモン・関節の構造'], ['💪', '筋肉の闘技場', '骨格筋・筋収縮・筋線維・運動単位'],
@@ -174,6 +195,7 @@
           },
         ],
       };
+      SQ.firstOpen = function (sub) { for (var i = 0; i < sub.years.length; i++) for (var j = 0; j < sub.years[i].seasons.length; j++) if (sub.years[i].seasons[j].status === 'open') return sub.years[i].seasons[j]; return null; };
       var ROMAN = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ'];
       function escH(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
       var host = document.getElementById('cards');
@@ -183,18 +205,21 @@
         var st = d.stats || {};
         Object.keys(st).forEach(function (k) { if (st[k] && st[k].last === true) ok++; });
         var pct = Math.min(100, Math.round(ok / sub.total * 100));
-        var open = sub.ranges.filter(function (r) { return r.status === 'open'; })[0];
-        var rangesHtml = sub.ranges.map(function (r) {
-          if (r.status === 'open') return '<a class="range open" href="' + r.href + '"><span><b>' + escH(r.label) + '</b><small>' + escH(r.desc || '') + '</small></span><em>はじめる ▶</em></a>';
-          return '<div class="range soon"><span><b>' + escH(r.label) + '</b><small>準備中(順次追加)</small></span><em>🔒</em></div>';
-        }).join('');
+        var open = SQ.firstOpen(sub);
         var chHtml = sub.chapters.map(function (c, i) { return '<li><span class="no">' + ROMAN[i] + '</span><span class="mon">' + c[0] + '</span><div>' + escH(c[1]) + '<span class="sm">' + escH(c[2]) + '</span></div></li>'; }).join('');
+        var yearsHtml = sub.years.map(function (y) {
+          var nOpen = y.seasons.filter(function (z) { return z.status === 'open'; }).length;
+          var seasons = y.seasons.map(function (z) {
+            if (z.status === 'open') return '<div class="season"><a class="range open" href="' + z.href + '"><span><b>' + escH(z.label) + '</b><small>' + escH(z.desc || '') + '</small></span><em>はじめる ▶</em></a>' +
+              '<details class="toc"><summary>この範囲の目次(全' + sub.chapters.length + '章)</summary><ol>' + chHtml + '</ol></details></div>';
+            return '<div class="range soon"><span><b>' + escH(z.label) + '</b><small>準備中(順次追加)</small></span><em>🔒</em></div>';
+          }).join('');
+          return '<details class="year"' + (y.current ? ' open' : '') + '><summary>' + escH(y.label) + (nOpen ? '<span class="cnt">' + nOpen + '範囲 公開中</span>' : '<span class="cnt soon">準備中</span>') + '</summary><div class="ranges">' + seasons + '</div></details>';
+        }).join('');
         host.insertAdjacentHTML('beforeend',
-          '<div class="card ' + sub.theme + '"><div class="head"><div class="icon">' + sub.icon + '</div><div><div class="title">' + escH(sub.name) + (sub.isNew ? '<span class="badge">NEW</span>' : '') + '</div><div class="sub">試験範囲ごとに学習できます</div></div></div>' +
+          '<div class="card ' + sub.theme + '"><div class="head"><div class="icon">' + sub.icon + '</div><div><div class="title">' + escH(sub.name) + (sub.isNew ? '<span class="badge">NEW</span>' : '') + '</div><div class="sub">学年 ▶ シーズンを開いて選びます</div></div></div>' +
           '<div class="meter"><div><small>レベル</small><b>' + (1 + Math.floor((d.xp || 0) / 150)) + '</b></div><div><small>マスター率</small><b>' + pct + '%</b></div><div><small>最高コンボ</small><b>' + (d.bestCombo || 0) + '</b></div></div>' +
-          '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-          '<h2>▼ 試験範囲</h2><div class="ranges">' + rangesHtml + '</div>' +
-          (open ? '<h2>▼ ' + escH(open.label) + 'の目次(全' + sub.chapters.length + '章)</h2><ol>' + chHtml + '</ol>' : '') + '</div>');
+          '<div class="bar"><i style="width:' + pct + '%"></i></div>' + '<div class="yrs">' + yearsHtml + '</div></div>');
       });
       if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
@@ -297,7 +322,7 @@
       (function () {
         var list = document.getElementById('nlist'), zoom = document.getElementById('zoom'), all = [], cur = 'undogaku';
         var APP = {}, NAME = {};
-        SQ.subjects.forEach(function (x) { var o = x.ranges.filter(function (r) { return r.status === 'open'; })[0]; APP[x.id] = o ? o.href : './'; NAME[x.id] = x.short; });
+        SQ.subjects.forEach(function (x) { var o = SQ.firstOpen(x); APP[x.id] = o ? o.href : './'; NAME[x.id] = x.short; });
         cur = SQ.subjects[SQ.subjects.length - 1].id;
         document.getElementById('ntabs').innerHTML = SQ.subjects.map(function (x) { return '<button data-s="' + x.id + '">' + x.short + '</button>'; }).join('');
         function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

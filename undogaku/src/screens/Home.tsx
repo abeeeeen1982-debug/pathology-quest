@@ -179,6 +179,15 @@ export default function Home({
         })}
       </div>
 
+      <a
+        href="../rec/index.html"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="録音ノート"
+        className="fixed bottom-[max(env(safe-area-inset-bottom),18px)] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-red-600 text-2xl no-underline shadow-xl"
+      >
+        🎙️
+      </a>
       {modal === 'tips' && (
         <Modal title="📖 攻略の書(宮原先生の出題傾向)" onClose={() => setModal(null)}>
           <div className="space-y-3">
