@@ -102,66 +102,23 @@
       .nopen { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 800; color: #7dd3fc; text-decoration: none; }
       #zoom { position: fixed; inset: 0; background: rgba(0,0,0,.92); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 50; }
       #zoom img { max-width: 100%; max-height: 100%; object-fit: contain; }
+      .card { cursor: default; }
+      .card:active { transform: none; }
+      .ranges { display: grid; gap: 6px; }
+      .range { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-radius: 14px; padding: 10px 12px; text-decoration: none; color: inherit; }
+      .range b { display: block; font-size: 14px; } .range small { display: block; font-size: 11px; color: #c8d6e8; margin-top: 1px; }
+      .range.open { background: #10b981; color: #04231a; } .range.open small { color: #064e3b; } .range.open em { font-style: normal; font-weight: 900; }
+      .kine .range.open { background: #a78bfa; color: #1b0f3a; } .kine .range.open small { color: #3b2a6b; }
+      .range.soon { background: rgba(0,0,0,.25); border: 1px dashed rgba(255,255,255,.25); color: #9fb3cc; } .range.soon em { font-style: normal; }
     </style>
   </head>
   <body>
     <div class="wrap">
       <div class="kicker">STUDY QUEST</div>
       <h1>学習クエスト</h1>
-      <p class="lead">科目を選んでください。学習の記録(レベル・マスター率)は、科目ごとにこの端末へ保存されます。</p>
+      <p class="lead">科目と試験範囲を選んでください。いまは<b>中間テスト範囲</b>です。期末テスト範囲・全範囲は順次追加していきます。学習の記録は科目ごとにこの端末へ保存されます。</p>
 
-      <a class="card path" href="./pathology/index.html" id="c-path">
-        <div class="head">
-          <div class="icon">🦠</div>
-          <div>
-            <div class="title">病理学クエスト</div>
-            <div class="sub">病理学概論 全60問・6章</div>
-          </div>
-        </div>
-        <div class="meter">
-          <div><small>レベル</small><b data-k="lv">1</b></div>
-          <div><small>マスター率</small><b data-k="pct">0%</b></div>
-          <div><small>最高コンボ</small><b data-k="combo">0</b></div>
-        </div>
-        <div class="bar"><i data-k="bar"></i></div>
-        <h2>▼ 目次</h2>
-        <ol>
-          <li><span class="no">Ⅰ</span><span class="mon">🦠</span><div>基礎の洞窟<span class="sm">病理学の基礎・疾病の分類と経過</span></div></li>
-          <li><span class="no">Ⅱ</span><span class="mon">🧬</span><div>遺伝子の迷宮<span class="sm">内因・先天性異常・内分泌・免疫</span></div></li>
-          <li><span class="no">Ⅲ</span><span class="mon">☠️</span><div>毒の沼地<span class="sm">外因(栄養・物理・化学・生物的病因)</span></div></li>
-          <li><span class="no">Ⅳ</span><span class="mon">🫀</span><div>血流の神殿<span class="sm">感染・小児疾患・循環の基本と循環障害</span></div></li>
-          <li><span class="no">Ⅴ</span><span class="mon">🩸</span><div>血栓の城<span class="sm">出血・止血・血栓・塞栓・梗塞</span></div></li>
-          <li><span class="no">Ⅵ</span><span class="mon">💧</span><div>水没の塔<span class="sm">水腫・浮腫・脱水症・ショック</span></div></li>
-        </ol>
-        <span class="go">病理学クエストをはじめる ▶</span>
-      </a>
-
-      <a class="card kine" href="./undogaku/index.html" id="c-kine">
-        <div class="head">
-          <div class="icon">🦴</div>
-          <div>
-            <div class="title">運動学クエスト<span class="badge">NEW</span></div>
-            <div class="sub">運動学 全70問・7章(令和6年度 過去問25問つき)</div>
-          </div>
-        </div>
-        <div class="meter">
-          <div><small>レベル</small><b data-k="lv">1</b></div>
-          <div><small>マスター率</small><b data-k="pct">0%</b></div>
-          <div><small>最高コンボ</small><b data-k="combo">0</b></div>
-        </div>
-        <div class="bar"><i data-k="bar"></i></div>
-        <h2>▼ 目次</h2>
-        <ol>
-          <li><span class="no">Ⅰ</span><span class="mon">🦴</span><div>骨と関節の洞窟<span class="sm">骨の機能・骨髄・ホルモン・関節の構造</span></div></li>
-          <li><span class="no">Ⅱ</span><span class="mon">💪</span><div>筋肉の闘技場<span class="sm">骨格筋・筋収縮・筋線維・運動単位</span></div></li>
-          <li><span class="no">Ⅲ</span><span class="mon">⚡</span><div>電気の神殿<span class="sm">神経細胞・活動電位・伝導・シナプス</span></div></li>
-          <li><span class="no">Ⅳ</span><span class="mon">🧠</span><div>中枢の塔<span class="sm">脊髄・脳幹・間脳・伝導路</span></div></li>
-          <li><span class="no">Ⅴ</span><span class="mon">🔔</span><div>反射の回廊<span class="sm">受容器・伸張反射・屈曲反射・小脳</span></div></li>
-          <li><span class="no">Ⅵ</span><span class="mon">🏰</span><div>肩と鎖骨の城<span class="sm">腱板・胸鎖関節・肩甲骨・肩甲上腕リズム</span></div></li>
-          <li><span class="no">Ⅶ</span><span class="mon">🖐️</span><div>肘と手の迷宮<span class="sm">肘関節・前腕・手根骨・手根管・手内筋</span></div></li>
-        </ol>
-        <span class="go">運動学クエストをはじめる ▶</span>
-      </a>
+      <div id="cards"></div>
 
       <div class="logbox" id="log">
         <h3>📊 学習ログ</h3>
@@ -172,7 +129,7 @@
       <div class="nbox" id="notes">
         <h3>📝 マイノート一覧</h3>
         <p class="note" style="margin:0;font-size:11px;color:#9fb3cc">問題ごとに残したコメント・写真(ノート)を、ここで見直せます。タップで開く。</p>
-        <div class="ntabs"><button data-s="undogaku" class="on">運動学</button><button data-s="pathology">病理学</button></div>
+        <div class="ntabs" id="ntabs"></div>
         <div id="nlist"><p class="note" style="font-size:12px;color:#9fb3cc">読み込み中…</p></div>
       </div>
       <div id="zoom"><img alt="拡大" /></div>
@@ -181,25 +138,63 @@
     </div>
 
     <script>
-      // 各科目の保存データ(localStorage)から、レベルとマスター率を表示する
-      var SUBJECTS = [
-        { id: 'c-path', key: 'pathology-quest-v1', total: 60 },
-        { id: 'c-kine', key: 'undogaku-quest-v1', total: 70 },
-      ];
-      SUBJECTS.forEach(function (s) {
-        try {
-          var raw = localStorage.getItem(s.key);
-          if (!raw) return;
-          var d = JSON.parse(raw);
-          var stats = d.stats || {};
-          var ok = Object.keys(stats).filter(function (k) { return stats[k] && stats[k].last === true; }).length;
-          var pct = Math.min(100, Math.round((ok / s.total) * 100));
-          var el = document.getElementById(s.id);
-          el.querySelector('[data-k=lv]').textContent = 1 + Math.floor((d.xp || 0) / 150);
-          el.querySelector('[data-k=pct]').textContent = pct + '%';
-          el.querySelector('[data-k=combo]').textContent = d.bestCombo || 0;
-          el.querySelector('[data-k=bar]').style.width = pct + '%';
-        } catch (e) { /* 読めなければ初期表示のまま */ }
+      // ====== 科目・試験範囲の設定(ここに足すだけで、TOP・学習ログ・マイノート一覧に自動で出る) ======
+      // 新しい科目:subjects に1件追加(code は学習ログ用の1文字。アプリ側 lib/studylog.ts の SUBJ と同じ値)
+      // 新しい試験範囲:ranges の status を 'soon' → 'open' にして href(開き先)を入れる
+      window.SQ = {
+        subjects: [
+          {
+            id: 'pathology', code: 'p', name: '病理学クエスト', short: '病理学', icon: '🦠', theme: 'path', color: '#34d399',
+            key: 'pathology-quest-v1', total: 60,
+            ranges: [
+              { label: '中間テスト範囲', status: 'open', href: './pathology/index.html', desc: '病理学概論 全60問・6章' },
+              { label: '期末テスト範囲', status: 'soon' },
+              { label: '全範囲', status: 'soon' },
+            ],
+            chapters: [
+              ['🦠', '基礎の洞窟', '病理学の基礎・疾病の分類と経過'], ['🧬', '遺伝子の迷宮', '内因・先天性異常・内分泌・免疫'],
+              ['☠️', '毒の沼地', '外因(栄養・物理・化学・生物的病因)'], ['🫀', '血流の神殿', '感染・小児疾患・循環の基本と循環障害'],
+              ['🩸', '血栓の城', '出血・止血・血栓・塞栓・梗塞'], ['💧', '水没の塔', '水腫・浮腫・脱水症・ショック'],
+            ],
+          },
+          {
+            id: 'undogaku', code: 'u', name: '運動学クエスト', short: '運動学', icon: '🦴', theme: 'kine', color: '#a78bfa', isNew: true,
+            key: 'undogaku-quest-v1', total: 70,
+            ranges: [
+              { label: '中間テスト範囲', status: 'open', href: './undogaku/index.html', desc: '運動学 全70問・7章(令和6年度 過去問25問つき)' },
+              { label: '期末テスト範囲', status: 'soon' },
+              { label: '全範囲', status: 'soon' },
+            ],
+            chapters: [
+              ['🦴', '骨と関節の洞窟', '骨の機能・骨髄・ホルモン・関節の構造'], ['💪', '筋肉の闘技場', '骨格筋・筋収縮・筋線維・運動単位'],
+              ['⚡', '電気の神殿', '神経細胞・活動電位・伝導・シナプス'], ['🧠', '中枢の塔', '脊髄・脳幹・間脳・伝導路'],
+              ['🔔', '反射の回廊', '受容器・伸張反射・屈曲反射・小脳'], ['🏰', '肩と鎖骨の城', '腱板・胸鎖関節・肩甲骨・肩甲上腕リズム'],
+              ['🖐️', '肘と手の迷宮', '肘関節・前腕・手根骨・手根管・手内筋'],
+            ],
+          },
+        ],
+      };
+      var ROMAN = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ', 'Ⅷ', 'Ⅸ', 'Ⅹ'];
+      function escH(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      var host = document.getElementById('cards');
+      SQ.subjects.forEach(function (sub) {
+        var d = {}, ok = 0;
+        try { d = JSON.parse(localStorage.getItem(sub.key) || '{}'); } catch (e) {}
+        var st = d.stats || {};
+        Object.keys(st).forEach(function (k) { if (st[k] && st[k].last === true) ok++; });
+        var pct = Math.min(100, Math.round(ok / sub.total * 100));
+        var open = sub.ranges.filter(function (r) { return r.status === 'open'; })[0];
+        var rangesHtml = sub.ranges.map(function (r) {
+          if (r.status === 'open') return '<a class="range open" href="' + r.href + '"><span><b>' + escH(r.label) + '</b><small>' + escH(r.desc || '') + '</small></span><em>はじめる ▶</em></a>';
+          return '<div class="range soon"><span><b>' + escH(r.label) + '</b><small>準備中(順次追加)</small></span><em>🔒</em></div>';
+        }).join('');
+        var chHtml = sub.chapters.map(function (c, i) { return '<li><span class="no">' + ROMAN[i] + '</span><span class="mon">' + c[0] + '</span><div>' + escH(c[1]) + '<span class="sm">' + escH(c[2]) + '</span></div></li>'; }).join('');
+        host.insertAdjacentHTML('beforeend',
+          '<div class="card ' + sub.theme + '"><div class="head"><div class="icon">' + sub.icon + '</div><div><div class="title">' + escH(sub.name) + (sub.isNew ? '<span class="badge">NEW</span>' : '') + '</div><div class="sub">試験範囲ごとに学習できます</div></div></div>' +
+          '<div class="meter"><div><small>レベル</small><b>' + (1 + Math.floor((d.xp || 0) / 150)) + '</b></div><div><small>マスター率</small><b>' + pct + '%</b></div><div><small>最高コンボ</small><b>' + (d.bestCombo || 0) + '</b></div></div>' +
+          '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+          '<h2>▼ 試験範囲</h2><div class="ranges">' + rangesHtml + '</div>' +
+          (open ? '<h2>▼ ' + escH(open.label) + 'の目次(全' + sub.chapters.length + '章)</h2><ol>' + chHtml + '</ol>' : '') + '</div>');
       });
       if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
         window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
@@ -208,11 +203,8 @@
 
     <script>
       (function () {
-        var SUBJ = {
-          p: { name: '病理学', color: '#34d399', cls: 'p', ch: ['基礎の洞窟', '遺伝子の迷宮', '毒の沼地', '血流の神殿', '血栓の城', '水没の塔'] },
-          u: { name: '運動学', color: '#a78bfa', cls: 'u', ch: ['骨と関節の洞窟', '筋肉の闘技場', '電気の神殿', '中枢の塔', '反射の回廊', '肩と鎖骨の城', '肘と手の迷宮'] },
-        };
-        var ROMAN = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ'];
+        var SUBJ = {};
+        SQ.subjects.forEach(function (x) { SUBJ[x.code] = { name: x.short, color: x.color, ch: x.chapters.map(function (c) { return c[1]; }) }; });
         var log = {};
         try { log = JSON.parse(localStorage.getItem('study-log-v1') || '{}'); } catch (e) {}
         var body = document.getElementById('log-body');
@@ -304,14 +296,17 @@
     <script>
       (function () {
         var list = document.getElementById('nlist'), zoom = document.getElementById('zoom'), all = [], cur = 'undogaku';
-        var APP = { undogaku: './undogaku/index.html', pathology: './pathology/index.html' };
+        var APP = {}, NAME = {};
+        SQ.subjects.forEach(function (x) { var o = x.ranges.filter(function (r) { return r.status === 'open'; })[0]; APP[x.id] = o ? o.href : './'; NAME[x.id] = x.short; });
+        cur = SQ.subjects[SQ.subjects.length - 1].id;
+        document.getElementById('ntabs').innerHTML = SQ.subjects.map(function (x) { return '<button data-s="' + x.id + '">' + x.short + '</button>'; }).join('');
         function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
         zoom.onclick = function () { zoom.style.display = 'none'; };
         function render() {
           var items = all.filter(function (x) { return x.key.indexOf(cur + ':') === 0; });
           document.querySelectorAll('.ntabs button').forEach(function (b) {
             var n = all.filter(function (x) { return x.key.indexOf(b.getAttribute('data-s') + ':') === 0; }).length;
-            b.textContent = (b.getAttribute('data-s') === 'undogaku' ? '運動学' : '病理学') + '(' + n + ')';
+            b.textContent = NAME[b.getAttribute('data-s')] + '(' + n + ')';
             b.className = b.getAttribute('data-s') === cur ? 'on' : '';
           });
           if (!items.length) { list.innerHTML = '<p class="note" style="font-size:12px;color:#9fb3cc">まだノートがありません。問題画面の 📷 / 💬 アイコンから追加できます。</p>'; return; }

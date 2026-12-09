@@ -53,7 +53,7 @@ export default function Home({
       <header className="mb-4">
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-[11px] font-bold tracking-[.25em] text-emerald-300">KINESIOLOGY QUEST</div>
+            <div className="text-[11px] font-bold tracking-[.25em] text-emerald-300">KINESIOLOGY QUEST ・ 中間テスト範囲</div>
             <h1 className="text-2xl font-black">運動学クエスト</h1>
           </div>
           <div className="flex gap-2">
