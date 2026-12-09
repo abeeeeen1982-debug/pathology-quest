@@ -5,12 +5,14 @@ import Home from './screens/Home'
 import Quiz from './screens/Quiz'
 import Result from './screens/Result'
 import Zukan from './screens/Zukan'
+import SimpleText from './screens/SimpleText'
 
 type Screen =
   | { name: 'home' }
   | { name: 'quiz'; cfg: QuizConfig; key: number }
   | { name: 'result'; summary: Summary }
   | { name: 'zukan' }
+  | { name: 'map' }
 
 export default function App() {
   const store = useSave()
@@ -20,7 +22,7 @@ export default function App() {
 
   return (
     <div className="mx-auto h-full max-w-md overflow-hidden">
-      {screen.name === 'home' && <Home store={store} onStart={start} onZukan={() => setScreen({ name: 'zukan' })} />}
+      {screen.name === 'home' && <Home store={store} onStart={start} onZukan={() => setScreen({ name: 'zukan' })} onMap={() => setScreen({ name: 'map' })} />}
       {screen.name === 'quiz' && (
         <Quiz
           key={screen.key}
@@ -39,6 +41,7 @@ export default function App() {
           onStart={start}
         />
       )}
+      {screen.name === 'map' && <SimpleText onClose={() => setScreen({ name: 'home' })} />}
       {screen.name === 'zukan' && <Zukan store={store} onBack={() => setScreen({ name: 'home' })} />}
     </div>
   )

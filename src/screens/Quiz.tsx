@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Bookmark, BookmarkCheck, Heart, Lightbulb, LogOut, MessageSquareText, Timer, Volume2, VolumeX } from 'lucide-react'
 import { QUESTIONS } from '../data/questions'
-import { helpOf, trendOf } from '../data/helps'
+import { helpOf } from '../data/helps'
+import SimpleText from './SimpleText'
 import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
 import type { QuizConfig, Summary } from '../lib/types'
@@ -45,7 +46,7 @@ export default function Quiz({
   const [left, setLeft] = useState(EXAM_SECONDS)
   const [askExit, setAskExit] = useState(false)
   const [showHint, setShowHint] = useState(false)
-  const [showSimple, setShowSimple] = useState(false)
+  const [showMap, setShowMap] = useState(false)
   const [floatXp, setFloatXp] = useState<{ n: number; v: number } | null>(null)
 
   const q = questions[idx]
@@ -121,7 +122,7 @@ export default function Quiz({
     setFx(null)
     setFloatXp(null)
     setShowHint(false)
-    setShowSimple(false)
+    setShowMap(false)
   }
 
   
@@ -232,9 +233,9 @@ export default function Quiz({
             <button
               onClick={() => {
                 sfx('tap', sound)
-                setShowSimple((v) => !v)
+                setShowMap(true)
               }}
-              className={`card-btn flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold ${answered ? 'col-span-2' : ''} ${showSimple ? 'border-sky-300 bg-sky-300/20 text-sky-200' : 'border-white/20 bg-white/5'}`}
+              className={`card-btn flex items-center justify-center gap-1.5 rounded-xl border border-sky-300/50 bg-sky-300/10 py-2.5 text-sm font-bold text-sky-100 ${answered ? 'col-span-2' : ''}`}
             >
               <MessageSquareText size={16} /> シンプルテキスト
             </button>
@@ -243,18 +244,6 @@ export default function Quiz({
             <div className="anim-slide mt-2 rounded-xl border border-amber-300/40 bg-amber-300/10 p-3 text-[14px] leading-relaxed">
               <span className="mr-1 font-black text-amber-300">💡 ヒント</span>
               {helpOf(q.id).hint}
-            </div>
-          )}
-          {showSimple && (
-            <div className="anim-slide mt-2 space-y-2 rounded-xl border border-sky-300/40 bg-sky-300/10 p-3 text-[14px] leading-relaxed">
-              <div>
-                <div className="text-[11px] font-black text-sky-300">📝 かんたんに言うと</div>
-                {helpOf(q.id).simple}
-              </div>
-              <div className="border-t border-white/10 pt-2">
-                <div className="text-[11px] font-black text-rose-300">📊 出題傾向</div>
-                {trendOf(q.id)}
-              </div>
             </div>
           )}
         </div>
@@ -326,6 +315,8 @@ export default function Quiz({
           <ArrowRight size={20} />
         </button>
       </div>
+      {showMap && <SimpleText overlay focusQ={q.id} onClose={() => setShowMap(false)} />}
+
       {askExit && (
         <ConfirmModal
           message="このクエストを中断してホームに戻りますか?(進行中の結果は保存されません)"
