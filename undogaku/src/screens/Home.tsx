@@ -1,7 +1,7 @@
 import Search from './Search'
 import { Search as SearchIcon } from 'lucide-react'
 import { useState } from 'react'
-import { ArrowLeft, BookOpen, FileText, Flame, Network, RotateCcw, Settings, Skull, Swords, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, NotebookPen, FileText, Flame, Network, RotateCcw, Settings, Skull, Swords, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { CATEGORIES, QUESTIONS } from '../data/questions'
 import { TRENDS } from '../data/notes'
 import { catMastered, levelOf, levelProgress, masteryPct, revengeIds, shuffle, titleOf, XP_PER_LEVEL } from '../lib/store'
@@ -17,12 +17,14 @@ export default function Home({
   onZukan,
   onMap,
   onOrig,
+  onNotes,
 }: {
   store: Store
   onStart: (c: QuizConfig) => void
   onZukan: () => void
   onMap: () => void
   onOrig: () => void
+  onNotes: () => void
 }) {
   const { save, update, reset } = store
   const [modal, setModal] = useState<null | 'tips' | 'settings'>(null)
@@ -131,6 +133,7 @@ export default function Home({
         />
         <ModeBtn icon={<FileText size={22} />} color="from-[#7a4a12] to-[#c98a2b]" title="原文問題集" sub="宮原先生の道しるべ62問＋令和6年度 中間試験25問" onClick={onOrig} />
         <ModeBtn icon={<Network size={22} />} color="from-[#0b6b5a] to-[#14b89a]" title="シンプルテキスト(構造マップ)" sub="全体を俯瞰:章ごとの親子関係・つながりを一望" onClick={onMap} />
+        <ModeBtn icon={<NotebookPen size={22} />} color="from-[#0b5f8a] to-[#2a9fd8]" title="マイノート一覧" sub="自分のコメント・写真(ノート)を見直す" onClick={onNotes} />
         <ModeBtn icon={<BookOpen size={22} />} color="from-[#3b3f8f] to-[#6a6fe0]" title="図鑑・復習シート" sub="全70問＋令和6年度の過去問／赤シート機能" onClick={onZukan} />
       </div>
 

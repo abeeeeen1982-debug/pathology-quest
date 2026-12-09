@@ -149,7 +149,7 @@ export default function Zukan({ store, onBack }: { store: Store; onBack: () => v
                       <div className="py-2 text-center font-black tracking-widest">タップで答えを表示</div>
                     )}
                   </button>
-                  <MyNote subject="undogaku" qid={q.id} />
+                  <MyNote subject="undogaku" qid={q.id} title={`問${q.id} ${q.q}`} />
                 </div>
               )
             })}

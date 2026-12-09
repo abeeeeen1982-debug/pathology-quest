@@ -252,6 +252,7 @@ function Player60({ list, store, onExit, onDone }: { list: OrigQ[]; store: Store
         <p className="anim-slide rounded-2xl border border-white/15 bg-white/5 p-4 text-[17px] font-bold leading-[1.9]" key={q.id}>
           <Gloss text={q.q} />
         </p>
+        <MyNote subject="undogaku" qid={`p${q.id}`} title={`原文Q${q.id} ${q.q}`} />
 
         {shown ? (
           <div className="anim-slide mt-4 space-y-3">
@@ -267,7 +268,6 @@ function Player60({ list, store, onExit, onDone }: { list: OrigQ[]; store: Store
                 <Gloss text={q.e} />
               </p>
             </div>
-            <MyNote subject="undogaku" qid={`o${q.id}`} />
           </div>
         ) : (
           <>
@@ -333,6 +333,7 @@ function PlayerMC({ title, list, store, onExit, onDone }: { title: string; list:
         <p className="anim-slide mb-4 rounded-2xl border border-white/15 bg-white/5 p-4 text-[17px] font-bold leading-[1.9]" key={q.no}>
           <Gloss text={q.q} />
         </p>
+        <MyNote subject="undogaku" qid={`${title.includes('令和7') ? 'r7' : 'r6'}-${q.no}`} title={`${title} 問${q.no} ${q.q}`} />
         <div className="grid gap-2.5">
           {q.choices.map((c, i) => {
             let cls = 'border-white/20 bg-white/5'
@@ -362,7 +363,6 @@ function PlayerMC({ title, list, store, onExit, onDone }: { title: string; list:
                 </div>
               )}
             </div>
-            <MyNote subject="undogaku" qid={`mc:${title}:${q.no}`} />
           </div>
         )}
       </div>

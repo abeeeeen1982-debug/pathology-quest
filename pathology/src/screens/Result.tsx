@@ -153,7 +153,7 @@ export default function Result({
                     正解:{q.choices[q.answer]}
                   </div>
                   <p className="mt-1 text-[13px] leading-relaxed text-slate-200"><Gloss text={q.explain} /></p>
-                  <MyNote subject="pathology" qid={q.id} />
+                  <MyNote subject="pathology" qid={q.id} title={`問${q.id} ${q.q}`} />
                 </div>
               )
             })}

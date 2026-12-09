@@ -8,6 +8,7 @@ import Zukan from './screens/Zukan'
 import SimpleText from './screens/SimpleText'
 import Original from './screens/Original'
 import { GlossProvider } from './lib/Gloss'
+import NoteList from './lib/NoteList'
 
 type Screen =
   | { name: 'home' }
@@ -16,6 +17,7 @@ type Screen =
   | { name: 'zukan' }
   | { name: 'map' }
   | { name: 'orig' }
+  | { name: 'notes' }
 
 export default function App() {
   const store = useSave()
@@ -26,7 +28,8 @@ export default function App() {
   return (
     <GlossProvider>
     <div className="mx-auto h-full max-w-md overflow-hidden">
-      {screen.name === 'home' && <Home store={store} onStart={start} onZukan={() => setScreen({ name: 'zukan' })} onMap={() => setScreen({ name: 'map' })} onOrig={() => setScreen({ name: 'orig' })} />}
+      {screen.name === 'home' && <Home store={store} onStart={start} onZukan={() => setScreen({ name: 'zukan' })} onMap={() => setScreen({ name: 'map' })} onOrig={() => setScreen({ name: 'orig' })} onNotes={() => setScreen({ name: 'notes' })} />}
+      {screen.name === 'notes' && <NoteList subject="pathology" onBack={() => setScreen({ name: 'home' })} />}
       {screen.name === 'quiz' && (
         <Quiz
           key={screen.key}

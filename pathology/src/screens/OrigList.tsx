@@ -59,7 +59,7 @@ export default function OrigList({ onBack }: { onBack: () => void }) {
               'タップで答えを表示'
             )}
           </button>
-          <MyNote subject="pathology" qid={id} />
+          <MyNote subject="pathology" qid={id} title={`${pre.toUpperCase()}問${q.no} ${q.q}`} />
         </div>
       )
     })
@@ -134,7 +134,7 @@ export default function OrigList({ onBack }: { onBack: () => void }) {
                     'タップで答えを表示'
                   )}
                 </button>
-                <MyNote subject="pathology" qid={id} />
+                <MyNote subject="pathology" qid={id} title={`原文Q${q.id} ${q.q}`} />
               </div>
             )
           })}
@@ -163,7 +163,7 @@ export default function OrigList({ onBack }: { onBack: () => void }) {
                     'タップで〇×を表示'
                   )}
                 </button>
-                <MyNote subject="pathology" qid={id} />
+                <MyNote subject="pathology" qid={id} title={`小テスト${q.kai}-${q.no} ${q.s}`} />
               </div>
             )
           })}

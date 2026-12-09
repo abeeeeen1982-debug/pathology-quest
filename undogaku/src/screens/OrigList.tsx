@@ -57,7 +57,7 @@ export default function OrigList({ onBack }: { onBack: () => void }) {
               'タップで答えを表示'
             )}
           </button>
-          <MyNote subject="undogaku" qid={id} />
+          <MyNote subject="undogaku" qid={id} title={`${pre.toUpperCase()}問${q.no} ${q.q}`} />
         </div>
       )
     })
@@ -132,7 +132,7 @@ export default function OrigList({ onBack }: { onBack: () => void }) {
                     'タップで答えを表示'
                   )}
                 </button>
-                <MyNote subject="undogaku" qid={id} />
+                <MyNote subject="undogaku" qid={id} title={`原文Q${q.id} ${q.q}`} />
               </div>
             )
           })}

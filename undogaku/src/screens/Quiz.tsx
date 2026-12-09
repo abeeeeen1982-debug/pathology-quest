@@ -217,6 +217,7 @@ export default function Quiz({
         <p className={`anim-slide mb-4 rounded-2xl border p-4 text-[17px] font-bold leading-relaxed ${q.high ? 'border-red-400/40 bg-red-950/30' : 'border-white/15 bg-white/5'}`} key={`q${idx}`}>
           <Gloss text={q.q} />
         </p>
+        <MyNote subject="undogaku" qid={q.id} title={`問${q.id} ${q.q}`} />
 
         {/* ヒント / シンプルテキスト */}
         <div className={`-mt-1 mb-3 ${isExam ? 'hidden' : ''}`}>
@@ -293,7 +294,6 @@ export default function Quiz({
                 正解:{NUM[perm.indexOf(q.answer)]} {q.choices[q.answer]}
               </div>
             )}
-            <MyNote subject="undogaku" qid={q.id} />
             <button
               onClick={() => toggleFlag(q.id)}
               className={`card-btn mt-2.5 flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold ${flagged ? 'border-amber-300 bg-amber-300/20 text-amber-200' : 'border-white/20 bg-white/5'}`}
