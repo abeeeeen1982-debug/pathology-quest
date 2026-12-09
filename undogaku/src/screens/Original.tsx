@@ -6,6 +6,7 @@ import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
 import OrigList from './OrigList'
 import { Gloss } from '../lib/Gloss'
+import MyNote from '../lib/MyNote'
 import { sfx, vibrate } from '../lib/sound'
 import { logAnswer } from '../lib/studylog'
 
@@ -266,6 +267,7 @@ function Player60({ list, store, onExit, onDone }: { list: OrigQ[]; store: Store
                 <Gloss text={q.e} />
               </p>
             </div>
+            <MyNote subject="undogaku" qid={`o${q.id}`} />
           </div>
         ) : (
           <>
@@ -360,6 +362,7 @@ function PlayerMC({ title, list, store, onExit, onDone }: { title: string; list:
                 </div>
               )}
             </div>
+            <MyNote subject="undogaku" qid={`mc:${title}:${q.no}`} />
           </div>
         )}
       </div>

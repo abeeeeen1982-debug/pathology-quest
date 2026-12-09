@@ -3,6 +3,7 @@ import { ChevronLeft, Eye, EyeOff } from 'lucide-react'
 import { CATEGORIES } from '../data/questions'
 import { KO, ORIG60, R6, R7, type R7Q } from '../data/original'
 import { Gloss } from '../lib/Gloss'
+import MyNote from '../lib/MyNote'
 
 const NUM = ['①', '②', '③', '④']
 type Tab = 'p60' | 'r7' | 'r6' | 'ko'
@@ -58,6 +59,7 @@ export default function OrigList({ onBack }: { onBack: () => void }) {
               'タップで答えを表示'
             )}
           </button>
+          <MyNote subject="pathology" qid={id} />
         </div>
       )
     })
@@ -132,6 +134,7 @@ export default function OrigList({ onBack }: { onBack: () => void }) {
                     'タップで答えを表示'
                   )}
                 </button>
+                <MyNote subject="pathology" qid={id} />
               </div>
             )
           })}
@@ -160,6 +163,7 @@ export default function OrigList({ onBack }: { onBack: () => void }) {
                     'タップで〇×を表示'
                   )}
                 </button>
+                <MyNote subject="pathology" qid={id} />
               </div>
             )
           })}

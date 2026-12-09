@@ -6,6 +6,7 @@ import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
 import OrigList from './OrigList'
 import { Gloss } from '../lib/Gloss'
+import MyNote from '../lib/MyNote'
 import { sfx, vibrate } from '../lib/sound'
 
 type Store = ReturnType<typeof useSave>
@@ -307,6 +308,7 @@ function Player60({ list, store, onExit, onDone }: { list: OrigQ[]; store: Store
                 <Gloss text={q.e} />
               </p>
             </div>
+            <MyNote subject="pathology" qid={`o${q.id}`} />
           </div>
         ) : (
           <>
@@ -401,6 +403,7 @@ function PlayerMC({ title, list, store, onExit, onDone }: { title: string; list:
                 </div>
               )}
             </div>
+            <MyNote subject="pathology" qid={`mc:${title}:${q.no}`} />
           </div>
         )}
       </div>
@@ -485,6 +488,7 @@ function PlayerKo({ list, store, onExit, onDone }: { list: KoQ[]; store: Store; 
                 </div>
               )}
             </div>
+            <MyNote subject="pathology" qid={`ko${q.kai}-${q.no}`} />
           </div>
         )}
       </div>

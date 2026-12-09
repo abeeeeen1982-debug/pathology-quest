@@ -63,7 +63,7 @@ function shrink(file: File, max = 1280, quality = 0.72): Promise<string> {
   })
 }
 
-export default function MyNote({ subject, qid }: { subject: string; qid: number }) {
+export default function MyNote({ subject, qid }: { subject: string; qid: number | string }) {
   const key = `${subject}:${qid}`
   const [note, setNote] = useState<Note>(EMPTY)
   const [open, setOpen] = useState(false)
