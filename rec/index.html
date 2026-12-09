@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1f3a" />
+    <link rel="icon" href="../icon-192.png" />
+    <title>録音ノート</title>
+    <meta name="claude:search" content="授業の音声を録音し、ブラウザの音声認識で同時に文字起こしして端末に保存するページ。録音の再生、文字起こしの編集、AI要約用にテキストをコピーできる。学習クエストの録音機能。" />
+    <style>*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{color:#e8f1fb;-webkit-tap-highlight-color:transparent;background:radial-gradient(1200px 600px at 50% -10%,#17406e 0%,#0b1f3a 60%) fixed;font-family:system-ui,-apple-system,Hiragino Sans,Yu Gothic UI,Noto Sans JP,sans-serif}.wrap{max-width:28rem;padding:max(env(safe-area-inset-top), 14px) 16px max(env(safe-area-inset-bottom), 28px);margin:0 auto}a.back{color:#e2e8f0;background:#ffffff1a;border-radius:8px;margin-bottom:8px;padding:6px 10px;font-size:12px;font-weight:700;text-decoration:none;display:inline-block}h1{margin:0 0 2px;font-size:24px;font-weight:900}.lead{color:#b6c8dd;margin:0 0 12px;font-size:12px;line-height:1.6}.panel{background:#ffffff0d;border:1px solid #ffffff29;border-radius:20px;margin-bottom:14px;padding:14px}select,input[type=text],textarea{width:100%;font:inherit;color:#e8f1fb;-webkit-user-select:text;user-select:text;background:#0000004d;border:1px solid #fff3;border-radius:10px;outline:none;padding:8px 10px;font-size:14px}label.chk{align-items:center;gap:8px;margin:10px 0 0;font-size:13px;display:flex}.recbtn{color:#fff;background:#dc2626;border:0;border-radius:50%;justify-content:center;align-items:center;width:96px;height:96px;margin:14px auto 6px;font-size:40px;display:flex;box-shadow:0 0 0 6px #dc262640}.recbtn.on{background:#475569;animation:1.4s infinite pulse;box-shadow:0 0 0 6px #ef444480}@keyframes pulse{50%{box-shadow:0 0 0 14px #ef44441f}}.timer{text-align:center;font-variant-numeric:tabular-nums;font-size:30px;font-weight:900}.state{text-align:center;color:#9fb3cc;min-height:1.4em;margin-top:2px;font-size:12px}.live{white-space:pre-wrap;background:#00000047;border-radius:12px;max-height:190px;margin-top:10px;padding:10px;font-size:13px;line-height:1.7;overflow-y:auto}.live em{color:#8aa0ba;font-style:normal}.item{background:#00000047;border-radius:16px;margin-bottom:10px;padding:12px}.item .t{font-size:14px;font-weight:800;line-height:1.5}.item .m{color:#7dd3fc;margin:2px 0 6px;font-size:11px}.item audio{width:100%;height:36px;margin:4px 0}.btns{flex-wrap:wrap;gap:6px;margin-top:6px;display:flex}.btns button,.btns a{font:inherit;color:#e8f1fb;background:#ffffff1f;border:0;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;text-decoration:none}.btns .ai{color:#04202e;background:#38bdf8}.btns .del{color:#fca5a5}.item textarea{min-height:140px;margin-top:8px;font-size:13px;line-height:1.7}.note{color:#9fb3cc;font-size:11px;line-height:1.6}.warn{background:#f59e0b24;border:1px solid #f59e0b80;border-radius:12px;margin-bottom:12px;padding:8px 10px;font-size:12px;line-height:1.6}h2{color:#7dd3fc;margin:18px 0 8px;font-size:14px;font-weight:900}</style>
+  </head>
+  <body>
+    <div class="wrap">
+      <a class="back" href="../index.html">← TOPへ</a>
+      <h1>🎙️ 録音ノート</h1>
+      <p class="lead">授業を録音しながら、ブラウザの音声認識で文字起こしも同時に行い、この端末に保存します。<b>録音と文字起こしにAIのトークンは使いません。</b></p>
+      <div class="warn" id="warn" style="display:none"></div>
+
+      <div class="panel">
+        <select id="subj"><option>運動学</option><option>病理学</option><option>その他</option></select>
+        <label class="chk"><input type="checkbox" id="stt" checked /> 文字起こしも同時に行う(音声認識)</label>
+        <button class="recbtn" id="rec" aria-label="録音開始">●</button>
+        <div class="timer" id="timer">00:00</div>
+        <div class="state" id="state">ボタンを押すと録音開始</div>
+        <div class="live" id="live" style="display:none"></div>
+        <p class="note" style="margin:10px 0 0">録音中は画面を閉じない・ロックしない・他のアプリに切り替えないでください(止まることがあります)。録音は学校・先生の許可を確認してから使ってください。</p>
+      </div>
+
+      <h2>保存した録音</h2>
+      <div id="list"><p class="note">読み込み中…</p></div>
+    </div>
+
+    <script>
+      (function () {
+        var $ = function (id) { return document.getElementById(id); };
+        var DB = 'study-quest-rec', ST = 'recs';
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        var warn = [];
+        if (!navigator.mediaDevices || !window.MediaRecorder) warn.push('このブラウザは録音(MediaRecorder)に対応していません。');
+        if (!SR) warn.push('このブラウザは音声認識に対応していません(録音のみ使えます)。iPhoneはSafari、AndroidやPCはChrome推奨。');
+        if (warn.length) { $('warn').style.display = 'block'; $('warn').textContent = warn.join(' '); }
+        if (!SR) { $('stt').checked = false; $('stt').disabled = true; }
+
+        function openDb() {
+          return new Promise(function (res, rej) {
+            var r = indexedDB.open(DB, 1);
+            r.onupgradeneeded = function () { r.result.createObjectStore(ST, { keyPath: 'id', autoIncrement: true }); };
+            r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); };
+          });
+        }
+        function tx(mode, fn) { return openDb().then(function (db) { return new Promise(function (res, rej) { var t = db.transaction(ST, mode); var out = fn(t.objectStore(ST)); t.oncomplete = function () { res(out && out.result !== undefined ? out.result : out); }; t.onerror = t.onabort = function () { rej(t.error); }; }); }); }
+        function pad(n) { return String(n).padStart(2, '0'); }
+        function mmss(s) { s = Math.floor(s); return pad(Math.floor(s / 60)) + ':' + pad(s % 60); }
+        function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+        // ---- 録音 ----
+        var rec = null, stream = null, chunks = [], t0 = 0, tick = null, recog = null, running = false, finalText = '', wake = null, mime = '';
+        function pickMime() { var c = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg']; for (var i = 0; i < c.length; i++) if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c[i])) return c[i]; return ''; }
+        function setState(t) { $('state').textContent = t; }
+        function showLive(interim) { var el = $('live'); el.style.display = 'block'; el.innerHTML = esc(finalText) + (interim ? '<em>' + esc(interim) + '</em>' : ''); el.scrollTop = el.scrollHeight; }
+
+        function startRecog() {
+          if (!SR || !$('stt').checked) return;
+          recog = new SR(); recog.lang = 'ja-JP'; recog.continuous = true; recog.interimResults = true;
+          recog.onresult = function (e) {
+            var interim = '';
+            for (var i = e.resultIndex; i < e.results.length; i++) {
+              var tx = e.results[i][0].transcript;
+              if (e.results[i].isFinal) finalText += '[' + mmss((Date.now() - t0) / 1000) + '] ' + tx.trim() + '\n'; else interim += tx;
+            }
+            showLive(interim);
+          };
+          recog.onerror = function (e) { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { setState('音声認識の許可がありません(録音は続行中)'); $('stt').checked = false; running && (recog = null); } };
+          recog.onend = function () { if (running && recog && $('stt').checked) setTimeout(function () { try { recog.start(); } catch (e) {} }, 250); };
+          try { recog.start(); } catch (e) {}
+        }
+
+        function start() {
+          navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+            stream = s; mime = pickMime(); chunks = []; finalText = '';
+            rec = new MediaRecorder(s, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined);
+            rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+            rec.onstop = finish;
+            rec.start(5000); running = true; t0 = Date.now();
+            $('rec').classList.add('on'); $('rec').textContent = '■'; $('rec').setAttribute('aria-label', '録音停止');
+            tick = setInterval(function () { $('timer').textContent = mmss((Date.now() - t0) / 1000); }, 500);
+            setState('録音中…'); $('live').style.display = $('stt').checked ? 'block' : 'none'; $('live').innerHTML = '';
+            startRecog();
+            if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { wake = w; }).catch(function () {});
+          }).catch(function () { setState('マイクを使えませんでした。ブラウザのマイク許可を確認してください。'); });
+        }
+        function stop() {
+          running = false; clearInterval(tick);
+          try { recog && recog.stop(); } catch (e) {}
+          try { rec && rec.state !== 'inactive' && rec.stop(); } catch (e) {}
+          if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+          if (wake) { try { wake.release(); } catch (e) {} wake = null; }
+          $('rec').classList.remove('on'); $('rec').textContent = '●'; $('rec').setAttribute('aria-label', '録音開始');
+        }
+        function finish() {
+          var dur = (Date.now() - t0) / 1000, d = new Date(), subj = $('subj').value;
+          var blob = new Blob(chunks, { type: mime || 'audio/webm' });
+          var title = subj + ' ' + d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+          tx('readwrite', function (s) { return s.add({ title: title, subject: subj, created: Date.now(), duration: dur, mime: blob.type, blob: blob, text: finalText }); })
+            .then(function () { setState('保存しました(' + mmss(dur) + ')'); $('timer').textContent = '00:00'; render(); })
+            .catch(function () { setState('保存できませんでした(端末の空き容量を確認)'); });
+        }
+        $('rec').onclick = function () { running ? stop() : start(); };
+        window.addEventListener('beforeunload', function (e) { if (running) { e.preventDefault(); e.returnValue = ''; } });
+
+        // ---- 一覧 ----
+        var urls = [];
+        function render() {
+          urls.forEach(function (u) { URL.revokeObjectURL(u); }); urls = [];
+          tx('readonly', function (s) { return s.getAll(); }).then(function (all) {
+            all.sort(function (a, b) { return b.created - a.created; });
+            var box = $('list');
+            if (!all.length) { box.innerHTML = '<p class="note">まだ録音がありません。</p>'; return; }
+            box.innerHTML = '';
+            all.forEach(function (r) {
+              var url = URL.createObjectURL(r.blob); urls.push(url);
+              var ext = /mp4/.test(r.mime) ? 'm4a' : /ogg/.test(r.mime) ? 'ogg' : 'webm';
+              var el = document.createElement('div'); el.className = 'item';
+              el.innerHTML = '<div class="t">' + esc(r.title) + '</div><div class="m">' + mmss(r.duration) + ' ・ ' + (r.text ? r.text.length + '文字の文字起こし' : '文字起こしなし') + '</div>' +
+                '<audio controls preload="none" src="' + url + '"></audio>' +
+                '<div class="btns"><button class="tg">文字起こしを見る/編集</button><button class="ai cp">AI要約用にコピー</button><a href="' + url + '" download="' + esc(r.title.replace(/[\\/:*?"<>|]/g, '-')) + '.' + ext + '">音声を保存</a><button class="del">削除</button></div>' +
+                '<div class="ed" style="display:none"><textarea></textarea><div class="note">編集内容は自動で保存されます。</div></div>';
+              var ta = el.querySelector('textarea'); ta.value = r.text || '';
+              el.querySelector('.tg').onclick = function () { var e = el.querySelector('.ed'); e.style.display = e.style.display === 'none' ? 'block' : 'none'; };
+              var timer;
+              ta.oninput = function () { clearTimeout(timer); timer = setTimeout(function () { r.text = ta.value; tx('readwrite', function (s) { return s.put(r); }); }, 600); };
+              el.querySelector('.cp').onclick = function (ev) {
+                var btn = ev.target, txt = '以下は「' + r.title + '」の授業の文字起こし(音声認識なので誤変換あり)です。試験対策として、要点を箇条書きでまとめ、重要語を一覧にしてください。\n\n' + ta.value;
+                (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { btn.textContent = 'コピーしました'; }).catch(function () { ta.parentNode.style.display = 'block'; ta.select(); btn.textContent = '下の文章を長押しでコピー'; });
+              };
+              el.querySelector('.del').onclick = function () { if (confirm('この録音(音声と文字起こし)を削除しますか?')) tx('readwrite', function (s) { return s.delete(r.id); }).then(render); };
+              box.appendChild(el);
+            });
+          }).catch(function () { $('list').innerHTML = '<p class="note">保存領域を開けませんでした(プライベートモードでは使えません)。</p>'; });
+        }
+        render();
+      })();
+    </script>
+  </body>
+</html>
