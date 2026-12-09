@@ -1,29 +1,43 @@
 import { useState } from 'react'
 import { ArrowRight, Check, ChevronLeft, Eye, FileText, Shuffle, X } from 'lucide-react'
 import { CATEGORIES } from '../data/questions'
-import { ORIG60, R7, type OrigQ, type R7Q } from '../data/original'
+import { ORIG60, R6, R7, KO, type KoQ, type OrigQ, type R7Q } from '../data/original'
 import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
+import OrigList from './OrigList'
 import { Gloss } from '../lib/Gloss'
 import { sfx, vibrate } from '../lib/sound'
 
 type Store = ReturnType<typeof useSave>
 type Phase =
   | { name: 'menu' }
+  | { name: 'list' }
   | { name: 'p60'; list: OrigQ[] }
-  | { name: 'r7'; list: R7Q[] }
+  | { name: 'mc'; title: string; list: R7Q[] }
+  | { name: 'ko'; list: KoQ[] }
   | { name: 'done'; title: string; ok: number; total: number }
 
 const NUM = ['①', '②', '③', '④']
 
 export default function Original({ store, onBack }: { store: Store; onBack: () => void }) {
   const [phase, setPhase] = useState<Phase>({ name: 'menu' })
+  if (phase.name === 'list') return <OrigList onBack={() => setPhase({ name: 'menu' })} />
   if (phase.name === 'menu')
-    return <Menu onBack={onBack} onP60={(list) => setPhase({ name: 'p60', list })} onR7={(list) => setPhase({ name: 'r7', list })} />
+    return (
+      <Menu
+        onList={() => setPhase({ name: 'list' })}
+        onBack={onBack}
+        onP60={(list) => setPhase({ name: 'p60', list })}
+        onMc={(title, list) => setPhase({ name: 'mc', title, list })}
+        onKo={(list) => setPhase({ name: 'ko', list })}
+      />
+    )
   if (phase.name === 'p60')
     return <Player60 key="p60" list={phase.list} store={store} onExit={() => setPhase({ name: 'menu' })} onDone={(ok, total) => setPhase({ name: 'done', title: '確認練習問題(原文)', ok, total })} />
-  if (phase.name === 'r7')
-    return <PlayerR7 key="r7" list={phase.list} store={store} onExit={() => setPhase({ name: 'menu' })} onDone={(ok, total) => setPhase({ name: 'done', title: '令和7年度 中間テスト', ok, total })} />
+  if (phase.name === 'mc')
+    return <PlayerMC key={phase.title} title={phase.title} list={phase.list} store={store} onExit={() => setPhase({ name: 'menu' })} onDone={(ok, total) => setPhase({ name: 'done', title: phase.title, ok, total })} />
+  if (phase.name === 'ko')
+    return <PlayerKo key="ko" list={phase.list} store={store} onExit={() => setPhase({ name: 'menu' })} onDone={(ok, total) => setPhase({ name: 'done', title: '小テスト(○×)', ok, total })} />
   return (
     <div className="flex h-full flex-col items-center justify-center px-6 text-center safe-top safe-bottom">
       <div className="anim-pop text-6xl">🎉</div>
@@ -44,9 +58,10 @@ export default function Original({ store, onBack }: { store: Store; onBack: () =
   )
 }
 
-function Menu({ onBack, onP60, onR7 }: { onBack: () => void; onP60: (l: OrigQ[]) => void; onR7: (l: R7Q[]) => void }) {
+function Menu({ onBack, onList, onP60, onMc, onKo }: { onList: () => void; onBack: () => void; onP60: (l: OrigQ[]) => void; onMc: (t: string, l: R7Q[]) => void; onKo: (l: KoQ[]) => void }) {
   const [cat, setCat] = useState(0)
   const [rand, setRand] = useState(false)
+  const [kai, setKai] = useState(0)
   const base = ORIG60.filter((q) => !cat || q.cat === cat)
   return (
     <div className="flex h-full flex-col">
@@ -62,6 +77,10 @@ function Menu({ onBack, onP60, onR7 }: { onBack: () => void; onP60: (l: OrigQ[])
         </div>
       </div>
       <div className="flex-1 overflow-y-auto px-4 pb-8 safe-bottom">
+        <button onClick={onList} className="card-btn mb-3 flex w-full items-center justify-between rounded-2xl bg-red-600 p-3.5 text-left font-black">
+          <span>📜 縦スクロール一覧(赤シート)<span className="block text-[11px] font-normal text-red-100">原文を全部ズラッと見る。答えは赤をタップ</span></span>
+          <ArrowRight size={18} />
+        </button>
         <button
           onClick={() => setRand(!rand)}
           className={`card-btn mb-3 flex w-full items-center justify-between rounded-xl border p-3 text-sm font-bold ${rand ? 'border-emerald-400 bg-emerald-500/15' : 'border-white/15 bg-white/5'}`}
@@ -101,14 +120,55 @@ function Menu({ onBack, onP60, onR7 }: { onBack: () => void; onP60: (l: OrigQ[])
         <div className="mt-3 rounded-2xl border border-white/15 bg-white/5 p-3.5">
           <div className="flex items-center gap-2">
             <FileText size={18} className="text-sky-300" />
-            <div className="font-black">令和7年度 中間テスト(4択)</div>
+            <div className="font-black">令和7年度 中間テスト(4択・25問)</div>
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-slate-300">2025年12月4日実施。問1〜20を収録(問21〜25は原文が未提供のため未収録)。</p>
+          <p className="mt-1 text-xs leading-relaxed text-slate-300">2025年12月4日実施の原文。</p>
           <button
-            onClick={() => onR7(rand ? shuffle(R7) : R7)}
+            onClick={() => onMc('令和7年度 中間テスト', rand ? shuffle(R7) : R7)}
             className="card-btn mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 py-3 font-black text-[#04202e]"
           >
             {R7.length}問を始める <ArrowRight size={18} />
+          </button>
+        </div>
+
+        <div className="mt-3 rounded-2xl border border-white/15 bg-white/5 p-3.5">
+          <div className="flex items-center gap-2">
+            <FileText size={18} className="text-violet-300" />
+            <div className="font-black">令和6年度 中間テスト(4択・25問)</div>
+          </div>
+          <p className="mt-1 text-xs leading-relaxed text-slate-300">2024年12月5日実施の原文。「誤っているもの」形式が多いので要注意。</p>
+          <button
+            onClick={() => onMc('令和6年度 中間テスト', rand ? shuffle(R6) : R6)}
+            className="card-btn mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-violet-500 py-3 font-black text-[#150a2e]"
+          >
+            {R6.length}問を始める <ArrowRight size={18} />
+          </button>
+        </div>
+
+        <div className="mt-3 rounded-2xl border border-white/15 bg-white/5 p-3.5">
+          <div className="flex items-center gap-2">
+            <FileText size={18} className="text-rose-300" />
+            <div className="font-black">小テスト 〇×(1〜7回目・70問)</div>
+          </div>
+          <p className="mt-1 text-xs leading-relaxed text-slate-300">令和8年度(2026)の小テスト。×の問題は、なぜ×かの理由が出ます。</p>
+          <div className="mt-2 flex flex-wrap gap-1.5 text-xs font-bold">
+            <Chip on={kai === 0} onClick={() => setKai(0)}>
+              全回
+            </Chip>
+            {[1, 2, 3, 4, 5, 6, 7].map((k) => (
+              <Chip key={k} on={kai === k} onClick={() => setKai(k)}>
+                {k}回目
+              </Chip>
+            ))}
+          </div>
+          <button
+            onClick={() => {
+              const l = KO.filter((q) => !kai || q.kai === kai)
+              onKo(rand ? shuffle(l) : l)
+            }}
+            className="card-btn mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-rose-500 py-3 font-black text-[#2e0a12]"
+          >
+            {KO.filter((q) => !kai || q.kai === kai).length}問を始める <ArrowRight size={18} />
           </button>
         </div>
 
@@ -206,7 +266,7 @@ function Player60({ list, store, onExit, onDone }: { list: OrigQ[]; store: Store
   )
 }
 
-function PlayerR7({ list, store, onExit, onDone }: { list: R7Q[]; store: Store; onExit: () => void; onDone: (ok: number, total: number) => void }) {
+function PlayerMC({ title, list, store, onExit, onDone }: { title: string; list: R7Q[]; store: Store; onExit: () => void; onDone: (ok: number, total: number) => void }) {
   const { save, update } = store
   const [idx, setIdx] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
@@ -232,7 +292,7 @@ function PlayerR7({ list, store, onExit, onDone }: { list: R7Q[]; store: Store; 
 
   return (
     <div className="flex h-full flex-col">
-      <Header title="令和7年度 中間テスト(原文)" idx={idx} total={list.length} onExit={onExit} />
+      <Header title={title + '(原文)'} idx={idx} total={list.length} onExit={onExit} />
       <div className="flex-1 overflow-y-auto px-4 pb-4">
         <div className="mb-2">
           <span className="rounded-md bg-sky-600 px-2 py-0.5 text-[11px] font-black">問題{q.no}</span>
@@ -266,6 +326,84 @@ function PlayerR7({ list, store, onExit, onDone }: { list: R7Q[]; store: Store; 
               {q.note && (
                 <div className="mt-1">
                   <Gloss text={q.note} />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+      <div className="px-4 pt-2 safe-bottom">
+        <button
+          onClick={next}
+          disabled={!answered}
+          className={`card-btn flex w-full items-center justify-center gap-2 rounded-2xl py-4 text-lg font-black ${answered ? 'bg-gradient-to-r from-emerald-500 to-emerald-400 text-[#04231a]' : 'bg-white/10 text-white/30'}`}
+        >
+          {idx + 1 >= list.length ? '結果を見る' : '次へ'} <ArrowRight size={20} />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function PlayerKo({ list, store, onExit, onDone }: { list: KoQ[]; store: Store; onExit: () => void; onDone: (ok: number, total: number) => void }) {
+  const { save, update } = store
+  const [idx, setIdx] = useState(0)
+  const [picked, setPicked] = useState<boolean | null>(null)
+  const [okCount, setOk] = useState(0)
+  const q = list[idx]
+  const answered = picked !== null
+  const correct = answered && picked === q.ok
+
+  const pick = (v: boolean) => {
+    if (answered) return
+    setPicked(v)
+    const ok = v === q.ok
+    if (ok) setOk((n) => n + 1)
+    update((s) => ({ ...s, xp: s.xp + (ok ? 5 : 0) }))
+    sfx(ok ? 'correct' : 'wrong', save.settings.sound)
+    vibrate(ok ? 20 : [50, 40, 70])
+  }
+  const next = () => {
+    if (idx + 1 >= list.length) return onDone(okCount, list.length)
+    setIdx(idx + 1)
+    setPicked(null)
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      <Header title="小テスト(〇×・原文)" idx={idx} total={list.length} onExit={onExit} />
+      <div className="flex-1 overflow-y-auto px-4 pb-4">
+        <div className="mb-2">
+          <span className="rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-black">
+            小テスト{q.kai}回目 ・ 第{q.no}問
+          </span>
+        </div>
+        <p className="anim-slide mb-5 rounded-2xl border border-white/15 bg-white/5 p-4 text-[17px] font-bold leading-[1.9]" key={q.kai * 100 + q.no}>
+          <Gloss text={q.s} />
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          {[true, false].map((v) => {
+            let cls = v ? 'border-emerald-400/60 bg-emerald-500/15' : 'border-rose-400/60 bg-rose-500/15'
+            if (answered) {
+              if (v === q.ok) cls = 'border-emerald-400 bg-emerald-500/30 anim-glow'
+              else if (v === picked) cls = 'border-red-400 bg-red-500/30'
+              else cls = 'border-white/10 opacity-50'
+            }
+            return (
+              <button key={String(v)} onClick={() => pick(v)} disabled={answered} className={`card-btn rounded-3xl border-2 py-8 text-6xl font-black ${cls}`}>
+                {v ? '〇' : '×'}
+              </button>
+            )
+          })}
+        </div>
+        {answered && (
+          <div className="anim-slide mt-4">
+            <div className={`mb-2 text-2xl font-black ${correct ? 'text-emerald-300' : 'text-red-300'}`}>{correct ? '〇 正解!' : '× ざんねん…'}</div>
+            <div className="rounded-2xl border border-amber-300/40 bg-amber-300/10 p-3.5 text-[14px] leading-[1.85]">
+              <div className="font-bold">答え:{q.ok ? '〇(正しい文)' : '×(誤りの文)'}</div>
+              {q.why && (
+                <div className="mt-1">
+                  <span className="font-black text-amber-300">×の理由:</span> <Gloss text={q.why} />
                 </div>
               )}
             </div>
