@@ -16,6 +16,16 @@
       <p class="lead">授業を録音しながら、ブラウザの音声認識で文字起こしも同時に行い、この端末に保存します。<b>録音と文字起こしは無料</b>(AIの利用枠は使いません)。録音の保管庫から「要約と練習問題を作る」を押すと、Claudeで要約と4択の練習問題を作れます。</p>
       <div class="warn" id="warn" style="display:none"></div>
 
+      <details class="panel" id="aiset">
+        <summary style="cursor:pointer;font-weight:900;font-size:14px">⚙ AI設定(ボタン1つで自動要約) <span id="aistat" class="tag" style="background:#64748b;color:#fff">未設定</span></summary>
+        <p class="note" style="margin:8px 0">GoogleのGemini API(無料枠あり)を使います。<b>① <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer" style="color:#7dd3fc">Google AI Studio</a> でAPIキーを作成</b>(無料・Googleアカウントでログイン) → <b>② 下に貼り付けて「保存して接続」</b>。キーはこの端末のブラウザにだけ保存され、サーバーやGitHubには送られません。</p>
+        <input type="password" id="aikey" placeholder="APIキー(AIza… で始まる文字列)" autocomplete="off" />
+        <div style="display:flex;gap:6px;margin-top:8px"><button class="sall" id="aisave" style="margin:0">保存して接続</button><button class="sall" id="aidel" style="margin:0;background:rgba(255,255,255,.12);color:#fca5a5">キーを削除</button></div>
+        <select id="aimodel" style="margin-top:8px;display:none"></select>
+        <div class="note" id="aimsg" style="margin-top:6px"></div>
+        <p class="note" style="margin:8px 0 0">※ 無料枠では、入力内容がGoogleのサービス改善に使われる場合があります(授業内容中心なので影響は小さいですが、個人情報は話さない・書かないでください)。1日あたりの回数・量に上限があります。端末を他人と共有する場合はキーを削除してください。</p>
+      </details>
+
       <div class="panel">
         <select id="subj"><option>運動学</option><option>病理学</option><option>その他</option></select>
         <label class="chk"><input type="checkbox" id="stt" checked /> 文字起こしも同時に行う(音声認識)</label>
@@ -119,6 +129,60 @@
         $('q').oninput = function () { query = $('q').value.trim().toLowerCase(); render(); };
         function chips() { $('chips').innerHTML = ['全て', '運動学', '病理学', 'その他'].map(function (n) { return '<button data-n="' + n + '" class="' + (n === subjF ? 'on' : '') + '">' + n + '</button>'; }).join(''); Array.prototype.forEach.call($('chips').children, function (b) { b.onclick = function () { subjF = b.getAttribute('data-n'); render(); }; }); }
 
+        // ---- Gemini(無料枠)による自動要約 ----
+        var KEYNAME = 'study-quest-gemini', GEN = 'https://generativelanguage.googleapis.com/v1beta/';
+        function cfg() { try { return JSON.parse(localStorage.getItem(KEYNAME) || '{}'); } catch (e) { return {}; } }
+        function setCfg(c) { try { localStorage.setItem(KEYNAME, JSON.stringify(c)); } catch (e) {} }
+        function gget(path, key) { return fetch(GEN + path, { headers: { 'x-goog-api-key': key } }).then(function (r) { if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; } return r.json(); }); }
+        function listModels(key) {
+          return gget('models?pageSize=200', key).then(function (j) {
+            return (j.models || []).filter(function (m) { return (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0; }).map(function (m) { return m.name.replace('models/', ''); });
+          });
+        }
+        function pickModel(list) {
+          if (list.indexOf('gemini-flash-latest') >= 0) return 'gemini-flash-latest';
+          var good = list.filter(function (n) { return /^gemini-/.test(n) && /flash/.test(n) && !/lite|image|tts|live|audio|exp|robotics|embedding|computer|thinking/.test(n); }).sort().reverse();
+          return good[0] || list.filter(function (n) { return /^gemini-/.test(n); })[0] || list[0];
+        }
+        function errMsg(e) {
+          if (e && e.status === 429) return '無料枠の上限に達しました。しばらく待つか、明日もう一度試してください。';
+          if (e && (e.status === 400 || e.status === 403)) return 'APIキーが無効か、権限がありません(キーを確認してください)。';
+          if (e && e.status === 404) return 'モデルが見つかりません。AI設定でモデルを選び直してください。';
+          return 'AIに接続できませんでした(通信状況を確認してください)。' + (e && e.message ? ' [' + e.message + ']' : '');
+        }
+        function callAi(prompt) {
+          var c = cfg();
+          return fetch(GEN + 'models/' + encodeURIComponent(c.model) + ':generateContent', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': c.key },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json', temperature: 0.4 } }),
+          }).then(function (r) { if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; } return r.json(); })
+            .then(function (j) {
+              var p = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
+              var t = p ? p.map(function (x) { return x.text || ''; }).join('') : '';
+              if (!t) throw new Error('空の応答(内容が制限された可能性)');
+              return t;
+            });
+        }
+        function aiStatus() {
+          var c = cfg(), st = $('aistat');
+          st.textContent = c.key && c.model ? '接続済み' : '未設定'; st.style.background = c.key && c.model ? '#10b981' : '#64748b'; st.style.color = c.key && c.model ? '#04231a' : '#fff';
+          if (c.key && c.model) $('aimsg').textContent = 'モデル: ' + c.model + '(キーは保存済み)';
+        }
+        $('aisave').onclick = function () {
+          var key = $('aikey').value.trim() || cfg().key; if (!key) { $('aimsg').textContent = 'APIキーを貼り付けてください。'; return; }
+          $('aimsg').textContent = '接続を確認中…';
+          listModels(key).then(function (list) {
+            if (!list.length) throw new Error('使えるモデルがありません');
+            var m = cfg().model && list.indexOf(cfg().model) >= 0 ? cfg().model : pickModel(list);
+            var sel = $('aimodel'); sel.style.display = 'block';
+            sel.innerHTML = list.filter(function (n) { return /^gemini-/.test(n); }).map(function (n) { return '<option' + (n === m ? ' selected' : '') + '>' + n + '</option>'; }).join('');
+            setCfg({ key: key, model: m }); $('aikey').value = ''; aiStatus(); $('aimsg').textContent = '接続できました。モデル: ' + m + '(下の一覧で変更できます)';
+            sel.onchange = function () { var c = cfg(); c.model = sel.value; setCfg(c); aiStatus(); };
+          }).catch(function (e) { $('aimsg').textContent = errMsg(e); });
+        };
+        $('aidel').onclick = function () { try { localStorage.removeItem(KEYNAME); } catch (e) {} $('aimodel').style.display = 'none'; $('aimsg').textContent = 'キーを削除しました。'; aiStatus(); };
+        aiStatus();
+
         // ---- 要約・練習問題づくり(Claudに貼って、結果を貼り戻す) ----
         function buildPrompt(r, text) {
           return '以下は「' + r.title + '」(鍼灸学科2年・' + r.subject + ')の授業の文字起こしです。音声認識なので誤変換があります(文脈で補正してください)。試験(中間テスト)対策として、次の形式の「JSONだけ」をコードブロックで出力してください。\n\n' +
@@ -214,7 +278,8 @@
                 var g = el.querySelector('.gen');
                 if (!ta.value.trim()) { g.style.display = 'block'; g.innerHTML = '文字起こしがありません。録音時に「文字起こしも同時に行う」をオンにするか、「文字起こし」欄に内容を入力してください。'; return; }
                 g.style.display = 'block';
-                g.innerHTML = '<ol><li><button class="ai cp">① 依頼文をコピーして Claude を開く</button></li><li>Claude に貼り付けて送信 → 返ってきた文章を<b>全部コピー</b></li><li>下に貼り付けて<button class="ai sv">② 保存して表示</button></li></ol><textarea placeholder="ここに Claude の返事を貼り付け"></textarea><div class="note">要約・練習問題づくりはClaude(AI)で行うため、ご利用中のClaudeの利用枠を使います。</div>';
+                var manual = function (pre) {
+                g.innerHTML = (pre || '') + '<ol><li><button class="ai cp">① 依頼文をコピーして Claude を開く</button></li><li>Claude に貼り付けて送信 → 返ってきた文章を<b>全部コピー</b></li><li>下に貼り付けて<button class="ai sv">② 保存して表示</button></li></ol><textarea placeholder="ここに Claude の返事を貼り付け"></textarea><div class="note">要約・練習問題づくりはClaude(AI)で行うため、ご利用中のClaudeの利用枠を使います。</div>';
                 g.querySelector('.cp').onclick = function (ev) {
                   var t = buildPrompt(r, ta.value), btn = ev.target;
                   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { btn.textContent = 'コピーしました → Claudeを開きます'; }).catch(function () { btn.textContent = '自動コピー不可:下の文章を全選択してコピー'; var x = document.createElement('textarea'); x.value = t; x.style.minHeight = '90px'; g.appendChild(x); x.select(); });
@@ -224,6 +289,13 @@
                   var v = g.querySelector('textarea').value.trim(); if (!v) return;
                   r.ai = parseAi(v); save().then(render);
                 };
+                };
+                var c = cfg();
+                if (c.key && c.model) {
+                  g.innerHTML = '⏳ AIが要約と練習問題を作成中…(長い授業は1〜2分かかります。このページを閉じないでください)';
+                  callAi(buildPrompt(r, ta.value)).then(function (t) { r.ai = parseAi(t); return save(); }).then(render)
+                    .catch(function (e) { manual('<div class="warn">⚠ ' + esc(errMsg(e)) + '<br>下の手動方式でも作れます。</div>'); });
+                } else manual('<div class="note" style="margin-bottom:6px">ボタン1つで自動作成するには、上の「⚙ AI設定」でGoogleのAPIキー(無料)を登録してください。未登録の間は、下の手動方式が使えます。</div>');
               };
               var da = el.querySelector('.da'); if (da) da.onclick = function () { if (confirm('音声だけを削除します(文字起こしと要約は残ります)。よろしいですか?')) { r.blob = null; save().then(render); } };
               el.querySelector('.ar').onclick = function () { r.archived = !r.archived; save().then(render); };
