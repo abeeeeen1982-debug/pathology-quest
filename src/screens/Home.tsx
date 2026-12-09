@@ -81,6 +81,12 @@ export default function Home({
             <Stat label="最高コンボ" value={`${save.bestCombo}`} />
             <Stat label="模試ベスト" value={save.examCount ? `${save.bestExam}/25` : '—'} />
           </div>
+          <button
+            onClick={() => setAskReset(true)}
+            className="card-btn mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-black/20 py-2 text-xs font-bold text-slate-200"
+          >
+            <RotateCcw size={14} /> マスター率などをリセット
+          </button>
         </div>
       </header>
 
@@ -168,16 +174,39 @@ export default function Home({
       )}
 
       {askReset && (
-        <ConfirmModal
-          message="レベル・経験値・正答履歴・復習リストをすべて消します。よろしいですか?"
-          okLabel="リセットする"
-          onOk={() => {
-            reset()
-            setAskReset(false)
-            setModal(null)
-          }}
-          onCancel={() => setAskReset(false)}
-        />
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 px-6" onClick={() => setAskReset(false)}>
+          <div className="anim-pop w-full max-w-sm rounded-2xl border border-white/20 bg-[#0e2748] p-5" onClick={(e) => e.stopPropagation()}>
+            <p className="mb-1 text-base font-black">リセットする範囲を選んでください</p>
+            <p className="mb-4 text-xs text-slate-300">リセットすると元に戻せません。</p>
+            <div className="grid gap-2.5">
+              <button
+                onClick={() => {
+                  update((s) => ({ ...s, stats: {}, flags: [], bestCombo: 0, bestExam: 0, examCount: 0 }))
+                  setAskReset(false)
+                  setModal(null)
+                }}
+                className="card-btn rounded-xl bg-amber-500 px-3 py-3 text-left text-[#2b1a00]"
+              >
+                <div className="font-black">マスター率だけリセット</div>
+                <div className="text-xs">正答履歴・復習リスト・模試ベストを消す(レベル・XPは残る)</div>
+              </button>
+              <button
+                onClick={() => {
+                  reset()
+                  setAskReset(false)
+                  setModal(null)
+                }}
+                className="card-btn rounded-xl bg-red-600 px-3 py-3 text-left"
+              >
+                <div className="font-black">すべてリセット</div>
+                <div className="text-xs text-red-100">レベル・XPも含めて最初から</div>
+              </button>
+              <button onClick={() => setAskReset(false)} className="card-btn rounded-xl bg-white/10 py-3 font-bold">
+                キャンセル
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {modal === 'settings' && (
