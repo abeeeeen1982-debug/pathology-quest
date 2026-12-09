@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Bookmark, BookmarkCheck, Heart, LogOut, Timer, Volume2, VolumeX } from 'lucide-react'
+import { ArrowRight, Bookmark, BookmarkCheck, Heart, Lightbulb, LogOut, MessageSquareText, Timer, Volume2, VolumeX } from 'lucide-react'
 import { QUESTIONS } from '../data/questions'
+import { helpOf, trendOf } from '../data/helps'
 import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
 import type { QuizConfig, Summary } from '../lib/types'
@@ -43,6 +44,8 @@ export default function Quiz({
   const [fx, setFx] = useState<{ kind: 'ok' | 'ng'; n: number } | null>(null)
   const [left, setLeft] = useState(EXAM_SECONDS)
   const [askExit, setAskExit] = useState(false)
+  const [showHint, setShowHint] = useState(false)
+  const [showSimple, setShowSimple] = useState(false)
   const [floatXp, setFloatXp] = useState<{ n: number; v: number } | null>(null)
 
   const q = questions[idx]
@@ -117,6 +120,8 @@ export default function Quiz({
     setPicked(null)
     setFx(null)
     setFloatXp(null)
+    setShowHint(false)
+    setShowSimple(false)
   }
 
   
@@ -209,6 +214,50 @@ export default function Quiz({
         <p className={`anim-slide mb-4 rounded-2xl border p-4 text-[17px] font-bold leading-relaxed ${q.high ? 'border-red-400/40 bg-red-950/30' : 'border-white/15 bg-white/5'}`} key={`q${idx}`}>
           {q.q}
         </p>
+
+        {/* ヒント / シンプルテキスト */}
+        <div className={`-mt-1 mb-3 ${isExam ? 'hidden' : ''}`}>
+          <div className="grid grid-cols-2 gap-2">
+            {!answered && (
+              <button
+                onClick={() => {
+                  sfx('tap', sound)
+                  setShowHint((v) => !v)
+                }}
+                className={`card-btn flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold ${showHint ? 'border-amber-300 bg-amber-300/20 text-amber-200' : 'border-white/20 bg-white/5'}`}
+              >
+                <Lightbulb size={16} /> ヒント
+              </button>
+            )}
+            <button
+              onClick={() => {
+                sfx('tap', sound)
+                setShowSimple((v) => !v)
+              }}
+              className={`card-btn flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold ${answered ? 'col-span-2' : ''} ${showSimple ? 'border-sky-300 bg-sky-300/20 text-sky-200' : 'border-white/20 bg-white/5'}`}
+            >
+              <MessageSquareText size={16} /> シンプルテキスト
+            </button>
+          </div>
+          {showHint && !answered && (
+            <div className="anim-slide mt-2 rounded-xl border border-amber-300/40 bg-amber-300/10 p-3 text-[14px] leading-relaxed">
+              <span className="mr-1 font-black text-amber-300">💡 ヒント</span>
+              {helpOf(q.id).hint}
+            </div>
+          )}
+          {showSimple && (
+            <div className="anim-slide mt-2 space-y-2 rounded-xl border border-sky-300/40 bg-sky-300/10 p-3 text-[14px] leading-relaxed">
+              <div>
+                <div className="text-[11px] font-black text-sky-300">📝 かんたんに言うと</div>
+                {helpOf(q.id).simple}
+              </div>
+              <div className="border-t border-white/10 pt-2">
+                <div className="text-[11px] font-black text-rose-300">📊 出題傾向</div>
+                {trendOf(q.id)}
+              </div>
+            </div>
+          )}
+        </div>
 
         <div className="grid gap-2.5">
           {perm.map((orig, i) => {
