@@ -1,3 +1,5 @@
+import Search from './Search'
+import { Search as SearchIcon } from 'lucide-react'
 import { useState } from 'react'
 import { BookOpen, FileText, Flame, Network, RotateCcw, Settings, Skull, Swords, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { CATEGORIES, QUESTIONS } from '../data/questions'
@@ -25,6 +27,7 @@ export default function Home({
   const { save, update, reset } = store
   const [modal, setModal] = useState<null | 'tips' | 'settings'>(null)
   const [askReset, setAskReset] = useState(false)
+  const [searching, setSearching] = useState(false)
   const lv = levelOf(save.xp)
   const pct = masteryPct(save)
   const revenge = revengeIds(save)
@@ -37,6 +40,10 @@ export default function Home({
 
   return (
     <div className="flex h-full flex-col overflow-y-auto px-4 pb-8 safe-top safe-bottom">
+      {searching && <Search onClose={() => setSearching(false)} />}
+      <button onClick={() => setSearching(true)} className="card-btn mb-3 flex w-full items-center gap-2 rounded-xl border border-white/20 bg-black/30 px-3.5 py-2.5 text-left text-sm text-slate-400">
+        <SearchIcon size={16} /> 用語・問題・答えを検索
+      </button>
       {/* ステータス */}
       <header className="mb-4">
         <div className="flex items-center justify-between">

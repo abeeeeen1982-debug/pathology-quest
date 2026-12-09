@@ -78,3 +78,5 @@ export function Gloss({ text }: { text: string }) {
     </>
   )
 }
+
+export const useGlossOpen = () => useContext(Ctx)
