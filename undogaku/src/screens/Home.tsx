@@ -1,7 +1,7 @@
 import Search from './Search'
 import { Search as SearchIcon } from 'lucide-react'
 import { useState } from 'react'
-import { BookOpen, FileText, Flame, Network, RotateCcw, Settings, Skull, Swords, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, FileText, Flame, Network, RotateCcw, Settings, Skull, Swords, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { CATEGORIES, QUESTIONS } from '../data/questions'
 import { TRENDS } from '../data/notes'
 import { catMastered, levelOf, levelProgress, masteryPct, revengeIds, shuffle, titleOf, XP_PER_LEVEL } from '../lib/store'
@@ -41,6 +41,9 @@ export default function Home({
   return (
     <div className="flex h-full flex-col overflow-y-auto px-4 pb-8 safe-top safe-bottom">
       {searching && <Search onClose={() => setSearching(false)} />}
+      <a href="../index.html" className="card-btn mb-2 inline-flex w-fit items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-bold text-slate-200 no-underline">
+        <ArrowLeft size={14} /> TOP(科目えらび)へ
+      </a>
       <button onClick={() => setSearching(true)} className="card-btn mb-3 flex w-full items-center gap-2 rounded-xl border border-white/20 bg-black/30 px-3.5 py-2.5 text-left text-sm text-slate-400">
         <SearchIcon size={16} /> 用語・問題・答えを検索
       </button>
@@ -48,8 +51,8 @@ export default function Home({
       <header className="mb-4">
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-[11px] font-bold tracking-[.25em] text-emerald-300">PATHOLOGY QUEST</div>
-            <h1 className="text-2xl font-black">病理学クエスト</h1>
+            <div className="text-[11px] font-bold tracking-[.25em] text-emerald-300">KINESIOLOGY QUEST</div>
+            <h1 className="text-2xl font-black">運動学クエスト</h1>
           </div>
           <div className="flex gap-2">
             <button aria-label="攻略の書" onClick={() => setModal('tips')} className="card-btn rounded-xl border border-white/15 bg-white/5 p-2.5">
@@ -107,15 +110,15 @@ export default function Home({
         <ModeBtn
           icon={<Skull size={22} />}
           color="from-[#8e1230] to-[#dc2646]"
-          title="超頻出・ボスラッシュ"
-          sub={`赤網かけ ${highIds.length}問を連続撃破`}
-          onClick={() => go({ mode: 'boss', title: '超頻出・ボスラッシュ', ids: shuffle(highIds), monster: '👹' })}
+          title="過去問ボスラッシュ"
+          sub={`令和6年度の過去問 ${highIds.length}問を連続撃破`}
+          onClick={() => go({ mode: 'boss', title: '過去問ボスラッシュ', ids: shuffle(highIds), monster: '👹' })}
         />
         <ModeBtn
           icon={<Timer size={22} />}
           color="from-[#0f6a8a] to-[#18a0c9]"
           title="本番シミュレーション"
-          sub="全25問・30分タイムアタック"
+          sub="全25問・30分タイムアタック(70問からランダム)"
           onClick={() => go({ mode: 'exam', title: '本番シミュレーション', ids: shuffle(QUESTIONS.map((q) => q.id)).slice(0, 25) })}
         />
         <ModeBtn
@@ -126,13 +129,13 @@ export default function Home({
           disabled={revenge.length === 0}
           onClick={() => go({ mode: 'revenge', title: 'リベンジモード', ids: shuffle(revenge), monster: '🔥' })}
         />
-        <ModeBtn icon={<FileText size={22} />} color="from-[#7a4a12] to-[#c98a2b]" title="原文問題集" sub="先生の問題文そのまま(記述60問＋令和7年度)" onClick={onOrig} />
+        <ModeBtn icon={<FileText size={22} />} color="from-[#7a4a12] to-[#c98a2b]" title="原文問題集" sub="宮原先生の道しるべ62問＋令和6年度 中間試験25問" onClick={onOrig} />
         <ModeBtn icon={<Network size={22} />} color="from-[#0b6b5a] to-[#14b89a]" title="シンプルテキスト(構造マップ)" sub="全体を俯瞰:章ごとの親子関係・つながりを一望" onClick={onMap} />
-        <ModeBtn icon={<BookOpen size={22} />} color="from-[#3b3f8f] to-[#6a6fe0]" title="図鑑・復習シート" sub="全60問＋小テスト＋過去問／赤シート機能" onClick={onZukan} />
+        <ModeBtn icon={<BookOpen size={22} />} color="from-[#3b3f8f] to-[#6a6fe0]" title="図鑑・復習シート" sub="全70問＋令和6年度の過去問／赤シート機能" onClick={onZukan} />
       </div>
 
       {/* ステージ */}
-      <h2 className="mb-2 text-sm font-bold text-emerald-300">▼ ステージ攻略(全6章)</h2>
+      <h2 className="mb-2 text-sm font-bold text-emerald-300">▼ ステージ攻略(全7章)</h2>
       <div className="grid gap-2.5">
         {CATEGORIES.map((c) => {
           const done = catMastered(save, c.no)
@@ -174,7 +177,7 @@ export default function Home({
       </div>
 
       {modal === 'tips' && (
-        <Modal title="📖 攻略の書(先生の出題傾向)" onClose={() => setModal(null)}>
+        <Modal title="📖 攻略の書(宮原先生の出題傾向)" onClose={() => setModal(null)}>
           <div className="space-y-3">
             {TRENDS.map((t) => (
               <div key={t.title} className="rounded-xl border border-white/10 bg-black/20 p-3">

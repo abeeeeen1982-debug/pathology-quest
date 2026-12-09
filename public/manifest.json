@@ -1,7 +1,7 @@
 {
-  "name": "病理学クエスト",
-  "short_name": "病理クエスト",
-  "description": "病理学概論 全60問をRPG風に攻略する学習アプリ",
+  "name": "学習クエスト",
+  "short_name": "学習クエスト",
+  "description": "病理学・運動学をRPG風に攻略する学習アプリ",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

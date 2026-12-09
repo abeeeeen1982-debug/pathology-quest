@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { QUESTIONS } from '../data/questions'
+import { logAnswer } from './studylog'
 
 export type QStat = { right: number; wrong: number; last: boolean | null }
 
@@ -50,6 +51,8 @@ export function useSave() {
   const update = useCallback((fn: (s: Save) => Save) => setSave((s) => fn(s)), [])
 
   const record = useCallback((id: number, ok: boolean, gainXp: number, combo: number) => {
+    const cat = QUESTIONS.find((q) => q.id === id)?.cat
+    if (cat) logAnswer(cat, ok)
     setSave((s) => {
       const cur = s.stats[id] ?? { right: 0, wrong: 0, last: null }
       return {

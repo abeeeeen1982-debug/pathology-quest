@@ -7,15 +7,275 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="病理学クエスト" />
+    <meta name="apple-mobile-web-app-title" content="学習クエスト" />
     <link rel="manifest" href="./manifest.json" />
     <link rel="icon" href="./icon-192.png" />
     <link rel="apple-touch-icon" href="./icon-192.png" />
-    <title>病理学クエスト</title>
-    <meta name="claude:search" content="病理学概論の4択問題60問をRPG風に解いていく、スマホ向けの学習ゲーム。章ごとのダンジョン攻略、頻出問題のボスラッシュ、25問30分の模擬試験、間違えた問題のリベンジ、答えを隠せる赤シート付きの図鑑がある。ダークネイビーとエメラルドの配色。クイズアプリ、暗記アプリとも呼べる。" />
+    <title>学習クエスト</title>
+    <meta name="claude:search" content="鍼灸学科の試験対策。病理学クエストと運動学クエストの目次(TOP)ページ。科目を選んでRPG風の4択クイズ・原文問題集・図鑑・構造マップで学習する。" />
+    <style>
+      :root { --navy:#0b1f3a; --emerald:#10b981; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        background: radial-gradient(1200px 600px at 50% -10%, #17406e 0%, var(--navy) 60%) fixed;
+        color: #e8f1fb;
+        font-family: system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .wrap { max-width: 28rem; margin: 0 auto; padding: max(env(safe-area-inset-top), 16px) 16px max(env(safe-area-inset-bottom), 24px); }
+      .kicker { font-size: 11px; font-weight: 700; letter-spacing: .25em; color: #6ee7b7; }
+      h1 { margin: 2px 0 4px; font-size: 26px; font-weight: 900; }
+      .lead { margin: 0 0 18px; font-size: 13px; color: #b6c8dd; line-height: 1.6; }
+      .card {
+        display: block; text-decoration: none; color: inherit; margin-bottom: 16px;
+        border-radius: 22px; padding: 16px; border: 1px solid rgba(255,255,255,.16);
+        box-shadow: 0 8px 24px rgba(0,0,0,.28); transition: transform .08s;
+      }
+      .card:active { transform: scale(.98); }
+      .card.path { background: linear-gradient(135deg, #12305a, #0d2547); border-color: rgba(16,185,129,.4); }
+      .card.kine { background: linear-gradient(135deg, #3a2a66, #1d2a5a); border-color: rgba(167,139,250,.5); }
+      .head { display: flex; align-items: center; gap: 12px; }
+      .icon { flex: none; width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 30px; background: rgba(0,0,0,.3); }
+      .title { font-size: 20px; font-weight: 900; }
+      .sub { font-size: 12px; color: #c8d6e8; margin-top: 2px; }
+      .badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: #f59e0b; color: #2b1a00; font-size: 10px; font-weight: 900; vertical-align: 2px; }
+      .meter { margin-top: 12px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+      .meter div { background: rgba(0,0,0,.3); border-radius: 12px; padding: 6px 0; }
+      .meter small { display: block; font-size: 10px; color: #b6c8dd; }
+      .meter b { font-size: 15px; font-weight: 800; }
+      .bar { margin-top: 10px; height: 8px; border-radius: 999px; background: rgba(0,0,0,.4); overflow: hidden; }
+      .bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #34d399, #bef264); width: 0; transition: width .4s; }
+      .kine .bar i { background: linear-gradient(90deg, #a78bfa, #f0abfc); }
+      h2 { margin: 12px 0 6px; font-size: 12px; font-weight: 800; color: #6ee7b7; }
+      .kine h2 { color: #c4b5fd; }
+      ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+      li { display: flex; gap: 8px; align-items: baseline; font-size: 13px; background: rgba(0,0,0,.22); border-radius: 10px; padding: 6px 10px; }
+      li .no { flex: none; width: 1.6em; font-weight: 900; color: #6ee7b7; }
+      .kine li .no { color: #c4b5fd; }
+      li .mon { flex: none; }
+      li span.sm { display: block; font-size: 11px; color: #b6c8dd; }
+      .go { margin-top: 12px; display: block; text-align: center; border-radius: 14px; padding: 12px; font-weight: 900; font-size: 15px; background: #10b981; color: #04231a; }
+      .kine .go { background: #a78bfa; color: #1b0f3a; }
+      .foot { text-align: center; font-size: 11px; color: #7f95b0; margin-top: 8px; }
+
+      .logbox { border-radius: 22px; padding: 16px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05); margin-bottom: 16px; }
+      .logbox h3 { margin: 0 0 4px; font-size: 17px; font-weight: 900; }
+      .logbox .note { font-size: 11px; color: #9fb3cc; margin: 0 0 10px; line-height: 1.5; }
+      .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; margin-bottom: 12px; }
+      .tiles div { background: rgba(0,0,0,.3); border-radius: 12px; padding: 7px 0; }
+      .tiles small { display: block; font-size: 10px; color: #b6c8dd; }
+      .tiles b { font-size: 18px; font-weight: 900; }
+      .advice { border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; line-height: 1.6; background: rgba(245,158,11,.14); border: 1px solid rgba(245,158,11,.5); }
+      .advice.good { background: rgba(16,185,129,.14); border-color: rgba(16,185,129,.5); }
+      .advice p { margin: 2px 0; }
+      .sub2 { margin: 12px 0 6px; font-size: 12px; font-weight: 800; color: #9fd8ff; }
+      .days { display: flex; align-items: flex-end; gap: 3px; height: 84px; }
+      .days .d { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+      .days .d i { display: block; width: 100%; }
+      .days .d .p { background: #34d399; } .days .d .u { background: #a78bfa; }
+      .daylab { display: flex; gap: 3px; font-size: 9px; color: #8aa0ba; margin-top: 2px; }
+      .daylab span { flex: 1; text-align: center; }
+      .legend { font-size: 11px; color: #b6c8dd; margin-top: 6px; }
+      .legend b { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin: 0 4px 0 8px; vertical-align: -1px; }
+      .split { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: rgba(0,0,0,.4); }
+      .split i { display: block; height: 100%; }
+      .row { display: grid; grid-template-columns: 1.7em 1fr 3.4em; gap: 8px; align-items: center; font-size: 12px; margin: 4px 0; }
+      .row .bar2 { height: 10px; border-radius: 999px; background: rgba(0,0,0,.4); overflow: hidden; }
+      .row .bar2 i { display: block; height: 100%; border-radius: 999px; }
+      .row .acc { text-align: right; font-weight: 800; }
+      .tag { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px; font-size: 9px; font-weight: 900; }
+      .tag.warn { background: #f59e0b; color: #2b1a00; } .tag.bad { background: #ef4444; color: #fff; } .tag.zero { background: #64748b; color: #fff; }
+      .chname { font-size: 10px; color: #9fb3cc; grid-column: 2 / 4; margin-top: -2px; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <div class="wrap">
+      <div class="kicker">STUDY QUEST</div>
+      <h1>学習クエスト</h1>
+      <p class="lead">科目を選んでください。学習の記録(レベル・マスター率)は、科目ごとにこの端末へ保存されます。</p>
+
+      <a class="card path" href="./pathology/index.html" id="c-path">
+        <div class="head">
+          <div class="icon">🦠</div>
+          <div>
+            <div class="title">病理学クエスト</div>
+            <div class="sub">病理学概論 全60問・6章</div>
+          </div>
+        </div>
+        <div class="meter">
+          <div><small>レベル</small><b data-k="lv">1</b></div>
+          <div><small>マスター率</small><b data-k="pct">0%</b></div>
+          <div><small>最高コンボ</small><b data-k="combo">0</b></div>
+        </div>
+        <div class="bar"><i data-k="bar"></i></div>
+        <h2>▼ 目次</h2>
+        <ol>
+          <li><span class="no">Ⅰ</span><span class="mon">🦠</span><div>基礎の洞窟<span class="sm">病理学の基礎・疾病の分類と経過</span></div></li>
+          <li><span class="no">Ⅱ</span><span class="mon">🧬</span><div>遺伝子の迷宮<span class="sm">内因・先天性異常・内分泌・免疫</span></div></li>
+          <li><span class="no">Ⅲ</span><span class="mon">☠️</span><div>毒の沼地<span class="sm">外因(栄養・物理・化学・生物的病因)</span></div></li>
+          <li><span class="no">Ⅳ</span><span class="mon">🫀</span><div>血流の神殿<span class="sm">感染・小児疾患・循環の基本と循環障害</span></div></li>
+          <li><span class="no">Ⅴ</span><span class="mon">🩸</span><div>血栓の城<span class="sm">出血・止血・血栓・塞栓・梗塞</span></div></li>
+          <li><span class="no">Ⅵ</span><span class="mon">💧</span><div>水没の塔<span class="sm">水腫・浮腫・脱水症・ショック</span></div></li>
+        </ol>
+        <span class="go">病理学クエストをはじめる ▶</span>
+      </a>
+
+      <a class="card kine" href="./undogaku/index.html" id="c-kine">
+        <div class="head">
+          <div class="icon">🦴</div>
+          <div>
+            <div class="title">運動学クエスト<span class="badge">NEW</span></div>
+            <div class="sub">運動学 全70問・7章(令和6年度 過去問25問つき)</div>
+          </div>
+        </div>
+        <div class="meter">
+          <div><small>レベル</small><b data-k="lv">1</b></div>
+          <div><small>マスター率</small><b data-k="pct">0%</b></div>
+          <div><small>最高コンボ</small><b data-k="combo">0</b></div>
+        </div>
+        <div class="bar"><i data-k="bar"></i></div>
+        <h2>▼ 目次</h2>
+        <ol>
+          <li><span class="no">Ⅰ</span><span class="mon">🦴</span><div>骨と関節の洞窟<span class="sm">骨の機能・骨髄・ホルモン・関節の構造</span></div></li>
+          <li><span class="no">Ⅱ</span><span class="mon">💪</span><div>筋肉の闘技場<span class="sm">骨格筋・筋収縮・筋線維・運動単位</span></div></li>
+          <li><span class="no">Ⅲ</span><span class="mon">⚡</span><div>電気の神殿<span class="sm">神経細胞・活動電位・伝導・シナプス</span></div></li>
+          <li><span class="no">Ⅳ</span><span class="mon">🧠</span><div>中枢の塔<span class="sm">脊髄・脳幹・間脳・伝導路</span></div></li>
+          <li><span class="no">Ⅴ</span><span class="mon">🔔</span><div>反射の回廊<span class="sm">受容器・伸張反射・屈曲反射・小脳</span></div></li>
+          <li><span class="no">Ⅵ</span><span class="mon">🏰</span><div>肩と鎖骨の城<span class="sm">腱板・胸鎖関節・肩甲骨・肩甲上腕リズム</span></div></li>
+          <li><span class="no">Ⅶ</span><span class="mon">🖐️</span><div>肘と手の迷宮<span class="sm">肘関節・前腕・手根骨・手根管・手内筋</span></div></li>
+        </ol>
+        <span class="go">運動学クエストをはじめる ▶</span>
+      </a>
+
+      <div class="logbox" id="log">
+        <h3>📊 学習ログ</h3>
+        <p class="note">解いた問題の「回数と正解数」だけを、この端末に記録しています(このログ機能を入れた後の解答から)。</p>
+        <div id="log-body"></div>
+      </div>
+
+      <div class="foot">どの画面でも、ホームの「TOPへ」から戻れます</div>
+    </div>
+
+    <script>
+      // 各科目の保存データ(localStorage)から、レベルとマスター率を表示する
+      var SUBJECTS = [
+        { id: 'c-path', key: 'pathology-quest-v1', total: 60 },
+        { id: 'c-kine', key: 'undogaku-quest-v1', total: 70 },
+      ];
+      SUBJECTS.forEach(function (s) {
+        try {
+          var raw = localStorage.getItem(s.key);
+          if (!raw) return;
+          var d = JSON.parse(raw);
+          var stats = d.stats || {};
+          var ok = Object.keys(stats).filter(function (k) { return stats[k] && stats[k].last === true; }).length;
+          var pct = Math.min(100, Math.round((ok / s.total) * 100));
+          var el = document.getElementById(s.id);
+          el.querySelector('[data-k=lv]').textContent = 1 + Math.floor((d.xp || 0) / 150);
+          el.querySelector('[data-k=pct]').textContent = pct + '%';
+          el.querySelector('[data-k=combo]').textContent = d.bestCombo || 0;
+          el.querySelector('[data-k=bar]').style.width = pct + '%';
+        } catch (e) { /* 読めなければ初期表示のまま */ }
+      });
+      if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+        window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
+      }
+    </script>
+
+    <script>
+      (function () {
+        var SUBJ = {
+          p: { name: '病理学', color: '#34d399', cls: 'p', ch: ['基礎の洞窟', '遺伝子の迷宮', '毒の沼地', '血流の神殿', '血栓の城', '水没の塔'] },
+          u: { name: '運動学', color: '#a78bfa', cls: 'u', ch: ['骨と関節の洞窟', '筋肉の闘技場', '電気の神殿', '中枢の塔', '反射の回廊', '肩と鎖骨の城', '肘と手の迷宮'] },
+        };
+        var ROMAN = ['Ⅰ', 'Ⅱ', 'Ⅲ', 'Ⅳ', 'Ⅴ', 'Ⅵ', 'Ⅶ'];
+        var log = {};
+        try { log = JSON.parse(localStorage.getItem('study-log-v1') || '{}'); } catch (e) {}
+        var body = document.getElementById('log-body');
+        function key(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+        function dayTotals(k) { // {p:[r,w], u:[r,w]}
+          var o = { p: [0, 0], u: [0, 0] }, day = log[k] || {};
+          Object.keys(o).forEach(function (s) { var sub = day[s] || {}; Object.keys(sub).forEach(function (c) { o[s][0] += sub[c][0]; o[s][1] += sub[c][1]; }); });
+          return o;
+        }
+        var days = [], now = new Date();
+        for (var i = 13; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); days.push({ k: key(d), m: d.getMonth() + 1, d: d.getDate() }); }
+        days.forEach(function (x) { x.t = dayTotals(x.k); x.n = { p: x.t.p[0] + x.t.p[1], u: x.t.u[0] + x.t.u[1] }; });
+        var all = Object.keys(log);
+        if (!all.length) { body.innerHTML = '<p class="note" style="margin:0">まだ記録がありません。問題を解くと、ここに日ごとの勉強量・科目や章の偏りが出ます。</p>'; return; }
+
+        // 集計
+        var cum = { p: {}, u: {} }, tot = { p: 0, u: 0 }, wk = { p: 0, u: 0 };
+        var wkKeys = days.slice(7).map(function (x) { return x.k; });
+        all.forEach(function (k) {
+          ['p', 'u'].forEach(function (s) {
+            var sub = (log[k] || {})[s] || {};
+            Object.keys(sub).forEach(function (c) {
+              var a = (cum[s][c] = cum[s][c] || [0, 0]); a[0] += sub[c][0]; a[1] += sub[c][1];
+              var n = sub[c][0] + sub[c][1]; tot[s] += n; if (wkKeys.indexOf(k) >= 0) wk[s] += n;
+            });
+          });
+        });
+        var todayN = days[13].n.p + days[13].n.u;
+        var streak = 0;
+        for (var j = 13; j >= 0; j--) { if (days[j].n.p + days[j].n.u > 0) streak++; else if (j === 13) continue; else break; }
+        var week = wk.p + wk.u;
+
+        // アドバイス
+        var adv = [];
+        ['p', 'u'].forEach(function (s) {
+          var S = SUBJ[s], n = S.ch.length, sum = tot[s];
+          if (sum >= 10) {
+            var avg = sum / n;
+            S.ch.forEach(function (nm, idx) {
+              var a = cum[s][idx + 1] || [0, 0], c = a[0] + a[1];
+              if (c === 0) adv.push(S.name + ' 第' + ROMAN[idx] + '章「' + nm + '」はまだ解いていません。');
+              else if (c < avg * 0.5) adv.push(S.name + ' 第' + ROMAN[idx] + '章「' + nm + '」が手薄です(平均の半分以下)。');
+              else if (c >= 5 && a[0] / c < 0.6) adv.push(S.name + ' 第' + ROMAN[idx] + '章「' + nm + '」は正解率' + Math.round(a[0] / c * 100) + '%。復習がおすすめ。');
+            });
+          } else if (sum > 0) adv.push(S.name + 'はまだ解いた数が少ないので、章ごとの偏り判定は10問解いてから出ます。');
+        });
+        if (tot.p > 0 && tot.u > 0 && week > 0) {
+          if (wk.u === 0) adv.unshift('この7日間、運動学を解いていません。');
+          else if (wk.p === 0) adv.unshift('この7日間、病理学を解いていません。');
+        }
+        if (todayN === 0) adv.push('今日はまだ解いていません。まず1ステージ!');
+        var advHtml = adv.length ? '<div class="advice">' + adv.slice(0, 6).map(function (t) { return '<p>⚠ ' + t + '</p>'; }).join('') + '</div>' : '<div class="advice good"><p>👍 偏りは見当たりません。この調子!</p></div>';
+
+        // 日別グラフ
+        var max = Math.max.apply(null, days.map(function (x) { return x.n.p + x.n.u; }).concat([1]));
+        var bars = days.map(function (x) {
+          return '<div class="d" title="' + x.m + '/' + x.d + ' ' + (x.n.p + x.n.u) + '問"><i class="u" style="height:' + (x.n.u / max * 100) + '%"></i><i class="p" style="height:' + (x.n.p / max * 100) + '%"></i></div>';
+        }).join('');
+        var labs = days.map(function (x, i) { return '<span>' + (i % 2 === 1 || i === 13 ? x.d : '') + '</span>'; }).join('');
+
+        // 科目バランス
+        var T = tot.p + tot.u || 1;
+        var split = '<div class="split"><i style="width:' + (tot.p / T * 100) + '%;background:#34d399"></i><i style="width:' + (tot.u / T * 100) + '%;background:#a78bfa"></i></div>' +
+          '<div class="legend">病理学 ' + tot.p + '問(' + Math.round(tot.p / T * 100) + '%)<b style="background:#a78bfa"></b>運動学 ' + tot.u + '問(' + Math.round(tot.u / T * 100) + '%)</div>';
+
+        // 章別
+        function chapters(s) {
+          var S = SUBJ[s], mx = 1;
+          S.ch.forEach(function (_, i) { var a = cum[s][i + 1] || [0, 0]; mx = Math.max(mx, a[0] + a[1]); });
+          var avg = tot[s] / S.ch.length;
+          return S.ch.map(function (nm, i) {
+            var a = cum[s][i + 1] || [0, 0], c = a[0] + a[1], acc = c ? Math.round(a[0] / c * 100) : null, tag = '';
+            if (tot[s] >= 10) { if (c === 0) tag = '<span class="tag zero">未着手</span>'; else if (c < avg * 0.5) tag = '<span class="tag warn">手薄</span>'; else if (c >= 5 && acc < 60) tag = '<span class="tag bad">要復習</span>'; }
+            return '<div class="row"><span style="font-weight:900;color:' + S.color + '">' + ROMAN[i] + '</span><div class="bar2"><i style="width:' + (c / mx * 100) + '%;background:' + S.color + '"></i></div><span class="acc">' + (acc === null ? '—' : acc + '%') + '</span><div class="chname">' + nm + ' ・ ' + c + '問' + tag + '</div></div>';
+          }).join('');
+        }
+
+        body.innerHTML =
+          '<div class="tiles"><div><small>今日</small><b>' + todayN + '問</b></div><div><small>7日間</small><b>' + week + '問</b></div><div><small>連続日数</small><b>' + streak + '日</b></div></div>' +
+          advHtml +
+          '<div class="sub2">直近14日の解答数</div><div class="days">' + bars + '</div><div class="daylab">' + labs + '</div>' +
+          '<div class="legend"><b style="background:#34d399;margin-left:0"></b>病理学<b style="background:#a78bfa"></b>運動学</div>' +
+          '<div class="sub2">科目のバランス(全期間)</div>' + split +
+          (tot.p ? '<div class="sub2">病理学:章ごとの解答数(右=正解率)</div>' + chapters('p') : '') +
+          (tot.u ? '<div class="sub2">運動学:章ごとの解答数(右=正解率)</div>' + chapters('u') : '');
+      })();
+    </script>
   </body>
 </html>

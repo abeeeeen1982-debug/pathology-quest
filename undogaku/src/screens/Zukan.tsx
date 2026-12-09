@@ -4,6 +4,7 @@ import { CATEGORIES, QUESTIONS } from '../data/questions'
 import { PAST_EXAMS, SHOUTEST } from '../data/notes'
 import type { useSave } from '../lib/store'
 import { Gloss } from '../lib/Gloss'
+import MyNote from '../lib/MyNote'
 
 type Store = ReturnType<typeof useSave>
 type Tab = 'q' | 'short' | 'past'
@@ -59,12 +60,11 @@ export default function Zukan({ store, onBack }: { store: Store; onBack: () => v
           )}
         </div>
 
-        <div className="mt-2 grid grid-cols-3 gap-1.5 text-xs font-bold">
+        <div className="mt-2 grid grid-cols-2 gap-1.5 text-xs font-bold">
           {(
             [
-              ['q', '全60問'],
-              ['short', '小テスト1〜7回'],
-              ['past', '過去問R6/R7'],
+              ['q', '全70問'],
+              ['past', '令和6年度 解答メモ'],
             ] as [Tab, string][]
           ).map(([t, label]) => (
             <button key={t} onClick={() => setTab(t)} className={`card-btn rounded-xl py-2 ${tab === t ? 'bg-emerald-500 text-[#04231a]' : 'bg-white/10'}`}>
@@ -149,6 +149,7 @@ export default function Zukan({ store, onBack }: { store: Store; onBack: () => v
                       <div className="py-2 text-center font-black tracking-widest">タップで答えを表示</div>
                     )}
                   </button>
+                  <MyNote subject="undogaku" qid={q.id} />
                 </div>
               )
             })}

@@ -6,6 +6,7 @@ import type { useSave } from '../lib/store'
 import type { QuizConfig, Summary } from '../lib/types'
 import { sfx } from '../lib/sound'
 import { Gloss } from '../lib/Gloss'
+import MyNote from '../lib/MyNote'
 
 type Store = ReturnType<typeof useSave>
 
@@ -152,6 +153,7 @@ export default function Result({
                     正解:{q.choices[q.answer]}
                   </div>
                   <p className="mt-1 text-[13px] leading-relaxed text-slate-200"><Gloss text={q.explain} /></p>
+                  <MyNote subject="undogaku" qid={q.id} />
                 </div>
               )
             })}

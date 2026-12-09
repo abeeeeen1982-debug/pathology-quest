@@ -4,6 +4,7 @@ import { QUESTIONS } from '../data/questions'
 import { helpOf } from '../data/helps'
 import SimpleText from './SimpleText'
 import { Gloss } from '../lib/Gloss'
+import MyNote from '../lib/MyNote'
 import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
 import type { QuizConfig, Summary } from '../lib/types'
@@ -292,6 +293,7 @@ export default function Quiz({
                 正解:{NUM[perm.indexOf(q.answer)]} {q.choices[q.answer]}
               </div>
             )}
+            <MyNote subject="undogaku" qid={q.id} />
             <button
               onClick={() => toggleFlag(q.id)}
               className={`card-btn mt-2.5 flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold ${flagged ? 'border-amber-300 bg-amber-300/20 text-amber-200' : 'border-white/20 bg-white/5'}`}
