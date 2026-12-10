@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, Check, ChevronLeft, Eye, FileText, Shuffle, SkipForward, X } from 'lucide-react'
 import { CATEGORIES } from '../data/questions'
 import { ORIG60, R6, R7, KO, type KoQ, type OrigQ, type R7Q } from '../data/original'
-import { R8, RV8, KS8 } from '../data/r8'
+import { R8, RV8 } from '../data/r8'
+import { loadTheme } from '../data/kokushiTheme'
 import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
 import OrigList from './OrigList'
@@ -68,11 +69,15 @@ function Menu({ onBack, onList, onP60, onMc, onKo, miss, onMlist }: { miss?: boo
   const [cat, setCat] = useState(0)
   const [rand, setRand] = useState(false)
   const [kai, setKai] = useState(0)
+  const [theme, setTheme] = useState<R7Q[] | null>(null)
+  useEffect(() => {
+    if (miss) loadTheme().then(setTheme)
+  }, [miss])
   const base = ORIG60.filter((q) => !cat || q.cat === cat)
   if (miss) {
     const sets: { t: 'ms' | 'ks' | 'r8'; title: string; sub: string; list: typeof R7; color: string }[] = [
       { t: 'ms', title: '令和8年度 間違えた4問', sub: '問12・15・18・23', list: R8.filter((q) => q.miss !== undefined), color: 'bg-sky-500 text-[#04202e]' },
-      { t: 'ks', title: '国家試験タイプ(同じ範囲)23問', sub: '国試の5択形式・ミス4問と同じテーマ(過去問そのものではなく作成問題)', list: KS8, color: 'bg-sky-500 text-[#04202e]' },
+      { t: 'ks', title: `国試 同じテーマの過去問${theme ? theme.length + '問' : ''}`, sub: '日和見感染・うっ血・吐血・浮腫などを扱った、本物の国家試験問題(第29〜34回)', list: theme ?? [], color: 'bg-sky-500 text-[#04202e]' },
       { t: 'r8', title: '令和8年度 テスト問題 全25問', sub: '令和8年度 中間テスト(2026/12/10)', list: R8, color: 'bg-sky-500 text-[#04202e]' },
     ]
     return (
@@ -91,7 +96,7 @@ function Menu({ onBack, onList, onP60, onMc, onKo, miss, onMlist }: { miss?: boo
               <div className="font-black">{x.title}</div>
               <div className="text-[11px] text-slate-300">{x.sub}</div>
               <div className="mt-2 grid grid-cols-2 gap-2">
-                <button onClick={() => onMc(x.title, x.list)} className={`card-btn rounded-xl py-3 text-sm font-black ${x.color}`}>
+                <button disabled={!x.list.length} onClick={() => onMc(x.title, x.list)} className={`card-btn rounded-xl py-3 text-sm font-black ${x.color}`}>
                   普通に出題
                 </button>
                 <button onClick={() => onMlist(x.t)} className="card-btn rounded-xl bg-red-600 py-3 text-sm font-black">

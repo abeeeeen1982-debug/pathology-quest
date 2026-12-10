@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChevronLeft, Eye, EyeOff } from 'lucide-react'
 import { CATEGORIES } from '../data/questions'
 import { KO, ORIG60, R6, R7, type R7Q } from '../data/original'
-import { R8, RV8, KS8 } from '../data/r8'
+import { R8, RV8 } from '../data/r8'
+import { loadTheme } from '../data/kokushiTheme'
 import { Gloss } from '../lib/Gloss'
 import MyNote from '../lib/MyNote'
 
@@ -11,7 +12,7 @@ type Tab = 'p60' | 'ks' | 'ms' | 'r8' | 'rv' | 'r7' | 'r6' | 'ko'
 const TABS: { k: Tab; label: string }[] = [
   { k: 'p60', label: '記述60' },
   { k: 'ms', label: 'ミス4問' },
-  { k: 'ks', label: '国試タイプ' },
+  { k: 'ks', label: '国試過去問' },
   { k: 'r8', label: '実物25問' },
   { k: 'rv', label: '復習18問' },
   { k: 'r7', label: 'R7' },
@@ -22,6 +23,10 @@ const TABS: { k: Tab; label: string }[] = [
 export default function OrigList({ onBack, tab0, tabs }: { onBack: () => void; tab0?: Tab; tabs?: Tab[] }) {
   const [tab, setTab] = useState<Tab>(tab0 ?? 'p60')
   const [sheet, setSheet] = useState(true)
+  const [theme, setTheme] = useState<R7Q[] | null>(null)
+  useEffect(() => {
+    loadTheme().then(setTheme)
+  }, [])
   const [open, setOpen] = useState<Set<string>>(new Set())
   const [cat, setCat] = useState(0)
   const [kai, setKai] = useState(0)
@@ -40,7 +45,7 @@ export default function OrigList({ onBack, tab0, tabs }: { onBack: () => void; t
       return (
         <div key={id} className="rounded-2xl border border-white/15 bg-white/5 p-3">
           <div className="text-[13px] font-bold leading-relaxed">
-            <span className="mr-1 text-sky-300">問{q.no}</span>
+            <span className="mr-1 text-sky-300">{q.label ?? `問${q.no}`}</span>
             <Gloss text={q.q} />
           </div>
           <div className="mt-2 grid gap-1">
@@ -64,7 +69,7 @@ export default function OrigList({ onBack, tab0, tabs }: { onBack: () => void; t
               'タップで答えを表示'
             )}
           </button>
-          <MyNote subject="pathology" qid={id} title={`${pre.toUpperCase()}問${q.no} ${q.q}`} />
+          <MyNote subject="pathology" qid={id} title={`${pre.toUpperCase()}${q.label ?? `問${q.no}`} ${q.q}`} />
         </div>
       )
     })
@@ -146,7 +151,7 @@ export default function OrigList({ onBack, tab0, tabs }: { onBack: () => void; t
         {tab === 'ms' && mc(R8.filter((q) => q.miss !== undefined), 'r8-')}
         {tab === 'r8' && mc(R8, 'r8-')}
         {tab === 'rv' && mc(RV8, 'rv-')}
-        {tab === 'ks' && mc(KS8, 'ks-')}
+        {tab === 'ks' && mc(theme ?? [], 'kn-')}
         {tab === 'r7' && mc(R7, 'r7-')}
         {tab === 'r6' && mc(R6, 'r6-')}
         {tab === 'ko' &&
