@@ -113,13 +113,13 @@ export default function Kokushi({ store, onBack }: { store: Store; onBack: () =>
   }
 
   if (phase.name === 'play')
-    return <PlayerMC key={phase.k} title={phase.sim ? '国試 本番シミュレーション' : '国試 はり師・きゅう師 過去問'} limitSec={phase.sim ? 1800 : undefined} list={phase.list} store={store} onExit={() => (phase.sim ? (location.href = simCfg!.back) : setPhase({ name: 'menu' }))} onDone={(ok, total) => { if (phase.sim && SIM === 'p') store.update((s) => ({ ...s, examCount: s.examCount + 1, bestExam: Math.max(s.bestExam, ok) })); setPhase({ name: 'done', ok, total }) }} />
+    return <PlayerMC key={phase.k} title={phase.sim ? '国試 チャレンジ' : '国試 はり師・きゅう師 過去問'} limitSec={phase.sim ? 1800 : undefined} list={phase.list} store={store} onExit={() => (phase.sim ? (location.href = simCfg!.back) : setPhase({ name: 'menu' }))} onDone={(ok, total) => { if (phase.sim && SIM === 'p') store.update((s) => ({ ...s, examCount: s.examCount + 1, bestExam: Math.max(s.bestExam, ok) })); setPhase({ name: 'done', ok, total }) }} />
   if (phase.name === 'sheet') return <Sheet list={phase.list} onBack={() => setPhase({ name: 'menu' })} />
   if (phase.name === 'done')
     return (
       <div className="flex h-full flex-col items-center justify-center px-6 text-center safe-top safe-bottom">
         <div className="anim-pop text-6xl">🎉</div>
-        <h2 className="mt-3 text-xl font-black">{simCfg ? '本番シミュレーション 終了!' : '国試 過去問 終了!'}</h2>
+        <h2 className="mt-3 text-xl font-black">{simCfg ? '国家試験チャレンジ 終了!' : '国試 過去問 終了!'}</h2>
         <div className="mt-3 text-5xl font-black">
           {phase.ok}
           <span className="text-xl text-slate-300"> / {phase.total}</span>

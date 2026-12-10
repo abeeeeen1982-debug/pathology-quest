@@ -128,7 +128,7 @@ export default function Home({
         <ModeBtn
           icon={<Timer size={22} />}
           color="from-[#0f6a8a] to-[#18a0c9]"
-          title="本番シミュレーション"
+          title="国家試験にチャレンジ"
           sub="国家試験の過去問から25問・30分タイムアタック"
           onClick={() => { location.href = '../kokushi/index.html?sim=p' }}
         />
