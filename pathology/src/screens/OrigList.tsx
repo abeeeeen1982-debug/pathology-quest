@@ -2,15 +2,16 @@ import { useState } from 'react'
 import { ChevronLeft, Eye, EyeOff } from 'lucide-react'
 import { CATEGORIES } from '../data/questions'
 import { KO, ORIG60, R6, R7, type R7Q } from '../data/original'
-import { R8, RV8 } from '../data/r8'
+import { R8, RV8, KS8 } from '../data/r8'
 import { Gloss } from '../lib/Gloss'
 import MyNote from '../lib/MyNote'
 
-const NUM = ['①', '②', '③', '④']
-type Tab = 'p60' | 'ms' | 'r8' | 'rv' | 'r7' | 'r6' | 'ko'
+const NUM = ['①', '②', '③', '④', '⑤']
+type Tab = 'p60' | 'ks' | 'ms' | 'r8' | 'rv' | 'r7' | 'r6' | 'ko'
 const TABS: { k: Tab; label: string }[] = [
   { k: 'p60', label: '記述60' },
   { k: 'ms', label: 'ミス4問' },
+  { k: 'ks', label: '国試タイプ' },
   { k: 'r8', label: '実物25問' },
   { k: 'rv', label: '復習18問' },
   { k: 'r7', label: 'R7' },
@@ -145,6 +146,7 @@ export default function OrigList({ onBack, tab0, tabs }: { onBack: () => void; t
         {tab === 'ms' && mc(R8.filter((q) => q.miss !== undefined), 'r8-')}
         {tab === 'r8' && mc(R8, 'r8-')}
         {tab === 'rv' && mc(RV8, 'rv-')}
+        {tab === 'ks' && mc(KS8, 'ks-')}
         {tab === 'r7' && mc(R7, 'r7-')}
         {tab === 'r6' && mc(R6, 'r6-')}
         {tab === 'ko' &&

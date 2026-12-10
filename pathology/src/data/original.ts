@@ -75,7 +75,7 @@ const P1: R[] = [
 
 export const ORIG60: OrigQ[] = P1.map(([q, a, e], i) => ({ id: i + 1, cat: Math.floor(i / 10) + 1, q, a, e }))
 
-export type R7Q = { no: number; q: string; choices: [string, string, string, string]; answer: number; note?: string }
+export type R7Q = { no: number; q: string; choices: string[]; answer: number; note?: string }
 
 export const R7: R7Q[] = [
   { no: 1, q: '生検診断を最も適切に表すのはどれか。', choices: ['犯罪性を判定するための解剖材料の検査', '遺体から臓器を摘出して病変を確認する手法', '生体から採取した組織を病理学的に評価する手法', '喀痰など体液中の細菌検索のみを指す'], answer: 2 },

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, Check, ChevronLeft, Eye, FileText, Shuffle, SkipForward, X } from 'lucide-react'
 import { CATEGORIES } from '../data/questions'
 import { ORIG60, R6, R7, KO, type KoQ, type OrigQ, type R7Q } from '../data/original'
-import { R8, RV8 } from '../data/r8'
+import { R8, RV8, KS8 } from '../data/r8'
 import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
 import OrigList from './OrigList'
@@ -14,18 +14,18 @@ type Store = ReturnType<typeof useSave>
 type Phase =
   | { name: 'menu' }
   | { name: 'list' }
-  | { name: 'mlist'; tab: 'ms' | 'rv' | 'r8' }
+  | { name: 'mlist'; tab: 'ms' | 'ks' | 'r8' }
   | { name: 'p60'; list: OrigQ[] }
   | { name: 'mc'; title: string; list: R7Q[] }
   | { name: 'ko'; list: KoQ[] }
   | { name: 'done'; title: string; ok: number; total: number }
 
-const NUM = ['①', '②', '③', '④']
+const NUM = ['①', '②', '③', '④', '⑤']
 
 export default function Original({ store, onBack, miss }: { store: Store; onBack: () => void; miss?: boolean }) {
   const [phase, setPhase] = useState<Phase>({ name: 'menu' })
   if (phase.name === 'list') return <OrigList onBack={() => setPhase({ name: 'menu' })} />
-  if (phase.name === 'mlist') return <OrigList onBack={() => setPhase({ name: 'menu' })} tab0={phase.tab} tabs={['ms', 'rv', 'r8']} />
+  if (phase.name === 'mlist') return <OrigList onBack={() => setPhase({ name: 'menu' })} tab0={phase.tab} tabs={['ms', 'ks', 'r8']} />
   if (phase.name === 'menu')
     return (
       <Menu
@@ -64,15 +64,15 @@ export default function Original({ store, onBack, miss }: { store: Store; onBack
   )
 }
 
-function Menu({ onBack, onList, onP60, onMc, onKo, miss, onMlist }: { miss?: boolean; onMlist: (t: 'ms' | 'rv' | 'r8') => void; onList: () => void; onBack: () => void; onP60: (l: OrigQ[]) => void; onMc: (t: string, l: R7Q[]) => void; onKo: (l: KoQ[]) => void }) {
+function Menu({ onBack, onList, onP60, onMc, onKo, miss, onMlist }: { miss?: boolean; onMlist: (t: 'ms' | 'ks' | 'r8') => void; onList: () => void; onBack: () => void; onP60: (l: OrigQ[]) => void; onMc: (t: string, l: R7Q[]) => void; onKo: (l: KoQ[]) => void }) {
   const [cat, setCat] = useState(0)
   const [rand, setRand] = useState(false)
   const [kai, setKai] = useState(0)
   const base = ORIG60.filter((q) => !cat || q.cat === cat)
   if (miss) {
-    const sets: { t: 'ms' | 'rv' | 'r8'; title: string; sub: string; list: typeof R7; color: string }[] = [
+    const sets: { t: 'ms' | 'ks' | 'r8'; title: string; sub: string; list: typeof R7; color: string }[] = [
       { t: 'ms', title: '令和8年度 間違えた4問', sub: '問12・15・18・23', list: R8.filter((q) => q.miss !== undefined), color: 'bg-red-500' },
-      { t: 'rv', title: '復習問題(ミス由来)', sub: 'ミス由来+△の補強', list: RV8, color: 'bg-amber-400 text-[#2e1f00]' },
+      { t: 'ks', title: '国家試験タイプ(同じ範囲)23問', sub: '国試の5択形式・ミス4問と同じテーマ(過去問そのものではなく作成問題)', list: KS8, color: 'bg-amber-400 text-[#2e1f00]' },
       { t: 'r8', title: '令和8年度 テスト問題 全25問', sub: '令和8年度 中間テスト(2026/12/10)', list: R8, color: 'bg-sky-500 text-[#04202e]' },
     ]
     return (
@@ -444,7 +444,7 @@ function PlayerMC({ title, list, store, onExit, onDone }: { title: string; list:
         <p className="anim-slide mb-4 rounded-2xl border border-white/15 bg-white/5 p-4 text-[17px] font-bold leading-[1.9]" key={q.no}>
           <Gloss text={q.q} />
         </p>
-        <MyNote subject="pathology" qid={`${title.includes('令和8') ? 'r8' : title.includes('復習') ? 'rv' : title.includes('令和7') ? 'r7' : 'r6'}-${q.no}`} title={`${title} 問${q.no} ${q.q}`} />
+        <MyNote subject="pathology" qid={`${title.includes('国家試験') ? 'ks' : title.includes('令和8') ? 'r8' : title.includes('復習') ? 'rv' : title.includes('令和7') ? 'r7' : 'r6'}-${q.no}`} title={`${title} 問${q.no} ${q.q}`} />
         <div className="grid gap-2.5">
           {q.choices.map((c, i) => {
             let cls = 'border-white/20 bg-white/5'
