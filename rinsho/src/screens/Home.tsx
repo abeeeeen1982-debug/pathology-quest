@@ -118,9 +118,9 @@ export default function Home({
         <ModeBtn
           icon={<Timer size={22} />}
           color="from-[#0f6a8a] to-[#18a0c9]"
-          title="本番形式テスト(35問・40分)"
-          sub="本番と同じ35問・4択・40分のタイムアタック(100点換算つき)"
-          onClick={() => go({ mode: 'exam', title: '中間テスト 本番形式', ids: shuffle(QUESTIONS.map((q) => q.id)) })}
+          title="国家試験にチャレンジ"
+          sub="国家試験の過去問から25問・30分タイムアタック"
+          onClick={() => { location.href = '../kokushi/index.html?sim=r' }}
         />
         <ModeBtn
           icon={<Flame size={22} />}

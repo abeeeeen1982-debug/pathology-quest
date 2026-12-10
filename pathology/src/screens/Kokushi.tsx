@@ -46,6 +46,7 @@ const SIM = new URLSearchParams(location.search).get('sim')
 const SIMS: Record<string, { subs: string[]; back: string; name: string }> = {
   p: { subs: ['病理学概論'], back: '../pathology/index.html', name: '病理学クエスト' },
   u: { subs: ['解剖学', '生理学'], back: '../undogaku/index.html', name: '運動学クエスト' },
+  r: { subs: ['臨床医学'], back: '../rinsho/index.html', name: '臨床医学総論クエスト' },
 }
 const simCfg = SIM ? SIMS[SIM] : undefined
 
