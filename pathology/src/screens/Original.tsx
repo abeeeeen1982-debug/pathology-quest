@@ -71,8 +71,8 @@ function Menu({ onBack, onList, onP60, onMc, onKo, miss, onMlist }: { miss?: boo
   const base = ORIG60.filter((q) => !cat || q.cat === cat)
   if (miss) {
     const sets: { t: 'ms' | 'ks' | 'r8'; title: string; sub: string; list: typeof R7; color: string }[] = [
-      { t: 'ms', title: '令和8年度 間違えた4問', sub: '問12・15・18・23', list: R8.filter((q) => q.miss !== undefined), color: 'bg-red-500' },
-      { t: 'ks', title: '国家試験タイプ(同じ範囲)23問', sub: '国試の5択形式・ミス4問と同じテーマ(過去問そのものではなく作成問題)', list: KS8, color: 'bg-amber-400 text-[#2e1f00]' },
+      { t: 'ms', title: '令和8年度 間違えた4問', sub: '問12・15・18・23', list: R8.filter((q) => q.miss !== undefined), color: 'bg-sky-500 text-[#04202e]' },
+      { t: 'ks', title: '国家試験タイプ(同じ範囲)23問', sub: '国試の5択形式・ミス4問と同じテーマ(過去問そのものではなく作成問題)', list: KS8, color: 'bg-sky-500 text-[#04202e]' },
       { t: 'r8', title: '令和8年度 テスト問題 全25問', sub: '令和8年度 中間テスト(2026/12/10)', list: R8, color: 'bg-sky-500 text-[#04202e]' },
     ]
     return (
