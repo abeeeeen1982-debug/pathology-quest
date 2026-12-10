@@ -2,13 +2,16 @@ import { useState } from 'react'
 import { ChevronLeft, Eye, EyeOff } from 'lucide-react'
 import { CATEGORIES } from '../data/questions'
 import { KO, ORIG60, R6, R7, type R7Q } from '../data/original'
+import { R8, RV8 } from '../data/r8'
 import { Gloss } from '../lib/Gloss'
 import MyNote from '../lib/MyNote'
 
 const NUM = ['①', '②', '③', '④']
-type Tab = 'p60' | 'r7' | 'r6' | 'ko'
+type Tab = 'p60' | 'r8' | 'rv' | 'r7' | 'r6' | 'ko'
 const TABS: { k: Tab; label: string }[] = [
   { k: 'p60', label: '記述60' },
+  { k: 'r8', label: 'R8' },
+  { k: 'rv', label: '復習' },
   { k: 'r7', label: 'R7' },
   { k: 'r6', label: 'R6' },
   { k: 'ko', label: '小テスト○×' },
@@ -138,6 +141,8 @@ export default function OrigList({ onBack }: { onBack: () => void }) {
               </div>
             )
           })}
+        {tab === 'r8' && mc(R8, 'r8-')}
+        {tab === 'rv' && mc(RV8, 'rv-')}
         {tab === 'r7' && mc(R7, 'r7-')}
         {tab === 'r6' && mc(R6, 'r6-')}
         {tab === 'ko' &&

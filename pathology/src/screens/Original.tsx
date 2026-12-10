@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ArrowRight, Check, ChevronLeft, Eye, FileText, Shuffle, SkipForward, X } from 'lucide-react'
 import { CATEGORIES } from '../data/questions'
 import { ORIG60, R6, R7, KO, type KoQ, type OrigQ, type R7Q } from '../data/original'
+import { R8, RV8 } from '../data/r8'
 import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
 import OrigList from './OrigList'
@@ -91,6 +92,36 @@ function Menu({ onBack, onList, onP60, onMc, onKo }: { onList: () => void; onBac
           </span>
           <span>{rand ? 'シャッフル' : '番号順'}</span>
         </button>
+
+        <div className="mb-3 rounded-2xl border-2 border-amber-400/60 bg-amber-400/10 p-3.5">
+          <div className="flex items-center gap-2">
+            <FileText size={18} className="text-amber-300" />
+            <div className="font-black">令和8年度 中間テスト(2026/12/10)ミス帳</div>
+          </div>
+          <p className="mt-1 text-xs leading-relaxed text-slate-300">実物の25問をストック。間違えた4問と、そこから作った復習問題で穴をふさぐ。</p>
+          <div className="mt-2 grid gap-1.5">
+            {R8.filter((q) => q.miss !== undefined).map((q) => (
+              <div key={q.no} className="rounded-xl bg-black/25 p-2.5 text-[12.5px] leading-snug">
+                <div className="font-bold"><span className="mr-1 text-amber-300">問{q.no}</span><Gloss text={q.q} /></div>
+                <div className="mt-1"><span className="text-red-300">× 自分:{NUM[q.miss!]} {q.choices[q.miss!]}</span></div>
+                <div><span className="text-emerald-300">○ 正解:{NUM[q.answer]} {q.choices[q.answer]}</span></div>
+                {q.note && <div className="mt-0.5 text-[11.5px] text-slate-300">{q.note}</div>}
+                <MyNote subject="pathology" qid={`r8-${q.no}`} title={`令和8年度 問${q.no} ${q.q}`} />
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 grid gap-2">
+            <button onClick={() => onMc('令和8年度 ミス4問の解き直し', R8.filter((q) => q.miss !== undefined))} className="card-btn flex w-full items-center justify-center gap-2 rounded-xl bg-red-500 py-3 font-black">
+              ミス4問だけ解き直す <ArrowRight size={18} />
+            </button>
+            <button onClick={() => onMc('復習問題(ミス由来)', rand ? shuffle(RV8) : RV8)} className="card-btn flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 py-3 font-black text-[#2e1f00]">
+              復習問題 {RV8.length}問 <ArrowRight size={18} />
+            </button>
+            <button onClick={() => onMc('令和8年度 中間テスト', rand ? shuffle(R8) : R8)} className="card-btn flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 py-3 font-bold">
+              実物25問をもう一度 <ArrowRight size={18} />
+            </button>
+          </div>
+        </div>
 
         <div className="rounded-2xl border border-white/15 bg-white/5 p-3.5">
           <div className="flex items-center gap-2">
@@ -374,7 +405,7 @@ function PlayerMC({ title, list, store, onExit, onDone }: { title: string; list:
         <p className="anim-slide mb-4 rounded-2xl border border-white/15 bg-white/5 p-4 text-[17px] font-bold leading-[1.9]" key={q.no}>
           <Gloss text={q.q} />
         </p>
-        <MyNote subject="pathology" qid={`${title.includes('令和7') ? 'r7' : 'r6'}-${q.no}`} title={`${title} 問${q.no} ${q.q}`} />
+        <MyNote subject="pathology" qid={`${title.includes('令和8') ? 'r8' : title.includes('復習') ? 'rv' : title.includes('令和7') ? 'r7' : 'r6'}-${q.no}`} title={`${title} 問${q.no} ${q.q}`} />
         <div className="grid gap-2.5">
           {q.choices.map((c, i) => {
             let cls = 'border-white/20 bg-white/5'
