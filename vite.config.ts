@@ -17,6 +17,7 @@ export default defineConfig({
         undogaku: p('./undogaku/index.html'),
         rec: p('./rec/index.html'),
         miss: p('./miss/index.html'),
+        kokushi: p('./kokushi/index.html'),
       },
     },
   },

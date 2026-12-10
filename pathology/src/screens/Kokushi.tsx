@@ -1,0 +1,188 @@
+import { useEffect, useMemo, useState } from 'react'
+import { ArrowRight, ChevronLeft, Search } from 'lucide-react'
+import { PlayerMC } from './Original'
+import type { R7Q } from '../data/original'
+import { shuffle } from '../lib/store'
+import type { useSave } from '../lib/store'
+import MyNote from '../lib/MyNote'
+
+type Store = ReturnType<typeof useSave>
+type Raw = [number, number, string, string[], number]
+const NUM = ['①', '②', '③', '④']
+const EXAMS = [29, 30, 31, 32, 33, 34]
+const toQ = ([e, n, q, c, a]: Raw): R7Q => ({ no: e * 1000 + n, q, choices: c, answer: a, label: `第${e}回 問${n}` })
+
+type Phase = { name: 'menu' } | { name: 'play'; list: R7Q[] } | { name: 'sheet'; list: R7Q[] } | { name: 'done'; ok: number; total: number }
+
+export default function Kokushi({ store, onBack }: { store: Store; onBack: () => void }) {
+  const [all, setAll] = useState<R7Q[] | null>(null)
+  const [phase, setPhase] = useState<Phase>({ name: 'menu' })
+  const [exam, setExam] = useState(0)
+  const [half, setHalf] = useState<'' | 'am' | 'pm'>('')
+  const [kw, setKw] = useState('')
+  const [cnt, setCnt] = useState(20)
+  const [rand, setRand] = useState(true)
+
+  useEffect(() => {
+    import('../data/kokushi.json').then((m) => setAll((m.default as Raw[]).map(toQ)))
+  }, [])
+
+  const list = useMemo(() => {
+    if (!all) return []
+    const k = kw.trim()
+    return all.filter((q) => {
+      const n = q.no % 1000
+      return (!exam || Math.floor(q.no / 1000) === exam) && (!half || (half === 'am' ? n <= 90 : n > 90)) && (!k || (q.q + q.choices.join('')).includes(k))
+    })
+  }, [all, exam, half, kw])
+
+  const pick = () => {
+    const l = rand ? shuffle(list) : list
+    return cnt ? l.slice(0, cnt) : l
+  }
+
+  if (phase.name === 'play')
+    return <PlayerMC key={Date.now()} title="国試 はり師・きゅう師 過去問" list={phase.list} store={store} onExit={() => setPhase({ name: 'menu' })} onDone={(ok, total) => setPhase({ name: 'done', ok, total })} />
+  if (phase.name === 'sheet') return <Sheet list={phase.list} onBack={() => setPhase({ name: 'menu' })} />
+  if (phase.name === 'done')
+    return (
+      <div className="flex h-full flex-col items-center justify-center px-6 text-center safe-top safe-bottom">
+        <div className="anim-pop text-6xl">🎉</div>
+        <h2 className="mt-3 text-xl font-black">国試 過去問 終了!</h2>
+        <div className="mt-3 text-5xl font-black">
+          {phase.ok}
+          <span className="text-xl text-slate-300"> / {phase.total}</span>
+        </div>
+        <div className="mt-8 grid w-full max-w-xs gap-2.5">
+          <button onClick={() => setPhase({ name: 'menu' })} className="card-btn rounded-2xl bg-sky-500 py-3.5 font-black text-[#04202e]">
+            国家試験メニューへ
+          </button>
+          <button onClick={onBack} className="card-btn rounded-2xl border border-white/20 bg-white/5 py-3.5 font-bold">
+            TOPへ
+          </button>
+        </div>
+      </div>
+    )
+
+  const Chip = ({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) => (
+    <button onClick={onClick} className={`card-btn rounded-full border px-3 py-1.5 text-xs font-bold ${on ? 'border-sky-400 bg-sky-500/25' : 'border-white/15 bg-white/5'}`}>
+      {children}
+    </button>
+  )
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="px-4 pb-2 safe-top">
+        <div className="flex items-center gap-2">
+          <button aria-label="戻る" onClick={onBack} className="card-btn rounded-xl bg-white/10 p-2">
+            <ChevronLeft size={20} />
+          </button>
+          <div>
+            <h1 className="text-lg font-black leading-tight">🏛️ 国家試験 過去問</h1>
+            <div className="text-[11px] text-sky-300">はり師・きゅう師 第29〜34回(公益財団法人 東洋療法研修試験財団 公表)</div>
+          </div>
+        </div>
+      </div>
+      <div className="flex-1 overflow-y-auto px-4 pb-8 safe-bottom">
+        {!all ? (
+          <p className="mt-10 text-center text-slate-300">読み込み中…</p>
+        ) : (
+          <>
+            <div className="rounded-2xl border border-white/15 bg-white/5 p-3.5">
+              <div className="mb-1.5 text-xs font-bold text-slate-300">試験回</div>
+              <div className="flex flex-wrap gap-1.5">
+                <Chip on={exam === 0} onClick={() => setExam(0)}>全回</Chip>
+                {EXAMS.map((e) => (
+                  <Chip key={e} on={exam === e} onClick={() => setExam(e)}>第{e}回</Chip>
+                ))}
+              </div>
+              <div className="mb-1.5 mt-3 text-xs font-bold text-slate-300">区分</div>
+              <div className="flex flex-wrap gap-1.5">
+                <Chip on={half === ''} onClick={() => setHalf('')}>すべて</Chip>
+                <Chip on={half === 'am'} onClick={() => setHalf('am')}>午前(問1〜90)</Chip>
+                <Chip on={half === 'pm'} onClick={() => setHalf('pm')}>午後(問91〜180)</Chip>
+              </div>
+              <div className="mb-1.5 mt-3 text-xs font-bold text-slate-300">キーワードで絞る(例:浮腫 / 吐血 / 梗塞)</div>
+              <div className="flex items-center gap-2 rounded-xl border border-white/20 bg-black/25 px-3 py-2">
+                <Search size={16} className="text-slate-400" />
+                <input value={kw} onChange={(e) => setKw(e.target.value)} placeholder="問題文・選択肢から検索" className="w-full bg-transparent text-sm outline-none" />
+              </div>
+              <div className="mb-1.5 mt-3 text-xs font-bold text-slate-300">出題数</div>
+              <div className="flex flex-wrap gap-1.5">
+                {[10, 20, 50, 0].map((c) => (
+                  <Chip key={c} on={cnt === c} onClick={() => setCnt(c)}>{c ? `${c}問` : '全部'}</Chip>
+                ))}
+                <Chip on={rand} onClick={() => setRand(!rand)}>{rand ? 'シャッフル' : '番号順'}</Chip>
+              </div>
+            </div>
+            <div className="mt-3 text-center text-sm font-bold">該当 {list.length} 問</div>
+            <div className="mt-2 grid gap-2.5">
+              <button disabled={!list.length} onClick={() => setPhase({ name: 'play', list: pick() })} className="card-btn flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 py-3.5 font-black text-[#04202e] disabled:opacity-40">
+                普通に出題 <ArrowRight size={18} />
+              </button>
+              <button disabled={!list.length} onClick={() => setPhase({ name: 'sheet', list: pick() })} className="card-btn flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 py-3.5 font-black disabled:opacity-40">
+                縦スクロール(赤シート) <ArrowRight size={18} />
+              </button>
+            </div>
+            <p className="mt-4 text-[11px] leading-relaxed text-slate-400">
+              図・写真・表を使う問題や、複数解答の問題は、画面で再現できないため除いています(全1,080問中 994問を収録)。文字化けしやすい一部の東洋医学の問題も除外しています。本番の問題文は必ず原典でも確認してください。
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function Sheet({ list, onBack }: { list: R7Q[]; onBack: () => void }) {
+  const [open, setOpen] = useState<Set<number>>(new Set())
+  const [shown, setShown] = useState(30)
+  const toggle = (id: number) => {
+    const n = new Set(open)
+    if (n.has(id)) n.delete(id)
+    else n.add(id)
+    setOpen(n)
+  }
+  return (
+    <div className="flex h-full flex-col">
+      <div className="px-4 pb-2 safe-top">
+        <div className="flex items-center gap-2">
+          <button aria-label="戻る" onClick={onBack} className="card-btn rounded-xl bg-white/10 p-2">
+            <ChevronLeft size={20} />
+          </button>
+          <h1 className="text-lg font-black">縦スクロール(赤シート){list.length}問</h1>
+        </div>
+      </div>
+      <div className="flex-1 space-y-3 overflow-y-auto px-4 pb-8 safe-bottom">
+        {list.slice(0, shown).map((q) => {
+          const sh = open.has(q.no)
+          return (
+            <div key={q.no} className="rounded-2xl border border-white/15 bg-white/5 p-3">
+              <div className="whitespace-pre-line text-[13px] font-bold leading-relaxed">
+                <span className="mr-1 text-sky-300">{q.label}</span>
+                {q.q}
+              </div>
+              <div className="mt-2 grid gap-1">
+                {q.choices.map((c, i) => (
+                  <div key={i} className={`rounded-lg px-2.5 py-1.5 text-[13px] leading-snug ${sh && i === q.answer ? 'border border-emerald-400/60 bg-emerald-500/15 font-bold' : 'bg-black/20'}`}>
+                    <span className="mr-1 text-slate-400">{NUM[i]}</span>
+                    {c}
+                  </div>
+                ))}
+              </div>
+              <button onClick={() => toggle(q.no)} className={`card-btn mt-2 w-full rounded-xl p-2 text-left text-[13px] ${sh ? 'border border-emerald-400/40 bg-emerald-500/10' : 'bg-red-600 text-red-100'}`}>
+                {sh ? <b>答え {NUM[q.answer]}</b> : 'タップで答えを表示'}
+              </button>
+              <MyNote subject="pathology" qid={`kn-${q.no}`} title={`国試 ${q.label} ${q.q}`} />
+            </div>
+          )
+        })}
+        {shown < list.length && (
+          <button onClick={() => setShown(shown + 30)} className="card-btn w-full rounded-xl bg-white/10 py-3 font-bold">
+            もっと見る({list.length - shown}問)
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}

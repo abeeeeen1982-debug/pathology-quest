@@ -406,7 +406,7 @@ function Player60({ list, store, onExit, onDone }: { list: OrigQ[]; store: Store
   )
 }
 
-function PlayerMC({ title, list, store, onExit, onDone }: { title: string; list: R7Q[]; store: Store; onExit: () => void; onDone: (ok: number, total: number) => void }) {
+export function PlayerMC({ title, list, store, onExit, onDone }: { title: string; list: R7Q[]; store: Store; onExit: () => void; onDone: (ok: number, total: number) => void }) {
   const { save, update } = store
   const [picked, setPicked] = useState<number | null>(null)
   const [okCount, setOk] = useState(0)
@@ -436,15 +436,15 @@ function PlayerMC({ title, list, store, onExit, onDone }: { title: string; list:
 
   return (
     <div className="flex h-full flex-col">
-      <Header title={title + '(原文)'} idx={Q.done} total={Q.total} onExit={onExit} skipN={Q.skippedN} onSolve={Q.solveSkipped} />
+      <Header title={title.startsWith('国試') ? title : title + '(原文)'} idx={Q.done} total={Q.total} onExit={onExit} skipN={Q.skippedN} onSolve={Q.solveSkipped} />
       <div className="flex-1 overflow-y-auto px-4 pb-4">
         <div className="mb-2">
-          <span className="rounded-md bg-sky-600 px-2 py-0.5 text-[11px] font-black">問題{q.no}</span>
+          <span className="rounded-md bg-sky-600 px-2 py-0.5 text-[11px] font-black">{q.label ?? '問題' + q.no}</span>
         </div>
-        <p className="anim-slide mb-4 rounded-2xl border border-white/15 bg-white/5 p-4 text-[17px] font-bold leading-[1.9]" key={q.no}>
+        <p className="anim-slide mb-4 whitespace-pre-line rounded-2xl border border-white/15 bg-white/5 p-4 text-[17px] font-bold leading-[1.9]" key={q.no}>
           <Gloss text={q.q} />
         </p>
-        <MyNote subject="pathology" qid={`${title.includes('国家試験') ? 'ks' : title.includes('令和8') ? 'r8' : title.includes('復習') ? 'rv' : title.includes('令和7') ? 'r7' : 'r6'}-${q.no}`} title={`${title} 問${q.no} ${q.q}`} />
+        <MyNote subject="pathology" qid={`${title.startsWith('国試') ? 'kn' : title.includes('国家試験') ? 'ks' : title.includes('令和8') ? 'r8' : title.includes('復習') ? 'rv' : title.includes('令和7') ? 'r7' : 'r6'}-${q.no}`} title={`${title} ${q.label ?? "問" + q.no} ${q.q}`} />
         <div className="grid gap-2.5">
           {q.choices.map((c, i) => {
             let cls = 'border-white/20 bg-white/5'
