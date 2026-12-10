@@ -34,6 +34,12 @@
       }
       .card:active { transform: scale(.98); }
       .card.path { background: linear-gradient(135deg, #12305a, #0d2547); border-color: rgba(16,185,129,.4); }
+      .card.clin { background: linear-gradient(135deg, #5a2a1a, #3a1d2a); border-color: rgba(251,146,60,.55); }
+      .clin .bar i { background: linear-gradient(90deg, #fb923c, #fde68a); }
+      .clin h2 { color: #fdba74; }
+      .clin li .no { color: #fdba74; }
+      .clin .range.open { background: #fb923c; color: #3a1500; } .clin .range.open small { color: #6b2e0a; }
+      .clin .cnt { background: rgba(251,146,60,.25); color: #fdba74; }
       .card.kine { background: linear-gradient(135deg, #3a2a66, #1d2a5a); border-color: rgba(167,139,250,.5); }
       .head { display: flex; align-items: center; gap: 12px; }
       .missbig.kokubtn { background: #0284c7; box-shadow: 0 6px 18px rgba(2,132,199,.4); }
@@ -75,7 +81,7 @@
       .days { display: flex; align-items: flex-end; gap: 3px; height: 84px; }
       .days .d { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
       .days .d i { display: block; width: 100%; }
-      .days .d .p { background: #34d399; } .days .d .u { background: #a78bfa; }
+      .days .d .p { background: #34d399; } .days .d .u { background: #a78bfa; } .days .d .r { background: #fb923c; }
       .daylab { display: flex; gap: 3px; font-size: 9px; color: #8aa0ba; margin-top: 2px; }
       .daylab span { flex: 1; text-align: center; }
       .legend { font-size: 11px; color: #b6c8dd; margin-top: 6px; }
@@ -197,6 +203,22 @@
               ['🖐️', '肘と手の迷宮', '肘関節・前腕・手根骨・手根管・手内筋'],
             ],
           },
+          {
+            id: 'rinsho', code: 'r', name: '臨床医学総論クエスト', short: '臨床医学総論', icon: '🩺', theme: 'clin', color: '#fb923c', isNew: true, off: 4,
+            key: 'rinsho-quest-v1', total: 35,
+            years: [
+              { label: '1年', seasons: [{ label: '前期 中間テスト' }, { label: '前期 期末テスト' }, { label: '後期 中間テスト' }, { label: '後期 期末テスト' }] },
+              { label: '2年', current: true, seasons: [
+                { label: '前期 中間テスト' }, { label: '前期 期末テスト' },
+                { label: '後期 中間テスト', status: 'open', href: './rinsho/index.html', desc: '臨床医学総論2 第5〜7章・35問(試験ポイントから作成)' },
+                { label: '後期 期末テスト' } ] },
+              { label: '3年', seasons: [{ label: '前期 中間テスト' }, { label: '前期 期末テスト' }, { label: '後期 中間テスト' }, { label: '後期 期末テスト' }] },
+            ],
+            chapters: [
+              ['🫁', '胸と腹の洞窟', '胸郭・肺肝境界・声音振盪・ラ音・虫垂炎・グル音・四肢の変形'], ['🔨', '反射の神殿', 'デルマトーム・表在/病的反射・難聴(ウェーバー/リンネ)・髄膜刺激'],
+              ['🌀', '運動の迷宮', '麻痺分布・上位/下位運動ニューロン・錐体外路・ALS・不随意運動'],
+            ],
+          },
         ],
       };
       SQ.firstOpen = function (sub) { for (var i = 0; i < sub.years.length; i++) for (var j = 0; j < sub.years[i].seasons.length; j++) if (sub.years[i].seasons[j].status === 'open') return sub.years[i].seasons[j]; return null; };
@@ -210,7 +232,7 @@
         Object.keys(st).forEach(function (k) { if (st[k] && st[k].last === true) ok++; });
         var pct = Math.min(100, Math.round(ok / sub.total * 100));
         var open = SQ.firstOpen(sub);
-        var chHtml = sub.chapters.map(function (c, i) { return '<li><span class="no">' + ROMAN[i] + '</span><span class="mon">' + c[0] + '</span><div>' + escH(c[1]) + '<span class="sm">' + escH(c[2]) + '</span></div></li>'; }).join('');
+        var chHtml = sub.chapters.map(function (c, i) { return '<li><span class="no">' + ROMAN[i + (sub.off || 0)] + '</span><span class="mon">' + c[0] + '</span><div>' + escH(c[1]) + '<span class="sm">' + escH(c[2]) + '</span></div></li>'; }).join('');
         var yearsHtml = sub.years.map(function (y) {
           var nOpen = y.seasons.filter(function (z) { return z.status === 'open'; }).length;
           var seasons = y.seasons.map(function (z) {
@@ -233,27 +255,27 @@
     <script>
       (function () {
         var SUBJ = {};
-        SQ.subjects.forEach(function (x) { SUBJ[x.code] = { name: x.short, color: x.color, ch: x.chapters.map(function (c) { return c[1]; }) }; });
+        SQ.subjects.forEach(function (x) { SUBJ[x.code] = { name: x.short, color: x.color, off: x.off || 0, ch: x.chapters.map(function (c) { return c[1]; }) }; });
         var log = {};
         try { log = JSON.parse(localStorage.getItem('study-log-v1') || '{}'); } catch (e) {}
         var body = document.getElementById('log-body');
         function key(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
         function dayTotals(k) { // {p:[r,w], u:[r,w]}
-          var o = { p: [0, 0], u: [0, 0] }, day = log[k] || {};
+          var o = { p: [0, 0], u: [0, 0], r: [0, 0] }, day = log[k] || {};
           Object.keys(o).forEach(function (s) { var sub = day[s] || {}; Object.keys(sub).forEach(function (c) { o[s][0] += sub[c][0]; o[s][1] += sub[c][1]; }); });
           return o;
         }
         var days = [], now = new Date();
         for (var i = 13; i >= 0; i--) { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); days.push({ k: key(d), m: d.getMonth() + 1, d: d.getDate() }); }
-        days.forEach(function (x) { x.t = dayTotals(x.k); x.n = { p: x.t.p[0] + x.t.p[1], u: x.t.u[0] + x.t.u[1] }; });
+        days.forEach(function (x) { x.t = dayTotals(x.k); x.n = { p: x.t.p[0] + x.t.p[1], u: x.t.u[0] + x.t.u[1], r: x.t.r[0] + x.t.r[1] }; });
         var all = Object.keys(log);
         if (!all.length) { body.innerHTML = '<p class="note" style="margin:0">まだ記録がありません。問題を解くと、ここに日ごとの勉強量・科目や章の偏りが出ます。</p>'; return; }
 
         // 集計
-        var cum = { p: {}, u: {} }, tot = { p: 0, u: 0 }, wk = { p: 0, u: 0 };
+        var cum = { p: {}, u: {}, r: {} }, tot = { p: 0, u: 0, r: 0 }, wk = { p: 0, u: 0, r: 0 };
         var wkKeys = days.slice(7).map(function (x) { return x.k; });
         all.forEach(function (k) {
-          ['p', 'u'].forEach(function (s) {
+          ['p', 'u', 'r'].forEach(function (s) {
             var sub = (log[k] || {})[s] || {};
             Object.keys(sub).forEach(function (c) {
               var a = (cum[s][c] = cum[s][c] || [0, 0]); a[0] += sub[c][0]; a[1] += sub[c][1];
@@ -261,22 +283,22 @@
             });
           });
         });
-        var todayN = days[13].n.p + days[13].n.u;
+        var todayN = days[13].n.p + days[13].n.u + days[13].n.r;
         var streak = 0;
-        for (var j = 13; j >= 0; j--) { if (days[j].n.p + days[j].n.u > 0) streak++; else if (j === 13) continue; else break; }
-        var week = wk.p + wk.u;
+        for (var j = 13; j >= 0; j--) { if (days[j].n.p + days[j].n.u + days[j].n.r > 0) streak++; else if (j === 13) continue; else break; }
+        var week = wk.p + wk.u + wk.r;
 
         // アドバイス
         var adv = [];
-        ['p', 'u'].forEach(function (s) {
+        ['p', 'u', 'r'].forEach(function (s) {
           var S = SUBJ[s], n = S.ch.length, sum = tot[s];
           if (sum >= 10) {
             var avg = sum / n;
             S.ch.forEach(function (nm, idx) {
               var a = cum[s][idx + 1] || [0, 0], c = a[0] + a[1];
-              if (c === 0) adv.push(S.name + ' 第' + ROMAN[idx] + '章「' + nm + '」はまだ解いていません。');
-              else if (c < avg * 0.5) adv.push(S.name + ' 第' + ROMAN[idx] + '章「' + nm + '」が手薄です(平均の半分以下)。');
-              else if (c >= 5 && a[0] / c < 0.6) adv.push(S.name + ' 第' + ROMAN[idx] + '章「' + nm + '」は正解率' + Math.round(a[0] / c * 100) + '%。復習がおすすめ。');
+              if (c === 0) adv.push(S.name + ' 第' + ROMAN[idx + S.off] + '章「' + nm + '」はまだ解いていません。');
+              else if (c < avg * 0.5) adv.push(S.name + ' 第' + ROMAN[idx + S.off] + '章「' + nm + '」が手薄です(平均の半分以下)。');
+              else if (c >= 5 && a[0] / c < 0.6) adv.push(S.name + ' 第' + ROMAN[idx + S.off] + '章「' + nm + '」は正解率' + Math.round(a[0] / c * 100) + '%。復習がおすすめ。');
             });
           } else if (sum > 0) adv.push(S.name + 'はまだ解いた数が少ないので、章ごとの偏り判定は10問解いてから出ます。');
         });
@@ -288,16 +310,16 @@
         var advHtml = adv.length ? '<div class="advice">' + adv.slice(0, 6).map(function (t) { return '<p>⚠ ' + t + '</p>'; }).join('') + '</div>' : '<div class="advice good"><p>👍 偏りは見当たりません。この調子!</p></div>';
 
         // 日別グラフ
-        var max = Math.max.apply(null, days.map(function (x) { return x.n.p + x.n.u; }).concat([1]));
+        var max = Math.max.apply(null, days.map(function (x) { return x.n.p + x.n.u + x.n.r; }).concat([1]));
         var bars = days.map(function (x) {
-          return '<div class="d" title="' + x.m + '/' + x.d + ' ' + (x.n.p + x.n.u) + '問"><i class="u" style="height:' + (x.n.u / max * 100) + '%"></i><i class="p" style="height:' + (x.n.p / max * 100) + '%"></i></div>';
+          return '<div class="d" title="' + x.m + '/' + x.d + ' ' + (x.n.p + x.n.u + x.n.r) + '問"><i class="r" style="height:' + (x.n.r / max * 100) + '%"></i><i class="u" style="height:' + (x.n.u / max * 100) + '%"></i><i class="p" style="height:' + (x.n.p / max * 100) + '%"></i></div>';
         }).join('');
         var labs = days.map(function (x, i) { return '<span>' + (i % 2 === 1 || i === 13 ? x.d : '') + '</span>'; }).join('');
 
         // 科目バランス
-        var T = tot.p + tot.u || 1;
-        var split = '<div class="split"><i style="width:' + (tot.p / T * 100) + '%;background:#34d399"></i><i style="width:' + (tot.u / T * 100) + '%;background:#a78bfa"></i></div>' +
-          '<div class="legend">病理学 ' + tot.p + '問(' + Math.round(tot.p / T * 100) + '%)<b style="background:#a78bfa"></b>運動学 ' + tot.u + '問(' + Math.round(tot.u / T * 100) + '%)</div>';
+        var T = tot.p + tot.u + tot.r || 1;
+        var split = '<div class="split"><i style="width:' + (tot.p / T * 100) + '%;background:#34d399"></i><i style="width:' + (tot.u / T * 100) + '%;background:#a78bfa"></i><i style="width:' + (tot.r / T * 100) + '%;background:#fb923c"></i></div>' +
+          '<div class="legend">病理学 ' + tot.p + '問(' + Math.round(tot.p / T * 100) + '%)<b style="background:#a78bfa"></b>運動学 ' + tot.u + '問(' + Math.round(tot.u / T * 100) + '%)<b style="background:#fb923c"></b>臨床医学総論 ' + tot.r + '問(' + Math.round(tot.r / T * 100) + '%)</div>';
 
         // 章別
         function chapters(s) {
@@ -307,7 +329,7 @@
           return S.ch.map(function (nm, i) {
             var a = cum[s][i + 1] || [0, 0], c = a[0] + a[1], acc = c ? Math.round(a[0] / c * 100) : null, tag = '';
             if (tot[s] >= 10) { if (c === 0) tag = '<span class="tag zero">未着手</span>'; else if (c < avg * 0.5) tag = '<span class="tag warn">手薄</span>'; else if (c >= 5 && acc < 60) tag = '<span class="tag bad">要復習</span>'; }
-            return '<div class="row"><span style="font-weight:900;color:' + S.color + '">' + ROMAN[i] + '</span><div class="bar2"><i style="width:' + (c / mx * 100) + '%;background:' + S.color + '"></i></div><span class="acc">' + (acc === null ? '—' : acc + '%') + '</span><div class="chname">' + nm + ' ・ ' + c + '問' + tag + '</div></div>';
+            return '<div class="row"><span style="font-weight:900;color:' + S.color + '">' + ROMAN[i + S.off] + '</span><div class="bar2"><i style="width:' + (c / mx * 100) + '%;background:' + S.color + '"></i></div><span class="acc">' + (acc === null ? '—' : acc + '%') + '</span><div class="chname">' + nm + ' ・ ' + c + '問' + tag + '</div></div>';
           }).join('');
         }
 
@@ -315,10 +337,11 @@
           '<div class="tiles"><div><small>今日</small><b>' + todayN + '問</b></div><div><small>7日間</small><b>' + week + '問</b></div><div><small>連続日数</small><b>' + streak + '日</b></div></div>' +
           advHtml +
           '<div class="sub2">直近14日の解答数</div><div class="days">' + bars + '</div><div class="daylab">' + labs + '</div>' +
-          '<div class="legend"><b style="background:#34d399;margin-left:0"></b>病理学<b style="background:#a78bfa"></b>運動学</div>' +
+          '<div class="legend"><b style="background:#34d399;margin-left:0"></b>病理学<b style="background:#a78bfa"></b>運動学<b style="background:#fb923c"></b>臨床医学総論</div>' +
           '<div class="sub2">科目のバランス(全期間)</div>' + split +
           (tot.p ? '<div class="sub2">病理学:章ごとの解答数(右=正解率)</div>' + chapters('p') : '') +
-          (tot.u ? '<div class="sub2">運動学:章ごとの解答数(右=正解率)</div>' + chapters('u') : '');
+          (tot.u ? '<div class="sub2">運動学:章ごとの解答数(右=正解率)</div>' + chapters('u') : '') +
+          (tot.r ? '<div class="sub2">臨床医学総論:章ごとの解答数(右=正解率)</div>' + chapters('r') : '');
       })();
     </script>
 

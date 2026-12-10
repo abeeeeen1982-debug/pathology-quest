@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+:root {
+  --navy: #0b1f3a;
+  --navy2: #12305a;
+  --emerald: #10b981;
+  --crimson: #dc2646;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: radial-gradient(1200px 600px at 50% -10%, #17406e 0%, var(--navy) 60%) fixed;
+  color: #e8f1fb;
+  font-family: system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+button { font: inherit; color: inherit; touch-action: manipulation; }
+.safe-top { padding-top: max(env(safe-area-inset-top), 12px); }
+.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 12px); }
+
+@keyframes shake { 0%,100%{transform:translateX(0)} 15%{transform:translateX(-10px)} 30%{transform:translateX(9px)} 45%{transform:translateX(-7px)} 60%{transform:translateX(5px)} 75%{transform:translateX(-3px)} }
+@keyframes glow { 0%{box-shadow:0 0 0 0 rgba(16,185,129,.9)} 100%{box-shadow:0 0 0 18px rgba(16,185,129,0)} }
+@keyframes pop { 0%{transform:scale(.4);opacity:0} 40%{transform:scale(1.25);opacity:1} 100%{transform:scale(1);opacity:1} }
+@keyframes hit { 0%{transform:scale(1) rotate(0)} 25%{transform:scale(.8) rotate(-12deg);filter:brightness(2.2)} 60%{transform:scale(1.1) rotate(8deg)} 100%{transform:scale(1) rotate(0)} }
+@keyframes floatup { 0%{transform:translateY(0);opacity:1} 100%{transform:translateY(-46px);opacity:0} }
+@keyframes slidein { 0%{transform:translateY(14px);opacity:0} 100%{transform:translateY(0);opacity:1} }
+@keyframes redflash { 0%{background:rgba(220,38,70,.35)} 100%{background:transparent} }
+@keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+.anim-shake { animation: shake .45s; }
+.anim-glow { animation: glow .6s; }
+.anim-pop { animation: pop .35s ease-out; }
+.anim-hit { animation: hit .5s; }
+.anim-float { animation: floatup .8s ease-out forwards; }
+.anim-slide { animation: slidein .25s ease-out; }
+.anim-redflash { animation: redflash .5s ease-out; }
+.anim-bob { animation: bob 2.4s ease-in-out infinite; }
+
+.card-btn { transition: transform .08s, background .15s, border-color .15s; }
+.card-btn:active { transform: scale(.97); }

@@ -12,5 +12,5 @@
     "isolatedModules": true,
     "noEmit": true
   },
-  "include": ["pathology/src", "undogaku/src"]
+  "include": ["pathology/src", "undogaku/src", "rinsho/src"]
 }

@@ -15,6 +15,7 @@ export default defineConfig({
         main: p('./index.html'),
         pathology: p('./pathology/index.html'),
         undogaku: p('./undogaku/index.html'),
+        rinsho: p('./rinsho/index.html'),
         rec: p('./rec/index.html'),
         miss: p('./miss/index.html'),
         kokushi: p('./kokushi/index.html'),
