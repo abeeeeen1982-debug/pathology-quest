@@ -123,6 +123,7 @@
       .season { display: grid; gap: 4px; }
       details.toc { background: rgba(0,0,0,.2); border-radius: 12px; }
       details.toc > summary { cursor: pointer; padding: 8px 12px; font-size: 12px; font-weight: 800; color: #c8d6e8; }
+      .schooltest { display: block; margin-top: 8px; padding: 13px; border-radius: 12px; background: #dc2626; color: #fff; text-align: center; font-weight: 900; font-size: 15px; text-decoration: none; }
       details.toc ol { padding: 0 8px 8px; }
       .recfab { position: fixed; right: max(env(safe-area-inset-right), 16px); bottom: max(env(safe-area-inset-bottom), 18px); z-index: 40; width: 58px; height: 58px; border-radius: 50%; background: #dc2626; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; text-decoration: none; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
     </style>
@@ -166,7 +167,7 @@
               { label: '1年', seasons: [{ label: '前期 中間テスト' }, { label: '前期 期末テスト' }, { label: '後期 中間テスト' }, { label: '後期 期末テスト' }] },
               { label: '2年', current: true, seasons: [
                 { label: '前期 中間テスト' }, { label: '前期 期末テスト' },
-                { label: '後期 中間テスト', status: 'open', href: './pathology/index.html', desc: '病理学概論 全60問・6章' },
+                { label: '後期 中間テスト', status: 'open', href: './pathology/index.html', test: './miss/index.html', desc: '病理学概論 全60問・6章' },
                 { label: '後期 期末テスト' } ] },
               { label: '3年', seasons: [{ label: '前期 中間テスト' }, { label: '前期 期末テスト' }, { label: '後期 中間テスト' }, { label: '後期 期末テスト' }] },
             ],
@@ -212,7 +213,7 @@
           var nOpen = y.seasons.filter(function (z) { return z.status === 'open'; }).length;
           var seasons = y.seasons.map(function (z) {
             if (z.status === 'open') return '<div class="season"><a class="range open" href="' + z.href + '"><span><b>' + escH(z.label) + '</b><small>' + escH(z.desc || '') + '</small></span><em>はじめる ▶</em></a>' +
-              '<details class="toc"><summary>この範囲の目次(全' + sub.chapters.length + '章)</summary><ol>' + chHtml + '</ol></details></div>';
+              '<details class="toc"><summary>この範囲の目次(全' + sub.chapters.length + '章)</summary><ol>' + chHtml + '</ol></details>' + (z.test ? '<a class="schooltest" href="' + z.test + '">📝 中間テスト(学校)</a>' : '') + '</div>';
             return '<div class="range soon"><span><b>' + escH(z.label) + '</b><small>準備中(順次追加)</small></span><em>🔒</em></div>';
           }).join('');
           return '<details class="year"' + (y.current ? ' open' : '') + '><summary>' + escH(y.label) + (nOpen ? '<span class="cnt">' + nOpen + '範囲 公開中</span>' : '<span class="cnt soon">準備中</span>') + '</summary><div class="ranges">' + seasons + '</div></details>';
