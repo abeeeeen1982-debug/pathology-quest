@@ -10,6 +10,19 @@ type Store = ReturnType<typeof useSave>
 type Raw = [number, number, string, string[], number]
 const NUM = ['①', '②', '③', '④']
 const EXAMS = [29, 30, 31, 32, 33, 34]
+// 科目は問題番号から自動で振り分け(試験回により±1〜3問ずれることがあります)
+const SUBJECTS = ['医療概論', '衛生・公衆衛生', '関係法規', '解剖学', '生理学', '病理学概論', '臨床医学', '東洋医学概論', '経絡経穴概論', '東洋医学臨床論'] as const
+const subjOf = (n: number): string =>
+  n <= 4 ? SUBJECTS[0] : n <= 10 ? SUBJECTS[1] : n <= 14 ? SUBJECTS[2] : n <= 23 ? SUBJECTS[3] : n <= 32 ? SUBJECTS[4] : n <= 38 ? SUBJECTS[5] : n <= 90 ? SUBJECTS[6] : n <= 108 ? SUBJECTS[7] : n <= 126 ? SUBJECTS[8] : SUBJECTS[9]
+type Range = { name: string; subs: string[] }
+const RKEY = 'kokushi-ranges-v1'
+const loadRanges = (): Range[] => {
+  try {
+    return JSON.parse(localStorage.getItem(RKEY) || '[]')
+  } catch {
+    return []
+  }
+}
 const toQ = ([e, n, q, c, a]: Raw): R7Q => ({ no: e * 1000 + n, q, choices: c, answer: a, label: `第${e}回 問${n}` })
 
 type Phase = { name: 'menu' } | { name: 'play'; list: R7Q[] } | { name: 'sheet'; list: R7Q[] } | { name: 'done'; ok: number; total: number }
@@ -20,6 +33,8 @@ export default function Kokushi({ store, onBack }: { store: Store; onBack: () =>
   const [exam, setExam] = useState(0)
   const [half, setHalf] = useState<'' | 'am' | 'pm'>('')
   const [kw, setKw] = useState('')
+  const [subs, setSubs] = useState<string[]>([])
+  const [ranges, setRanges] = useState<Range[]>(loadRanges)
   const [cnt, setCnt] = useState(20)
   const [rand, setRand] = useState(true)
 
@@ -32,9 +47,24 @@ export default function Kokushi({ store, onBack }: { store: Store; onBack: () =>
     const k = kw.trim()
     return all.filter((q) => {
       const n = q.no % 1000
-      return (!exam || Math.floor(q.no / 1000) === exam) && (!half || (half === 'am' ? n <= 90 : n > 90)) && (!k || (q.q + q.choices.join('')).includes(k))
+      return (!exam || Math.floor(q.no / 1000) === exam) && (!half || (half === 'am' ? n <= 90 : n > 90)) && (!subs.length || subs.includes(subjOf(n))) && (!k || (q.q + q.choices.join('')).includes(k))
     })
-  }, [all, exam, half, kw])
+  }, [all, exam, half, kw, subs])
+  const toggleSub = (x: string) => setSubs(subs.includes(x) ? subs.filter((y) => y !== x) : [...subs, x])
+  const saveRange = () => {
+    if (!subs.length) return alert('先に科目をえらんでください')
+    const name = prompt('この範囲の名前(例:1年期末〜2年中間)')?.trim()
+    if (!name) return
+    const next = [...ranges.filter((r) => r.name !== name), { name, subs }]
+    setRanges(next)
+    localStorage.setItem(RKEY, JSON.stringify(next))
+  }
+  const delRange = (name: string) => {
+    if (!confirm(`「${name}」を削除しますか?`)) return
+    const next = ranges.filter((r) => r.name !== name)
+    setRanges(next)
+    localStorage.setItem(RKEY, JSON.stringify(next))
+  }
 
   const pick = () => {
     const l = rand ? shuffle(list) : list
@@ -96,6 +126,21 @@ export default function Kokushi({ store, onBack }: { store: Store; onBack: () =>
                   <Chip key={e} on={exam === e} onClick={() => setExam(e)}>第{e}回</Chip>
                 ))}
               </div>
+              <div className="mb-1.5 mt-3 text-xs font-bold text-slate-300">科目(複数えらべます。未選択=全科目)</div>
+              <div className="flex flex-wrap gap-1.5">
+                {SUBJECTS.map((x) => (
+                  <Chip key={x} on={subs.includes(x)} onClick={() => toggleSub(x)}>{x}</Chip>
+                ))}
+              </div>
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                {ranges.map((r) => (
+                  <span key={r.name} className="flex items-center overflow-hidden rounded-full border border-amber-400/60 bg-amber-400/10 text-xs font-bold">
+                    <button onClick={() => setSubs(r.subs)} className="px-3 py-1.5">⭐ {r.name}</button>
+                    <button aria-label="削除" onClick={() => delRange(r.name)} className="border-l border-amber-400/40 px-2 py-1.5 text-slate-300">×</button>
+                  </span>
+                ))}
+                <button onClick={saveRange} className="card-btn rounded-full border border-dashed border-white/30 px-3 py-1.5 text-xs font-bold text-slate-200">＋ この科目の組合せを範囲として保存</button>
+              </div>
               <div className="mb-1.5 mt-3 text-xs font-bold text-slate-300">区分</div>
               <div className="flex flex-wrap gap-1.5">
                 <Chip on={half === ''} onClick={() => setHalf('')}>すべて</Chip>
@@ -125,7 +170,7 @@ export default function Kokushi({ store, onBack }: { store: Store; onBack: () =>
               </button>
             </div>
             <p className="mt-4 text-[11px] leading-relaxed text-slate-400">
-              図・写真・表を使う問題や、複数解答の問題は、画面で再現できないため除いています(全1,080問中 994問を収録)。文字化けしやすい一部の東洋医学の問題も除外しています。本番の問題文は必ず原典でも確認してください。
+              図・写真・表を使う問題や、複数解答の問題は、画面で再現できないため除いています(全1,080問中 994問を収録)。文字化けしやすい一部の東洋医学の問題も除外しています。科目は問題番号からの自動振り分けのため、境目の1〜3問はずれることがあります。本番の問題文は必ず原典でも確認してください。
             </p>
           </>
         )}
