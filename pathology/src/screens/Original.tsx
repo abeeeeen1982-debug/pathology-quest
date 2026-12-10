@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ArrowRight, Check, ChevronLeft, Eye, FileText, Shuffle, SkipForward, X } from 'lucide-react'
 import { CATEGORIES } from '../data/questions'
 import { ORIG60, R6, R7, KO, type KoQ, type OrigQ, type R7Q } from '../data/original'
@@ -406,7 +406,7 @@ function Player60({ list, store, onExit, onDone }: { list: OrigQ[]; store: Store
   )
 }
 
-export function PlayerMC({ title, list, store, onExit, onDone }: { title: string; list: R7Q[]; store: Store; onExit: () => void; onDone: (ok: number, total: number) => void }) {
+export function PlayerMC({ title, list, store, onExit, onDone, limitSec }: { title: string; list: R7Q[]; store: Store; onExit: () => void; onDone: (ok: number, total: number) => void; limitSec?: number }) {
   const { save, update } = store
   const [picked, setPicked] = useState<number | null>(null)
   const [okCount, setOk] = useState(0)
@@ -414,6 +414,16 @@ export function PlayerMC({ title, list, store, onExit, onDone }: { title: string
   const q = Q.q
   const answered = picked !== null
   const correct = answered && picked === q.answer
+  const [left, setLeft] = useState(limitSec ?? 0)
+  useEffect(() => {
+    if (!limitSec) return
+    const t = setInterval(() => setLeft((l) => l - 1), 1000)
+    return () => clearInterval(t)
+  }, [limitSec])
+  useEffect(() => {
+    if (limitSec && left <= 0) onDone(okCount, Q.total)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [left])
 
   const pick = (i: number) => {
     if (answered) return
@@ -436,7 +446,7 @@ export function PlayerMC({ title, list, store, onExit, onDone }: { title: string
 
   return (
     <div className="flex h-full flex-col">
-      <Header title={title.startsWith('国試') ? title : title + '(原文)'} idx={Q.done} total={Q.total} onExit={onExit} skipN={Q.skippedN} onSolve={Q.solveSkipped} />
+      <Header title={(limitSec ? `⏱ ${Math.floor(Math.max(left, 0) / 60)}:${String(Math.max(left, 0) % 60).padStart(2, '0')}  ` : '') + (title.startsWith('国試') ? title : title + '(原文)')} idx={Q.done} total={Q.total} onExit={onExit} skipN={Q.skippedN} onSolve={Q.solveSkipped} />
       <div className="flex-1 overflow-y-auto px-4 pb-4">
         <div className="mb-2">
           <span className="rounded-md bg-sky-600 px-2 py-0.5 text-[11px] font-black">{q.label ?? '問題' + q.no}</span>

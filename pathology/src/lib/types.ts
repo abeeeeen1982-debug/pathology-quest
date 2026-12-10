@@ -1,4 +1,4 @@
-export type Mode = 'stage' | 'boss' | 'exam' | 'revenge'
+export type Mode = 'stage' | 'boss' | 'exam' | 'revenge' | 'basic'
 
 export type QuizConfig = {
   mode: Mode
@@ -6,6 +6,7 @@ export type QuizConfig = {
   ids: number[]
   cat?: number
   monster?: string
+  plain?: boolean
 }
 
 export type Summary = {

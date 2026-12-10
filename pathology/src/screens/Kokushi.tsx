@@ -40,7 +40,14 @@ const loadRanges = (): Range[] => {
 }
 const toQ = ([e, n, q, c, a]: Raw): R7Q => ({ no: e * 1000 + n, q, choices: c, answer: a, label: `第${e}回 問${n}` })
 
-type Phase = { name: 'menu' } | { name: 'play'; list: R7Q[] } | { name: 'sheet'; list: R7Q[] } | { name: 'done'; ok: number; total: number }
+type Phase = { name: 'menu' } | { name: 'play'; list: R7Q[]; sim?: boolean; k: number } | { name: 'sheet'; list: R7Q[] } | { name: 'done'; ok: number; total: number }
+
+const SIM = new URLSearchParams(location.search).get('sim')
+const SIMS: Record<string, { subs: string[]; back: string; name: string }> = {
+  p: { subs: ['病理学概論'], back: '../pathology/index.html', name: '病理学クエスト' },
+  u: { subs: ['解剖学', '生理学'], back: '../undogaku/index.html', name: '運動学クエスト' },
+}
+const simCfg = SIM ? SIMS[SIM] : undefined
 
 export default function Kokushi({ store, onBack }: { store: Store; onBack: () => void }) {
   const [all, setAll] = useState<R7Q[] | null>(null)
@@ -66,6 +73,15 @@ export default function Kokushi({ store, onBack }: { store: Store; onBack: () =>
   useEffect(() => {
     import('../data/kokushi.json').then((m) => setAll((m.default as Raw[]).map(toQ)))
   }, [])
+  const startSim = (a: R7Q[]) => setPhase({ name: 'play', k: Date.now(), sim: true, list: shuffle(a.filter((q) => simCfg!.subs.includes(subjOf(q.no % 1000)))).slice(0, 25) })
+  const [simStarted, setSimStarted] = useState(false)
+  useEffect(() => {
+    if (simCfg && all && !simStarted) {
+      setSimStarted(true)
+      startSim(all)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [all])
 
   const list = useMemo(() => {
     if (!all) return []
@@ -97,19 +113,29 @@ export default function Kokushi({ store, onBack }: { store: Store; onBack: () =>
   }
 
   if (phase.name === 'play')
-    return <PlayerMC key={Date.now()} title="国試 はり師・きゅう師 過去問" list={phase.list} store={store} onExit={() => setPhase({ name: 'menu' })} onDone={(ok, total) => setPhase({ name: 'done', ok, total })} />
+    return <PlayerMC key={phase.k} title={phase.sim ? '国試 本番シミュレーション' : '国試 はり師・きゅう師 過去問'} limitSec={phase.sim ? 1800 : undefined} list={phase.list} store={store} onExit={() => (phase.sim ? (location.href = simCfg!.back) : setPhase({ name: 'menu' }))} onDone={(ok, total) => { if (phase.sim && SIM === 'p') store.update((s) => ({ ...s, examCount: s.examCount + 1, bestExam: Math.max(s.bestExam, ok) })); setPhase({ name: 'done', ok, total }) }} />
   if (phase.name === 'sheet') return <Sheet list={phase.list} onBack={() => setPhase({ name: 'menu' })} />
   if (phase.name === 'done')
     return (
       <div className="flex h-full flex-col items-center justify-center px-6 text-center safe-top safe-bottom">
         <div className="anim-pop text-6xl">🎉</div>
-        <h2 className="mt-3 text-xl font-black">国試 過去問 終了!</h2>
+        <h2 className="mt-3 text-xl font-black">{simCfg ? '本番シミュレーション 終了!' : '国試 過去問 終了!'}</h2>
         <div className="mt-3 text-5xl font-black">
           {phase.ok}
           <span className="text-xl text-slate-300"> / {phase.total}</span>
         </div>
         <div className="mt-8 grid w-full max-w-xs gap-2.5">
-          <button onClick={() => setPhase({ name: 'menu' })} className="card-btn rounded-2xl bg-sky-500 py-3.5 font-black text-[#04202e]">
+          {simCfg && all && (
+            <button onClick={() => startSim(all)} className="card-btn rounded-2xl bg-sky-500 py-3.5 font-black text-[#04202e]">
+              もう一度(新しい25問)
+            </button>
+          )}
+          {simCfg && (
+            <button onClick={() => (location.href = simCfg.back)} className="card-btn rounded-2xl bg-emerald-500 py-3.5 font-black text-[#04231a]">
+              {simCfg.name}へ戻る
+            </button>
+          )}
+          <button onClick={() => setPhase({ name: 'menu' })} className="card-btn rounded-2xl border border-white/20 bg-white/5 py-3.5 font-bold">
             国家試験メニューへ
           </button>
           <button onClick={onBack} className="card-btn rounded-2xl border border-white/20 bg-white/5 py-3.5 font-bold">
@@ -218,7 +244,7 @@ export default function Kokushi({ store, onBack }: { store: Store; onBack: () =>
             </div>
             <div className="mt-3 text-center text-sm font-bold">該当 {list.length} 問</div>
             <div className="mt-2 grid gap-2.5">
-              <button disabled={!list.length} onClick={() => setPhase({ name: 'play', list: pick() })} className="card-btn flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 py-3.5 font-black text-[#04202e] disabled:opacity-40">
+              <button disabled={!list.length} onClick={() => setPhase({ name: 'play', k: Date.now(), list: pick() })} className="card-btn flex w-full items-center justify-center gap-2 rounded-xl bg-sky-500 py-3.5 font-black text-[#04202e] disabled:opacity-40">
                 普通に出題 <ArrowRight size={18} />
               </button>
               <button disabled={!list.length} onClick={() => setPhase({ name: 'sheet', list: pick() })} className="card-btn flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 py-3.5 font-black disabled:opacity-40">

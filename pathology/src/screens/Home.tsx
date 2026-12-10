@@ -1,5 +1,5 @@
 import Search from './Search'
-import { Search as SearchIcon } from 'lucide-react'
+import { Lightbulb, Search as SearchIcon } from 'lucide-react'
 import { useState } from 'react'
 import { ArrowLeft, BookOpen, NotebookPen, FileText, Flame, Network, RotateCcw, Settings, Skull, Swords, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { CATEGORIES, QUESTIONS } from '../data/questions'
@@ -110,6 +110,13 @@ export default function Home({
       <h2 className="mb-2 text-sm font-bold text-emerald-300">▼ プレイモード</h2>
       <div className="mb-5 grid grid-cols-1 gap-2.5">
         <ModeBtn
+          icon={<Lightbulb size={22} />}
+          color="from-[#0b7a4b] to-[#2fcf8a]"
+          title="🌱 はじめの一歩(超基礎コース)"
+          sub="一問一答。短くやさしい問題 → かんたん解説＋くわしい説明"
+          onClick={() => go({ mode: 'basic', title: 'はじめの一歩(超基礎コース)', ids: QUESTIONS.map((q) => q.id), plain: true, monster: '🌱' })}
+        />
+        <ModeBtn
           icon={<Skull size={22} />}
           color="from-[#8e1230] to-[#dc2646]"
           title="超頻出・ボスラッシュ"
@@ -120,8 +127,8 @@ export default function Home({
           icon={<Timer size={22} />}
           color="from-[#0f6a8a] to-[#18a0c9]"
           title="本番シミュレーション"
-          sub="全25問・30分タイムアタック"
-          onClick={() => go({ mode: 'exam', title: '本番シミュレーション', ids: shuffle(QUESTIONS.map((q) => q.id)).slice(0, 25) })}
+          sub="国家試験の過去問から25問・30分タイムアタック"
+          onClick={() => { location.href = '../kokushi/index.html?sim=p' }}
         />
         <ModeBtn
           icon={<Flame size={22} />}

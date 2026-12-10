@@ -33,6 +33,7 @@ export default function Quiz({
   const isExam = cfg.mode === 'exam'
   const hasHp = cfg.mode === 'stage' || cfg.mode === 'boss'
   const hasMonster = cfg.mode !== 'exam'
+  const plain = !!cfg.plain
 
   const questions = useMemo(() => cfg.ids.map((id) => QUESTIONS.find((q) => q.id === id)!), [cfg.ids])
   const total = questions.length
@@ -215,8 +216,14 @@ export default function Quiz({
           ))}
         </div>
         <p className={`anim-slide mb-4 rounded-2xl border p-4 text-[17px] font-bold leading-relaxed ${q.high ? 'border-red-400/40 bg-red-950/30' : 'border-white/15 bg-white/5'}`} key={`q${idx}`}>
-          <Gloss text={q.q} />
+          <Gloss text={plain ? helpOf(q.id).simple : q.q} />
         </p>
+        {plain && (
+          <details className="-mt-2 mb-3 rounded-xl bg-black/20 px-3 py-2 text-[13px] text-slate-300">
+            <summary className="cursor-pointer font-bold">もとの問題文を見る</summary>
+            <div className="mt-1 leading-relaxed"><Gloss text={q.q} /></div>
+          </details>
+        )}
         <MyNote subject="undogaku" qid={q.id} title={`問${q.id} ${q.q}`} />
 
         {/* ヒント / シンプルテキスト */}
@@ -282,7 +289,22 @@ export default function Quiz({
             <div className={`mb-2 text-2xl font-black ${correct ? 'text-emerald-300' : 'text-red-300'}`}>
               {correct ? '〇 正解!' : '× ざんねん…'}
             </div>
-            {!isExam && (
+            {plain && (
+              <div className="rounded-2xl border border-emerald-300/40 bg-emerald-300/10 p-3.5">
+                <div className="mb-1 text-sm font-bold">正解:{NUM[perm.indexOf(q.answer)]} {q.choices[q.answer]}</div>
+                <div className="mt-2 text-xs font-black text-emerald-300">🌱 ひとことで言うと</div>
+                <p className="text-[14px] leading-relaxed text-slate-100">{helpOf(q.id).hint}</p>
+                <div className="mt-2.5 text-xs font-black text-amber-300">📖 くわしく</div>
+                <p className="text-[14px] leading-relaxed text-slate-100"><Gloss text={q.explain} /></p>
+                {helpOf(q.id).trend && (
+                  <>
+                    <div className="mt-2.5 text-xs font-black text-rose-300">⚠ 試験でのひっかけ</div>
+                    <p className="text-[14px] leading-relaxed text-slate-100">{helpOf(q.id).trend}</p>
+                  </>
+                )}
+              </div>
+            )}
+            {!isExam && !plain && (
               <div className="rounded-2xl border border-amber-300/40 bg-amber-300/10 p-3.5">
                 <div className="mb-1 text-xs font-black text-amber-300">★ 試験に出るポイント・ひっかけ対策</div>
                 <div className="mb-1 text-sm font-bold">正解:{NUM[perm.indexOf(q.answer)]} {q.choices[q.answer]}</div>
