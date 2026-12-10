@@ -14,6 +14,21 @@ const EXAMS = [29, 30, 31, 32, 33, 34]
 const SUBJECTS = ['医療概論', '衛生・公衆衛生', '関係法規', '解剖学', '生理学', '病理学概論', '臨床医学', '東洋医学概論', '経絡経穴概論', '東洋医学臨床論'] as const
 const subjOf = (n: number): string =>
   n <= 4 ? SUBJECTS[0] : n <= 10 ? SUBJECTS[1] : n <= 14 ? SUBJECTS[2] : n <= 23 ? SUBJECTS[3] : n <= 32 ? SUBJECTS[4] : n <= 38 ? SUBJECTS[5] : n <= 90 ? SUBJECTS[6] : n <= 108 ? SUBJECTS[7] : n <= 126 ? SUBJECTS[8] : SUBJECTS[9]
+// 学年×シーズン(出題範囲の「から〜まで」に使う)
+const SEASONS = ['1年 前期中間', '1年 前期期末', '1年 後期中間', '1年 後期期末', '2年 前期中間', '2年 前期期末', '2年 後期中間', '2年 後期期末', '3年 前期中間', '3年 前期期末', '3年 後期中間', '3年 後期期末']
+// 各科目をいつ習うか(初期値は一般的な目安。学校に合わせて下の設定で直せます)
+const DEFAULT_SCHED: Record<string, [number, number]> = {
+  医療概論: [0, 1], 衛生・公衆衛生: [2, 3], 関係法規: [4, 5], 解剖学: [0, 3], 生理学: [0, 3], 病理学概論: [6, 6],
+  臨床医学: [4, 11], 東洋医学概論: [0, 3], 経絡経穴概論: [2, 7], 東洋医学臨床論: [6, 11],
+}
+const SKEY = 'kokushi-sched-v1'
+const loadSched = (): Record<string, [number, number]> => {
+  try {
+    return { ...DEFAULT_SCHED, ...JSON.parse(localStorage.getItem(SKEY) || '{}') }
+  } catch {
+    return DEFAULT_SCHED
+  }
+}
 type Range = { name: string; subs: string[] }
 const RKEY = 'kokushi-ranges-v1'
 const loadRanges = (): Range[] => {
@@ -34,6 +49,16 @@ export default function Kokushi({ store, onBack }: { store: Store; onBack: () =>
   const [half, setHalf] = useState<'' | 'am' | 'pm'>('')
   const [kw, setKw] = useState('')
   const [subs, setSubs] = useState<string[]>([])
+  const [from, setFrom] = useState(0)
+  const [to, setTo] = useState(11)
+  const [sched, setSched] = useState(loadSched)
+  const inRange = (x: string) => sched[x][0] <= to && sched[x][1] >= from
+  const setS = (x: string, i: 0 | 1, v: number) => {
+    const n = { ...sched, [x]: (i ? [sched[x][0], v] : [v, sched[x][1]]) as [number, number] }
+    setSched(n)
+    localStorage.setItem(SKEY, JSON.stringify(n))
+  }
+  const useSubs = subs.length ? subs : from === 0 && to === 11 ? [] : (SUBJECTS as readonly string[]).filter(inRange)
   const [ranges, setRanges] = useState<Range[]>(loadRanges)
   const [cnt, setCnt] = useState(20)
   const [rand, setRand] = useState(true)
@@ -47,9 +72,9 @@ export default function Kokushi({ store, onBack }: { store: Store; onBack: () =>
     const k = kw.trim()
     return all.filter((q) => {
       const n = q.no % 1000
-      return (!exam || Math.floor(q.no / 1000) === exam) && (!half || (half === 'am' ? n <= 90 : n > 90)) && (!subs.length || subs.includes(subjOf(n))) && (!k || (q.q + q.choices.join('')).includes(k))
+      return (!exam || Math.floor(q.no / 1000) === exam) && (!half || (half === 'am' ? n <= 90 : n > 90)) && (!useSubs.length || useSubs.includes(subjOf(n))) && (!k || (q.q + q.choices.join('')).includes(k))
     })
-  }, [all, exam, half, kw, subs])
+  }, [all, exam, half, kw, subs, from, to, sched])
   const toggleSub = (x: string) => setSubs(subs.includes(x) ? subs.filter((y) => y !== x) : [...subs, x])
   const saveRange = () => {
     if (!subs.length) return alert('先に科目をえらんでください')
@@ -126,7 +151,38 @@ export default function Kokushi({ store, onBack }: { store: Store; onBack: () =>
                   <Chip key={e} on={exam === e} onClick={() => setExam(e)}>第{e}回</Chip>
                 ))}
               </div>
-              <div className="mb-1.5 mt-3 text-xs font-bold text-slate-300">科目(複数えらべます。未選択=全科目)</div>
+              <div className="mb-1.5 mt-3 text-xs font-bold text-slate-300">出題範囲(学年・シーズン)</div>
+              <div className="flex items-center gap-2 text-sm">
+                <select value={from} onChange={(e) => { const v = +e.target.value; setFrom(v); if (v > to) setTo(v) }} className="min-w-0 flex-1 rounded-xl border border-white/20 bg-[#10243f] px-2 py-2 font-bold">
+                  {SEASONS.map((x, i) => <option key={x} value={i}>{x}</option>)}
+                </select>
+                <span className="font-bold">〜</span>
+                <select value={to} onChange={(e) => { const v = +e.target.value; setTo(v); if (v < from) setFrom(v) }} className="min-w-0 flex-1 rounded-xl border border-white/20 bg-[#10243f] px-2 py-2 font-bold">
+                  {SEASONS.map((x, i) => <option key={x} value={i}>{x}</option>)}
+                </select>
+              </div>
+              <div className="mt-1.5 text-[11.5px] leading-snug text-sky-200">
+                {subs.length ? '下で科目を直接えらんでいるので、その科目で出題します。' : from === 0 && to === 11 ? '全期間(1年前期中間〜3年後期期末)=全科目' : '範囲の科目:' + (useSubs.join('・') || 'なし')}
+              </div>
+              <details className="mt-1.5 rounded-xl bg-black/20 px-3 py-2">
+                <summary className="cursor-pointer text-xs font-bold text-slate-300">科目をいつ習うかの設定(学校に合わせて直す)</summary>
+                <div className="mt-2 grid gap-1.5">
+                  {SUBJECTS.map((x) => (
+                    <div key={x} className="flex items-center gap-1.5 text-xs">
+                      <span className="w-24 shrink-0 font-bold">{x}</span>
+                      <select value={sched[x][0]} onChange={(e) => setS(x, 0, Math.min(+e.target.value, sched[x][1]))} className="min-w-0 flex-1 rounded-lg border border-white/20 bg-[#10243f] px-1 py-1">
+                        {SEASONS.map((y, i) => <option key={y} value={i}>{y}</option>)}
+                      </select>
+                      <span>〜</span>
+                      <select value={sched[x][1]} onChange={(e) => setS(x, 1, Math.max(+e.target.value, sched[x][0]))} className="min-w-0 flex-1 rounded-lg border border-white/20 bg-[#10243f] px-1 py-1">
+                        {SEASONS.map((y, i) => <option key={y} value={i}>{y}</option>)}
+                      </select>
+                    </div>
+                  ))}
+                  <div className="text-[11px] text-slate-400">※初期値は目安です。病理学概論=2年 後期中間だけは確定。他は学校の時間割に合わせて変更してください(この端末に保存)。</div>
+                </div>
+              </details>
+              <div className="mb-1.5 mt-3 text-xs font-bold text-slate-300">科目を直接えらぶ(複数可。未選択=上の範囲に従う)</div>
               <div className="flex flex-wrap gap-1.5">
                 {SUBJECTS.map((x) => (
                   <Chip key={x} on={subs.includes(x)} onClick={() => toggleSub(x)}>{x}</Chip>
