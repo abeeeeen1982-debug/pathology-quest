@@ -7,6 +7,7 @@ import Result from './screens/Result'
 import Zukan from './screens/Zukan'
 import SimpleText from './screens/SimpleText'
 import Original from './screens/Original'
+import Basics from './screens/Basics'
 import { GlossProvider } from './lib/Gloss'
 import NoteList from './lib/NoteList'
 
@@ -18,6 +19,7 @@ type Screen =
   | { name: 'map' }
   | { name: 'orig' }
   | { name: 'notes' }
+  | { name: 'basic' }
 
 export default function App() {
   const store = useSave()
@@ -28,7 +30,8 @@ export default function App() {
   return (
     <GlossProvider>
     <div className="mx-auto h-full max-w-md overflow-hidden">
-      {screen.name === 'home' && <Home store={store} onStart={start} onZukan={() => setScreen({ name: 'zukan' })} onMap={() => setScreen({ name: 'map' })} onOrig={() => setScreen({ name: 'orig' })} onNotes={() => setScreen({ name: 'notes' })} />}
+      {screen.name === 'home' && <Home store={store} onStart={start} onZukan={() => setScreen({ name: 'zukan' })} onMap={() => setScreen({ name: 'map' })} onOrig={() => setScreen({ name: 'orig' })} onNotes={() => setScreen({ name: 'notes' })} onBasic={() => setScreen({ name: 'basic' })} />}
+      {screen.name === 'basic' && <Basics store={store} onBack={() => setScreen({ name: 'home' })} />}
       {screen.name === 'notes' && <NoteList subject="undogaku" onBack={() => setScreen({ name: 'home' })} />}
       {screen.name === 'quiz' && (
         <Quiz

@@ -18,6 +18,7 @@ export default function Home({
   onMap,
   onOrig,
   onNotes,
+  onBasic,
 }: {
   store: Store
   onStart: (c: QuizConfig) => void
@@ -25,6 +26,7 @@ export default function Home({
   onMap: () => void
   onOrig: () => void
   onNotes: () => void
+  onBasic: () => void
 }) {
   const { save, update, reset } = store
   const [modal, setModal] = useState<null | 'tips' | 'settings'>(null)
@@ -113,8 +115,8 @@ export default function Home({
           icon={<Lightbulb size={22} />}
           color="from-[#0b7a4b] to-[#2fcf8a]"
           title="🌱 はじめの一歩(超基礎コース)"
-          sub="一問一答。短くやさしい問題 → かんたん解説＋くわしい説明"
-          onClick={() => go({ mode: 'basic', title: 'はじめの一歩(超基礎コース)', ids: QUESTIONS.map((q) => q.id), plain: true, monster: '🌱' })}
+          sub="○×で一問一答。同じ内容を言い方を変えて3回聞いて定着"
+          onClick={onBasic}
         />
         <ModeBtn
           icon={<Skull size={22} />}
