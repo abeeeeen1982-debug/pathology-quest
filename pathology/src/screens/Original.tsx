@@ -86,16 +86,6 @@ function Menu({ onBack, onList, onP60, onMc, onKo, miss, onMlist }: { miss?: boo
           </div>
         </div>
         <div className="flex-1 overflow-y-auto px-4 pb-8 safe-bottom">
-          <div className="mb-3 grid gap-1.5">
-            {R8.filter((q) => q.miss !== undefined).map((q) => (
-              <div key={q.no} className="rounded-xl bg-black/25 p-2.5 text-[12.5px] leading-snug">
-                <div className="font-bold"><span className="mr-1 text-amber-300">問{q.no}</span><Gloss text={q.q} /></div>
-                <div className="mt-1 text-red-300">× 自分:{NUM[q.miss!]} {q.choices[q.miss!]}</div>
-                <div className="text-emerald-300">○ 正解:{NUM[q.answer]} {q.choices[q.answer]}</div>
-                {q.note && <div className="mt-0.5 text-[11.5px] text-slate-300">{q.note}</div>}
-              </div>
-            ))}
-          </div>
           {sets.map((x) => (
             <div key={x.t} className="mb-3 rounded-2xl border border-white/15 bg-white/5 p-3.5">
               <div className="font-black">{x.title}</div>
