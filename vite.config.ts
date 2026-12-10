@@ -16,6 +16,7 @@ export default defineConfig({
         pathology: p('./pathology/index.html'),
         undogaku: p('./undogaku/index.html'),
         rec: p('./rec/index.html'),
+        miss: p('./miss/index.html'),
       },
     },
   },
