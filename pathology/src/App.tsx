@@ -21,7 +21,7 @@ type Screen =
 
 export default function App() {
   const store = useSave()
-  const [screen, setScreen] = useState<Screen>({ name: 'home' })
+  const [screen, setScreen] = useState<Screen>(location.hash === '#miss' ? { name: 'orig' } : { name: 'home' })
 
   const start = (cfg: QuizConfig) => setScreen({ name: 'quiz', cfg, key: Date.now() })
 
@@ -48,7 +48,7 @@ export default function App() {
           onStart={start}
         />
       )}
-      {screen.name === 'orig' && <Original store={store} onBack={() => setScreen({ name: 'home' })} />}
+      {screen.name === 'orig' && <Original store={store} miss={location.hash === '#miss'} onBack={() => (location.hash === '#miss' ? (location.href = '../index.html') : setScreen({ name: 'home' }))} />}
       {screen.name === 'map' && <SimpleText onClose={() => setScreen({ name: 'home' })} />}
       {screen.name === 'zukan' && <Zukan store={store} onBack={() => setScreen({ name: 'home' })} />}
     </div>

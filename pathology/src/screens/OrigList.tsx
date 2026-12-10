@@ -7,18 +7,19 @@ import { Gloss } from '../lib/Gloss'
 import MyNote from '../lib/MyNote'
 
 const NUM = ['①', '②', '③', '④']
-type Tab = 'p60' | 'r8' | 'rv' | 'r7' | 'r6' | 'ko'
+type Tab = 'p60' | 'ms' | 'r8' | 'rv' | 'r7' | 'r6' | 'ko'
 const TABS: { k: Tab; label: string }[] = [
   { k: 'p60', label: '記述60' },
-  { k: 'r8', label: 'R8' },
-  { k: 'rv', label: '復習' },
+  { k: 'ms', label: 'ミス4問' },
+  { k: 'r8', label: '実物25問' },
+  { k: 'rv', label: '復習18問' },
   { k: 'r7', label: 'R7' },
   { k: 'r6', label: 'R6' },
   { k: 'ko', label: '小テスト○×' },
 ]
 
-export default function OrigList({ onBack }: { onBack: () => void }) {
-  const [tab, setTab] = useState<Tab>('p60')
+export default function OrigList({ onBack, tab0, tabs }: { onBack: () => void; tab0?: Tab; tabs?: Tab[] }) {
+  const [tab, setTab] = useState<Tab>(tab0 ?? 'p60')
   const [sheet, setSheet] = useState(true)
   const [open, setOpen] = useState<Set<string>>(new Set())
   const [cat, setCat] = useState(0)
@@ -90,7 +91,7 @@ export default function OrigList({ onBack }: { onBack: () => void }) {
           </button>
         </div>
         <div className="mt-2 flex gap-1.5 text-xs font-bold">
-          {TABS.map((t) => (
+          {TABS.filter((t) => !tabs || tabs.includes(t.k)).map((t) => (
             <button key={t.k} onClick={() => setTab(t.k)} className={`card-btn rounded-full px-3 py-1.5 ${tab === t.k ? 'bg-emerald-500 text-[#04231a]' : 'bg-white/10'}`}>
               {t.label}
             </button>
@@ -141,6 +142,7 @@ export default function OrigList({ onBack }: { onBack: () => void }) {
               </div>
             )
           })}
+        {tab === 'ms' && mc(R8.filter((q) => q.miss !== undefined), 'r8-')}
         {tab === 'r8' && mc(R8, 'r8-')}
         {tab === 'rv' && mc(RV8, 'rv-')}
         {tab === 'r7' && mc(R7, 'r7-')}

@@ -14,6 +14,7 @@ type Store = ReturnType<typeof useSave>
 type Phase =
   | { name: 'menu' }
   | { name: 'list' }
+  | { name: 'mlist'; tab: 'ms' | 'rv' | 'r8' }
   | { name: 'p60'; list: OrigQ[] }
   | { name: 'mc'; title: string; list: R7Q[] }
   | { name: 'ko'; list: KoQ[] }
@@ -21,12 +22,15 @@ type Phase =
 
 const NUM = ['①', '②', '③', '④']
 
-export default function Original({ store, onBack }: { store: Store; onBack: () => void }) {
+export default function Original({ store, onBack, miss }: { store: Store; onBack: () => void; miss?: boolean }) {
   const [phase, setPhase] = useState<Phase>({ name: 'menu' })
   if (phase.name === 'list') return <OrigList onBack={() => setPhase({ name: 'menu' })} />
+  if (phase.name === 'mlist') return <OrigList onBack={() => setPhase({ name: 'menu' })} tab0={phase.tab} tabs={['ms', 'rv', 'r8']} />
   if (phase.name === 'menu')
     return (
       <Menu
+        miss={miss}
+        onMlist={(tab) => setPhase({ name: 'mlist', tab })}
         onList={() => setPhase({ name: 'list' })}
         onBack={onBack}
         onP60={(list) => setPhase({ name: 'p60', list })}
@@ -60,11 +64,56 @@ export default function Original({ store, onBack }: { store: Store; onBack: () =
   )
 }
 
-function Menu({ onBack, onList, onP60, onMc, onKo }: { onList: () => void; onBack: () => void; onP60: (l: OrigQ[]) => void; onMc: (t: string, l: R7Q[]) => void; onKo: (l: KoQ[]) => void }) {
+function Menu({ onBack, onList, onP60, onMc, onKo, miss, onMlist }: { miss?: boolean; onMlist: (t: 'ms' | 'rv' | 'r8') => void; onList: () => void; onBack: () => void; onP60: (l: OrigQ[]) => void; onMc: (t: string, l: R7Q[]) => void; onKo: (l: KoQ[]) => void }) {
   const [cat, setCat] = useState(0)
   const [rand, setRand] = useState(false)
   const [kai, setKai] = useState(0)
   const base = ORIG60.filter((q) => !cat || q.cat === cat)
+  if (miss) {
+    const sets: { t: 'ms' | 'rv' | 'r8'; title: string; sub: string; list: typeof R7; color: string }[] = [
+      { t: 'ms', title: '令和8年度 間違えた4問', sub: '問12・15・18・23', list: R8.filter((q) => q.miss !== undefined), color: 'bg-red-500' },
+      { t: 'rv', title: '復習問題(ミス由来)', sub: 'ミス由来+△の補強', list: RV8, color: 'bg-amber-400 text-[#2e1f00]' },
+      { t: 'r8', title: '令和8年度 テスト問題 全25問', sub: '令和8年度 中間テスト(2026/12/10)', list: R8, color: 'bg-sky-500 text-[#04202e]' },
+    ]
+    return (
+      <div className="flex h-full flex-col">
+        <div className="px-4 pb-2 safe-top">
+          <div className="flex items-center gap-2">
+            <button aria-label="戻る" onClick={onBack} className="card-btn rounded-xl bg-white/10 p-2">
+              <ChevronLeft size={20} />
+            </button>
+            <h1 className="text-lg font-black leading-tight">❌ テスト間違え問題</h1>
+          </div>
+        </div>
+        <div className="flex-1 overflow-y-auto px-4 pb-8 safe-bottom">
+          <div className="mb-3 grid gap-1.5">
+            {R8.filter((q) => q.miss !== undefined).map((q) => (
+              <div key={q.no} className="rounded-xl bg-black/25 p-2.5 text-[12.5px] leading-snug">
+                <div className="font-bold"><span className="mr-1 text-amber-300">問{q.no}</span><Gloss text={q.q} /></div>
+                <div className="mt-1 text-red-300">× 自分:{NUM[q.miss!]} {q.choices[q.miss!]}</div>
+                <div className="text-emerald-300">○ 正解:{NUM[q.answer]} {q.choices[q.answer]}</div>
+                {q.note && <div className="mt-0.5 text-[11.5px] text-slate-300">{q.note}</div>}
+              </div>
+            ))}
+          </div>
+          {sets.map((x) => (
+            <div key={x.t} className="mb-3 rounded-2xl border border-white/15 bg-white/5 p-3.5">
+              <div className="font-black">{x.title}</div>
+              <div className="text-[11px] text-slate-300">{x.sub}</div>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button onClick={() => onMc(x.title, x.list)} className={`card-btn rounded-xl py-3 text-sm font-black ${x.color}`}>
+                  普通に出題
+                </button>
+                <button onClick={() => onMlist(x.t)} className="card-btn rounded-xl bg-red-600 py-3 text-sm font-black">
+                  縦スクロール(赤)
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="flex h-full flex-col">
       <div className="px-4 pb-2 safe-top">
