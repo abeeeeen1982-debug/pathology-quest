@@ -6,6 +6,7 @@ import Quiz from './screens/Quiz'
 import Result from './screens/Result'
 import Zukan from './screens/Zukan'
 import SimpleText from './screens/SimpleText'
+import KokushiMini from './screens/KokushiMini'
 import Original from './screens/Original'
 import Basics from './screens/Basics'
 import { GlossProvider } from './lib/Gloss'
@@ -20,17 +21,21 @@ type Screen =
   | { name: 'orig' }
   | { name: 'notes' }
   | { name: 'basic' }
+  | { name: 'kq'; ids: number[]; title: string }
 
 export default function App() {
   const store = useSave()
   const [screen, setScreen] = useState<Screen>(location.hash === '#miss' ? { name: 'orig' } : { name: 'home' })
 
   const start = (cfg: QuizConfig) => setScreen({ name: 'quiz', cfg, key: Date.now() })
+  // 構造マップの「例題」から始めた問題は、終わったら構造マップ(元の位置)へ戻す
+  const [fromMap, setFromMap] = useState(false)
+  const back = () => setScreen(fromMap ? { name: 'map' } : { name: 'home' })
 
   return (
     <GlossProvider>
     <div className="mx-auto h-full max-w-md overflow-hidden">
-      {screen.name === 'home' && <Home store={store} onStart={start} onZukan={() => setScreen({ name: 'zukan' })} onMap={() => setScreen({ name: 'map' })} onOrig={() => setScreen({ name: 'orig' })} onNotes={() => setScreen({ name: 'notes' })} onBasic={() => setScreen({ name: 'basic' })} />}
+      {screen.name === 'home' && <Home store={store} onStart={(c) => { setFromMap(false); start(c) }} onZukan={() => setScreen({ name: 'zukan' })} onMap={() => setScreen({ name: 'map' })} onOrig={() => setScreen({ name: 'orig' })} onNotes={() => setScreen({ name: 'notes' })} onBasic={() => setScreen({ name: 'basic' })} />}
       {screen.name === 'basic' && <Basics store={store} onBack={() => setScreen({ name: 'home' })} />}
       {screen.name === 'notes' && <NoteList subject="pathology" onBack={() => setScreen({ name: 'home' })} />}
       {screen.name === 'quiz' && (
@@ -38,7 +43,7 @@ export default function App() {
           key={screen.key}
           cfg={screen.cfg}
           store={store}
-          onExit={() => setScreen({ name: 'home' })}
+          onExit={back}
           onFinish={(summary) => setScreen({ name: 'result', summary })}
         />
       )}
@@ -46,13 +51,14 @@ export default function App() {
         <Result
           summary={screen.summary}
           store={store}
-          onHome={() => setScreen({ name: 'home' })}
+          onHome={back}
           onRetry={() => start(screen.summary.cfg)}
           onStart={start}
         />
       )}
       {screen.name === 'orig' && <Original store={store} miss={location.hash === '#miss'} onBack={() => (location.hash === '#miss' ? (location.href = '../index.html') : setScreen({ name: 'home' }))} />}
-      {screen.name === 'map' && <SimpleText onClose={() => setScreen({ name: 'home' })} />}
+      {screen.name === 'map' && <SimpleText onClose={() => { setFromMap(false); setScreen({ name: 'home' }) }} onSolve={(ids, title, kind) => { if (kind === 'kq') { setScreen({ name: 'kq', ids, title }); return } setFromMap(true); start({ mode: 'revenge', title, ids }) }} />}
+      {screen.name === 'kq' && <KokushiMini store={store} ids={screen.ids} title={screen.title} onBack={() => setScreen({ name: 'map' })} />}
       {screen.name === 'zukan' && <Zukan store={store} onBack={() => setScreen({ name: 'home' })} />}
     </div>
     </GlossProvider>

@@ -10,7 +10,7 @@ const DEPTH_DOT = ['bg-emerald-400', 'bg-sky-400', 'bg-violet-400', 'bg-slate-40
 
 const isHigh = (id: number) => QUESTIONS.find((q) => q.id === id)?.high ?? false
 
-function NodeView({ n, depth, deep, focusQ }: { n: TNode; depth: number; deep: boolean; focusQ?: number }) {
+function NodeView({ n, depth, deep, focusQ, onSolve }: { n: TNode; depth: number; deep: boolean; focusQ?: number; onSolve?: (ids: number[], title: string, kind?: "kq" | "tk") => void }) {
   const hit = focusQ !== undefined && !!n.qs?.includes(focusQ)
   const showKids = !!n.c && (deep || depth < 1)
   const hiddenCount = n.c && !showKids ? n.c.length : 0
@@ -25,27 +25,67 @@ function NodeView({ n, depth, deep, focusQ }: { n: TNode; depth: number; deep: b
           <span className={`inline-block h-2 w-2 shrink-0 rounded-full ${DEPTH_DOT[d]}`} />
           <span className={`font-bold ${depth === 0 ? 'text-[15px]' : 'text-[14px]'}`}><Gloss text={n.t} /></span>
           {n.qs?.map((id) => (
-            <span
+            <button
               key={id}
+              onClick={() => onSolve?.([id], `問${id}`)}
               className={`rounded px-1.5 py-px text-[10px] font-black ${id === focusQ ? 'bg-amber-300 text-[#3b2600]' : isHigh(id) ? 'bg-red-600' : 'bg-white/15'}`}
             >
               {isHigh(id) ? '🔥' : ''}問{id}
-            </span>
+            </button>
           ))}
           {hiddenCount > 0 && <span className="rounded bg-white/10 px-1.5 py-px text-[10px] text-slate-300">＋{hiddenCount}項目</span>}
         </div>
         {n.d && <div className="mt-0.5 text-[13px] leading-relaxed text-slate-200"><Gloss text={n.d} /></div>}
-        {n.w && <div className="mt-1 rounded-md bg-red-500/15 px-2 py-1 text-[12px] font-bold leading-relaxed text-red-200">⚠ {n.w}</div>}
+        {n.w && <div className="mt-1 rounded-md bg-red-500/15 px-2 py-1 text-[12px] font-bold leading-relaxed text-red-200">⚠ <Gloss text={n.w} /></div>}
+        {onSolve && (() => {
+          // 3つのボタンは、同じ大きさで横にそろえる(2行: 名前 / 問数)
+          const btns: { key: string; icon: string; label: string; n: number; cls: string; go: () => void }[] = []
+          if (depth === 0 && n.qs && n.qs.length > 0) btns.push({ key: 'ex', icon: '✏️', label: '例題', n: n.qs.length, cls: 'bg-emerald-500 text-[#04231a]', go: () => onSolve(n.qs!, `例題:${n.t}`) })
+          if (n.kq && n.kq.length > 0) btns.push({ key: 'kq', icon: '🏛', label: '国家試験', n: n.kq.length, cls: 'bg-sky-500 text-[#04202e]', go: () => onSolve(n.kq!, `国試:${n.t}`, 'kq') })
+          if (btns.length === 0) return null
+          return (
+            <div className={`mt-2 grid gap-1.5 ${btns.length === 1 ? 'grid-cols-1' : btns.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
+              {btns.map((b) => (
+                <button key={b.key} onClick={b.go} className={`card-btn flex min-h-[40px] items-center justify-center rounded-lg px-1 py-2 text-center text-[13px] font-black leading-tight ${b.cls}`}>
+                  <span className="whitespace-nowrap">{b.label}</span>
+                </button>
+              ))}
+            </div>
+          )
+        })()}
       </div>
-      {showKids && n.c!.map((c, i) => <NodeView key={i} n={c} depth={depth + 1} deep={deep} focusQ={focusQ} />)}
+      {showKids && n.c!.map((c, i) => <NodeView key={i} n={c} depth={depth + 1} deep={deep} focusQ={focusQ} onSolve={onSolve} />)}
     </div>
   )
 }
 
-export default function SimpleText({ onClose, focusQ, overlay }: { onClose: () => void; focusQ?: number; overlay?: boolean }) {
-  const [deep, setDeep] = useState(!!focusQ) // 問題から開いたときは詳細、ホームからは俯瞰(ざっくり)
+// 「例題を解いてみる」から戻ったとき、元の位置・表示に戻すための記憶
+const memo = { top: 0, deep: false, keep: false }
+
+export default function SimpleText({ onClose, focusQ, overlay, onSolve }: { onClose: () => void; focusQ?: number; overlay?: boolean; onSolve?: (ids: number[], title: string, kind?: "kq" | "tk") => void }) {
+  const restore = !focusQ && memo.keep
+  const [deep, setDeep] = useState(restore ? memo.deep : !!focusQ) // 問題から開いたときは詳細、ホームからは俯瞰(ざっくり)
   const bodyRef = useRef<HTMLDivElement>(null)
   const q = focusQ ? QUESTIONS.find((x) => x.id === focusQ) : undefined
+
+  // 例題から戻ってきたら、前のスクロール位置へ
+  useEffect(() => {
+    if (!restore) return
+    memo.keep = false
+    const top = memo.top
+    requestAnimationFrame(() => {
+      if (bodyRef.current) bodyRef.current.scrollTop = top
+    })
+  }, [])
+
+  const solve = onSolve
+    ? (ids: number[], title: string, kind?: "kq" | "tk") => {
+        memo.top = bodyRef.current?.scrollTop ?? 0
+        memo.deep = deep
+        memo.keep = true
+        onSolve(ids, title, kind)
+      }
+    : undefined
 
   // 問題から開いたとき、その項目へ自動スクロール
   useEffect(() => {
@@ -145,7 +185,7 @@ export default function SimpleText({ onClose, focusQ, overlay }: { onClose: () =
               </div>
               <div className="mt-2 -ml-3">
                 {ch.nodes.map((n, i) => (
-                  <NodeView key={i} n={n} depth={0} deep={deep} focusQ={focusQ} />
+                  <NodeView key={i} n={n} depth={0} deep={deep} focusQ={focusQ} onSolve={solve} />
                 ))}
               </div>
             </section>

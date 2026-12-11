@@ -4,6 +4,8 @@ import { QUESTIONS } from '../data/questions'
 import { helpOf } from '../data/helps'
 import SimpleText from './SimpleText'
 import { Gloss } from '../lib/Gloss'
+import { MapHint, MapPoints } from '../lib/MapPoints'
+import { refByQ } from '../lib/mapref'
 import MyNote from '../lib/MyNote'
 import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
@@ -254,6 +256,7 @@ export default function Quiz({
             <div className="anim-slide mt-2 rounded-xl border border-amber-300/40 bg-amber-300/10 p-3 text-[14px] leading-relaxed">
               <span className="mr-1 font-black text-amber-300">💡 ヒント</span>
               {helpOf(q.id).hint}
+              <MapHint r={refByQ(q.id)} />
             </div>
           )}
         </div>
@@ -311,6 +314,7 @@ export default function Quiz({
                 <p className="text-[14px] leading-relaxed text-slate-100"><Gloss text={q.explain} /></p>
               </div>
             )}
+            {!isExam && <MapPoints r={refByQ(q.id)} />}
             {isExam && !correct && (
               <div className="rounded-xl bg-black/30 p-3 text-sm">
                 正解:{NUM[perm.indexOf(q.answer)]} {q.choices[q.answer]}
