@@ -36,7 +36,7 @@ function NodeView({ n, depth, deep, focusQ, onSolve }: { n: TNode; depth: number
           {hiddenCount > 0 && <span className="rounded bg-white/10 px-1.5 py-px text-[10px] text-slate-300">＋{hiddenCount}項目</span>}
         </div>
         {n.d && <div className="mt-0.5 text-[13px] leading-relaxed text-slate-200"><Gloss text={n.d} /></div>}
-        {n.w && <div className="mt-1 rounded-md bg-red-500/15 px-2 py-1 text-[12px] font-bold leading-relaxed text-red-200">⚠ {n.w}</div>}
+        {n.w && <div className="mt-1 rounded-md bg-red-500/15 px-2 py-1 text-[12px] font-bold leading-relaxed text-red-200">⚠ <Gloss text={n.w} /></div>}
         {onSolve && depth === 0 && n.qs && n.qs.length > 0 && (
           <button
             onClick={() => onSolve(n.qs!, `例題:${n.t}`)}
