@@ -10,7 +10,7 @@ const DEPTH_DOT = ['bg-emerald-400', 'bg-sky-400', 'bg-violet-400', 'bg-slate-40
 
 const isHigh = (id: number) => QUESTIONS.find((q) => q.id === id)?.high ?? false
 
-function NodeView({ n, depth, deep, focusQ, onSolve }: { n: TNode; depth: number; deep: boolean; focusQ?: number; onSolve?: (ids: number[], title: string) => void }) {
+function NodeView({ n, depth, deep, focusQ, onSolve }: { n: TNode; depth: number; deep: boolean; focusQ?: number; onSolve?: (ids: number[], title: string, kind?: "kq") => void }) {
   const hit = focusQ !== undefined && !!n.qs?.includes(focusQ)
   const showKids = !!n.c && (deep || depth < 1)
   const hiddenCount = n.c && !showKids ? n.c.length : 0
@@ -45,6 +45,14 @@ function NodeView({ n, depth, deep, focusQ, onSolve }: { n: TNode; depth: number
             ✏️ 例題を解いてみる({n.qs.length}問)
           </button>
         )}
+        {onSolve && n.kq && n.kq.length > 0 && (
+          <button
+            onClick={() => onSolve(n.kq!, `国試:${n.t}`, 'kq')}
+            className="card-btn ml-1.5 mt-1.5 inline-flex items-center gap-1 rounded-lg bg-sky-500 px-3 py-1.5 text-[12px] font-black text-[#04202e]"
+          >
+            🏛 国家試験を解いてみる({n.kq.length}問)
+          </button>
+        )}
       </div>
       {showKids && n.c!.map((c, i) => <NodeView key={i} n={c} depth={depth + 1} deep={deep} focusQ={focusQ} onSolve={onSolve} />)}
     </div>
@@ -54,7 +62,7 @@ function NodeView({ n, depth, deep, focusQ, onSolve }: { n: TNode; depth: number
 // 「例題を解いてみる」から戻ったとき、元の位置・表示に戻すための記憶
 const memo = { top: 0, deep: false, keep: false }
 
-export default function SimpleText({ onClose, focusQ, overlay, onSolve }: { onClose: () => void; focusQ?: number; overlay?: boolean; onSolve?: (ids: number[], title: string) => void }) {
+export default function SimpleText({ onClose, focusQ, overlay, onSolve }: { onClose: () => void; focusQ?: number; overlay?: boolean; onSolve?: (ids: number[], title: string, kind?: "kq") => void }) {
   const restore = !focusQ && memo.keep
   const [deep, setDeep] = useState(restore ? memo.deep : !!focusQ) // 問題から開いたときは詳細、ホームからは俯瞰(ざっくり)
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -71,11 +79,11 @@ export default function SimpleText({ onClose, focusQ, overlay, onSolve }: { onCl
   }, [])
 
   const solve = onSolve
-    ? (ids: number[], title: string) => {
+    ? (ids: number[], title: string, kind?: "kq") => {
         memo.top = bodyRef.current?.scrollTop ?? 0
         memo.deep = deep
         memo.keep = true
-        onSolve(ids, title)
+        onSolve(ids, title, kind)
       }
     : undefined
 

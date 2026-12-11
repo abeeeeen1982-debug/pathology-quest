@@ -6,6 +6,7 @@ import Quiz from './screens/Quiz'
 import Result from './screens/Result'
 import SimpleText from './screens/SimpleText'
 import Kouryaku from './screens/Kouryaku'
+import KokushiMini from './screens/KokushiMini'
 import Zukan, { type Tab as ZukanTab } from './screens/Zukan'
 import Basics from './screens/Basics'
 import { GlossProvider } from './lib/Gloss'
@@ -20,6 +21,7 @@ type Screen =
   | { name: 'basic' }
   | { name: 'map' }
   | { name: 'kouryaku' }
+  | { name: 'kq'; ids: number[]; title: string }
 
 export default function App() {
   const store = useSave()
@@ -55,7 +57,8 @@ export default function App() {
         />
       )}
       {screen.name === 'kouryaku' && <Kouryaku store={store} onBack={() => setScreen({ name: 'home' })} />}
-      {screen.name === 'map' && <SimpleText onClose={() => { setFromMap(false); setScreen({ name: 'home' }) }} onSolve={(ids, title) => { setFromMap(true); start({ mode: 'revenge', title, ids }) }} />}
+      {screen.name === 'map' && <SimpleText onClose={() => { setFromMap(false); setScreen({ name: 'home' }) }} onSolve={(ids, title, kind) => { if (kind === 'kq') { setScreen({ name: 'kq', ids, title }); return } setFromMap(true); start({ mode: 'revenge', title, ids }) }} />}
+      {screen.name === 'kq' && <KokushiMini store={store} ids={screen.ids} title={screen.title} onBack={() => setScreen({ name: 'map' })} />}
       {screen.name === 'zukan' && <Zukan store={store} initialTab={screen.tab} onBack={() => setScreen({ name: 'home' })} />}
     </div>
     </GlossProvider>
