@@ -1,6 +1,6 @@
 import { Lightbulb } from 'lucide-react'
 import { useState } from 'react'
-import { ArrowLeft, BookOpen, ClipboardList, GraduationCap, NotebookPen, ScrollText, Flame, RotateCcw, Settings, Skull, Swords, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, ClipboardList, GraduationCap, Network, NotebookPen, ScrollText, Flame, RotateCcw, Settings, Skull, Swords, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { CATEGORIES, QUESTIONS } from '../data/questions'
 import { TRENDS } from '../data/notes'
 import { catMastered, levelOf, levelProgress, masteryPct, revengeIds, shuffle, titleOf, XP_PER_LEVEL } from '../lib/store'
@@ -15,12 +15,14 @@ export default function Home({
   onStart,
   onZukan,
   onNotes,
+  onMap,
   onBasic,
 }: {
   store: Store
   onStart: (c: QuizConfig) => void
   onZukan: (tab?: 'q' | 'short' | 'past') => void
   onNotes: () => void
+  onMap: () => void
   onBasic: () => void
 }) {
   const { save, update, reset } = store
@@ -130,10 +132,11 @@ export default function Home({
           disabled={revenge.length === 0}
           onClick={() => go({ mode: 'revenge', title: 'リベンジモード', ids: shuffle(revenge), monster: '🔥' })}
         />
+        <ModeBtn icon={<Network size={22} />} color="from-[#0b6b5a] to-[#14b89a]" title="シンプルテキスト(構造マップ)" sub="全体を俯瞰:章ごとの親子関係・つながりを一望" onClick={onMap} />
         <ModeBtn icon={<NotebookPen size={22} />} color="from-[#0b5f8a] to-[#2a9fd8]" title="マイノート一覧" sub="自分のコメント・写真(ノート)を見直す" onClick={onNotes} />
         <ModeBtn icon={<BookOpen size={22} />} color="from-[#3b3f8f] to-[#6a6fe0]" title="図鑑・復習シート" sub="全35問／赤シート機能" onClick={() => onZukan()} />
         <ModeBtn icon={<GraduationCap size={22} />} color="from-[#7a4a0b] to-[#d99a2a]" title="村上先生の攻略(特色・出題の癖)" sub="授業の特色・大事と言った所・出題の癖5つ" onClick={() => setModal('tips')} />
-        <ModeBtn icon={<ClipboardList size={22} />} color="from-[#0b6b5a] to-[#2ac0a0]" title="小テスト・まとめ問題" sub="第5章 小テスト10問／第6章33問・第7章30問" onClick={() => onZukan('short')} />
+        <ModeBtn icon={<ClipboardList size={22} />} color="from-[#5a4a0b] to-[#b8a020]" title="小テスト・まとめ問題" sub="第5章 小テスト10問／第6章33問・第7章30問" onClick={() => onZukan('short')} />
         <ModeBtn icon={<ScrollText size={22} />} color="from-[#6b0b4a] to-[#d02a8a]" title="国試過去問の答え" sub="第5〜7章のプリントの過去問65問の答えと解説" onClick={() => onZukan('past')} />
       </div>
 
