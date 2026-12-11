@@ -4,7 +4,7 @@ import type { QuizConfig, Summary } from './lib/types'
 import Home from './screens/Home'
 import Quiz from './screens/Quiz'
 import Result from './screens/Result'
-import Zukan from './screens/Zukan'
+import Zukan, { type Tab as ZukanTab } from './screens/Zukan'
 import Basics from './screens/Basics'
 import { GlossProvider } from './lib/Gloss'
 import NoteList from './lib/NoteList'
@@ -13,7 +13,7 @@ type Screen =
   | { name: 'home' }
   | { name: 'quiz'; cfg: QuizConfig; key: number }
   | { name: 'result'; summary: Summary }
-  | { name: 'zukan' }
+  | { name: 'zukan'; tab?: ZukanTab }
   | { name: 'notes' }
   | { name: 'basic' }
 
@@ -26,7 +26,7 @@ export default function App() {
   return (
     <GlossProvider>
     <div className="mx-auto h-full max-w-md overflow-hidden">
-      {screen.name === 'home' && <Home store={store} onStart={start} onZukan={() => setScreen({ name: 'zukan' })} onNotes={() => setScreen({ name: 'notes' })} onBasic={() => setScreen({ name: 'basic' })} />}
+      {screen.name === 'home' && <Home store={store} onStart={start} onZukan={(tab?: ZukanTab) => setScreen({ name: 'zukan', tab })} onNotes={() => setScreen({ name: 'notes' })} onBasic={() => setScreen({ name: 'basic' })} />}
       {screen.name === 'basic' && <Basics store={store} onBack={() => setScreen({ name: 'home' })} />}
       {screen.name === 'notes' && <NoteList subject="rinsho" onBack={() => setScreen({ name: 'home' })} />}
       {screen.name === 'quiz' && (
@@ -47,7 +47,7 @@ export default function App() {
           onStart={start}
         />
       )}
-      {screen.name === 'zukan' && <Zukan store={store} onBack={() => setScreen({ name: 'home' })} />}
+      {screen.name === 'zukan' && <Zukan store={store} initialTab={screen.tab} onBack={() => setScreen({ name: 'home' })} />}
     </div>
     </GlossProvider>
   )

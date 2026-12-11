@@ -7,12 +7,12 @@ import { Gloss } from '../lib/Gloss'
 import MyNote from '../lib/MyNote'
 
 type Store = ReturnType<typeof useSave>
-type Tab = 'q' | 'short' | 'past'
+export type Tab = 'q' | 'short' | 'past'
 const NUM = ['①', '②', '③', '④']
 
-export default function Zukan({ store, onBack }: { store: Store; onBack: () => void }) {
+export default function Zukan({ store, onBack, initialTab = 'q' }: { store: Store; onBack: () => void; initialTab?: Tab }) {
   const { save, toggleFlag } = store
-  const [tab, setTab] = useState<Tab>('q')
+  const [tab, setTab] = useState<Tab>(initialTab)
   const [query, setQuery] = useState('')
   const [cat, setCat] = useState(0) // 0=全て
   const [onlyHigh, setOnlyHigh] = useState(false)
