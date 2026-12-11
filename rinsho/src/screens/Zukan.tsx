@@ -60,10 +60,12 @@ export default function Zukan({ store, onBack }: { store: Store; onBack: () => v
           )}
         </div>
 
-        <div className="mt-2 grid grid-cols-1 gap-1.5 text-xs font-bold">
+        <div className="mt-2 grid grid-cols-3 gap-1.5 text-xs font-bold">
           {(
             [
               ['q', '全35問'],
+              ['short', '小テスト・まとめ'],
+              ['past', '国試過去問'],
             ] as [Tab, string][]
           ).map(([t, label]) => (
             <button key={t} onClick={() => setTab(t)} className={`card-btn rounded-xl py-2 ${tab === t ? 'bg-emerald-500 text-[#04231a]' : 'bg-white/10'}`}>
@@ -158,11 +160,10 @@ export default function Zukan({ store, onBack }: { store: Store; onBack: () => v
 
         {tab === 'short' && (
           <div className="space-y-3">
-            <div className="text-xs text-slate-400">各回1〜10の〇×と、×になる理由の超短縮メモ</div>
+            <div className="text-xs text-slate-400">村上先生の小テスト・章末まとめ問題(問題=答え)</div>
             {SHOUTEST.map((s) => (
               <div key={s.kai} className="rounded-2xl border border-white/15 bg-white/5 p-3">
-                <div className="mb-1 text-sm font-black text-emerald-300">{s.kai}回目</div>
-                <div className="mb-1.5 font-mono text-[13px] font-bold text-red-300">{s.marks}</div>
+                <div className="mb-1 text-sm font-black text-emerald-300">第{s.kai}章 {s.marks}</div>
                 <div className="text-[13px] leading-relaxed text-slate-100">{s.memo}</div>
               </div>
             ))}

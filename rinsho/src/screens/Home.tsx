@@ -187,7 +187,7 @@ export default function Home({
         🎙️
       </a>
       {modal === 'tips' && (
-        <Modal title="📖 攻略の書(宮原先生の出題傾向)" onClose={() => setModal(null)}>
+        <Modal title="📖 攻略の書(村上先生の出題傾向)" onClose={() => setModal(null)}>
           <div className="space-y-3">
             {TRENDS.map((t) => (
               <div key={t.title} className="rounded-xl border border-white/10 bg-black/20 p-3">
