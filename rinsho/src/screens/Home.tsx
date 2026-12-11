@@ -138,7 +138,7 @@ export default function Home({
         <ModeBtn icon={<Network size={22} />} color="from-[#0b6b5a] to-[#14b89a]" title="シンプルテキスト(構造マップ)" sub="全体を俯瞰:章ごとの親子関係・つながりを一望" onClick={onMap} />
         <ModeBtn icon={<NotebookPen size={22} />} color="from-[#0b5f8a] to-[#2a9fd8]" title="マイノート一覧" sub="自分のコメント・写真(ノート)を見直す" onClick={onNotes} />
         <ModeBtn icon={<BookOpen size={22} />} color="from-[#3b3f8f] to-[#6a6fe0]" title="図鑑・復習シート" sub="全35問／赤シート機能" onClick={() => onZukan()} />
-        <ModeBtn icon={<GraduationCap size={22} />} color="from-[#7a4a0b] to-[#d99a2a]" title="村上先生の攻略(特色・出題の癖)" sub="授業の特色・大事と言った所・出題の癖5つ" onClick={() => setModal('tips')} />
+        <ModeBtn icon={<GraduationCap size={22} />} color="from-[#7a4a0b] to-[#d99a2a]" title="攻略の書(村上先生の出題傾向)" sub="出し方の傾向7つ・おすすめの勉強の順番" onClick={() => setModal('tips')} />
         <ModeBtn icon={<ClipboardList size={22} />} color="from-[#5a4a0b] to-[#b8a020]" title="小テスト・まとめ問題" sub="第5章 小テスト10問／第6章33問・第7章30問" onClick={() => onZukan('short')} />
         <ModeBtn icon={<ScrollText size={22} />} color="from-[#6b0b4a] to-[#d02a8a]" title="国試過去問の答え" sub="第5〜7章のプリントの過去問65問の答えと解説" onClick={() => onZukan('past')} />
       </div>
