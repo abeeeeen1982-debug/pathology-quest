@@ -1,6 +1,6 @@
 import { Lightbulb } from 'lucide-react'
 import { useState } from 'react'
-import { ArrowLeft, BookOpen, ClipboardList, GraduationCap, Network, NotebookPen, ScrollText, Flame, RotateCcw, Settings, Skull, Swords, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, ClipboardList, Crosshair, GraduationCap, Network, NotebookPen, ScrollText, Flame, RotateCcw, Settings, Skull, Swords, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { CATEGORIES, QUESTIONS } from '../data/questions'
 import { TRENDS } from '../data/notes'
 import { catMastered, levelOf, levelProgress, masteryPct, revengeIds, shuffle, titleOf, XP_PER_LEVEL } from '../lib/store'
@@ -16,6 +16,7 @@ export default function Home({
   onZukan,
   onNotes,
   onMap,
+  onKouryaku,
   onBasic,
 }: {
   store: Store
@@ -23,6 +24,7 @@ export default function Home({
   onZukan: (tab?: 'q' | 'short' | 'past') => void
   onNotes: () => void
   onMap: () => void
+  onKouryaku: () => void
   onBasic: () => void
 }) {
   const { save, update, reset } = store
@@ -132,6 +134,7 @@ export default function Home({
           disabled={revenge.length === 0}
           onClick={() => go({ mode: 'revenge', title: 'リベンジモード', ids: shuffle(revenge), monster: '🔥' })}
         />
+        <ModeBtn icon={<Crosshair size={22} />} color="from-[#8a0b2a] to-[#e0456a]" title="🎯 村上先生の攻略問題(ひっかけ対策)" sub="言い回しのひっかけ7パターンを見破る39問" onClick={onKouryaku} />
         <ModeBtn icon={<Network size={22} />} color="from-[#0b6b5a] to-[#14b89a]" title="シンプルテキスト(構造マップ)" sub="全体を俯瞰:章ごとの親子関係・つながりを一望" onClick={onMap} />
         <ModeBtn icon={<NotebookPen size={22} />} color="from-[#0b5f8a] to-[#2a9fd8]" title="マイノート一覧" sub="自分のコメント・写真(ノート)を見直す" onClick={onNotes} />
         <ModeBtn icon={<BookOpen size={22} />} color="from-[#3b3f8f] to-[#6a6fe0]" title="図鑑・復習シート" sub="全35問／赤シート機能" onClick={() => onZukan()} />
