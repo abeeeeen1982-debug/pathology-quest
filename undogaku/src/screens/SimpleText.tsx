@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ChevronLeft, Layers } from 'lucide-react'
 import { CATEGORIES, QUESTIONS } from '../data/questions'
-import { CHAPTERS, OVERVIEW, type TNode } from '../data/mapdata'
+import { CHAPTERS, OVERVIEW, TRAPS_BY_TITLE, type TNode } from '../data/mapdata'
 import { helpOf, trendOf } from '../data/helps'
 import { Gloss } from '../lib/Gloss'
 
@@ -42,6 +42,7 @@ function NodeView({ n, depth, deep, focusQ, onSolve }: { n: TNode; depth: number
           const btns: { key: string; icon: string; label: string; n: number; cls: string; go: () => void }[] = []
           if (depth === 0 && n.qs && n.qs.length > 0) btns.push({ key: 'ex', icon: '✏️', label: '例題', n: n.qs.length, cls: 'bg-emerald-500 text-[#04231a]', go: () => onSolve(n.qs!, `例題:${n.t}`) })
           if (n.kq && n.kq.length > 0) btns.push({ key: 'kq', icon: '🏛', label: '国家試験', n: n.kq.length, cls: 'bg-sky-500 text-[#04202e]', go: () => onSolve(n.kq!, `国試:${n.t}`, 'kq') })
+          if (depth === 0 && TRAPS_BY_TITLE[n.t]) btns.push({ key: 'tk', icon: '🎯', label: 'ひっかけ対策', n: TRAPS_BY_TITLE[n.t].length, cls: 'bg-rose-500 text-white', go: () => onSolve(TRAPS_BY_TITLE[n.t], `ひっかけ対策:${n.t}`, 'tk') })
           if (btns.length === 0) return null
           return (
             <div className={`mt-2 grid gap-1.5 ${btns.length === 1 ? 'grid-cols-1' : btns.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>

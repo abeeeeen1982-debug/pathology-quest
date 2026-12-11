@@ -1,5 +1,5 @@
 // 問題 → 構造マップの該当項目。ヒント(出る場所・キーワード)と、解説(テキストのポイント)に使う。
-import { CHAPTERS, type TNode } from '../data/mapdata'
+import { CHAPTERS, TRAPS_BY_TITLE, type TNode } from '../data/mapdata'
 
 export type RefLine = { t: string; d?: string; w?: string; depth: number }
 export type Ref = { path: string; keywords: string[]; lines: RefLine[] }
@@ -38,4 +38,13 @@ export const refByQ = (id: number): Ref | null => {
 export const refByKq = (no: number): Ref | null => {
   const p = find('kq', no)
   return p ? make(p) : null
+}
+export const refByTrap = (id: number): Ref | null => {
+  const title = Object.keys(TRAPS_BY_TITLE).find((t) => TRAPS_BY_TITLE[t].includes(id))
+  if (!title) return null
+  for (const ch of CHAPTERS) {
+    const n = ch.nodes.find((x) => x.t === title)
+    if (n) return make([n])
+  }
+  return null
 }

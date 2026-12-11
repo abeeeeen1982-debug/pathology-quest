@@ -7,6 +7,7 @@ import Result from './screens/Result'
 import Zukan from './screens/Zukan'
 import SimpleText from './screens/SimpleText'
 import KokushiMini from './screens/KokushiMini'
+import Kouryaku from './screens/Kouryaku'
 import Original from './screens/Original'
 import Basics from './screens/Basics'
 import { GlossProvider } from './lib/Gloss'
@@ -22,6 +23,7 @@ type Screen =
   | { name: 'notes' }
   | { name: 'basic' }
   | { name: 'kq'; ids: number[]; title: string }
+  | { name: 'tk'; ids: number[]; title: string }
 
 export default function App() {
   const store = useSave()
@@ -57,8 +59,9 @@ export default function App() {
         />
       )}
       {screen.name === 'orig' && <Original store={store} miss={location.hash === '#miss'} onBack={() => (location.hash === '#miss' ? (location.href = '../index.html') : setScreen({ name: 'home' }))} />}
-      {screen.name === 'map' && <SimpleText onClose={() => { setFromMap(false); setScreen({ name: 'home' }) }} onSolve={(ids, title, kind) => { if (kind === 'kq') { setScreen({ name: 'kq', ids, title }); return } setFromMap(true); start({ mode: 'revenge', title, ids }) }} />}
+      {screen.name === 'map' && <SimpleText onClose={() => { setFromMap(false); setScreen({ name: 'home' }) }} onSolve={(ids, title, kind) => { if (kind === 'kq') { setScreen({ name: 'kq', ids, title }); return } if (kind === 'tk') { setScreen({ name: 'tk', ids, title }); return } setFromMap(true); start({ mode: 'revenge', title, ids }) }} />}
       {screen.name === 'kq' && <KokushiMini store={store} ids={screen.ids} title={screen.title} onBack={() => setScreen({ name: 'map' })} />}
+      {screen.name === 'tk' && <Kouryaku key={screen.title} store={store} ids={screen.ids} onBack={() => setScreen({ name: 'map' })} />}
       {screen.name === 'zukan' && <Zukan store={store} onBack={() => setScreen({ name: 'home' })} />}
     </div>
     </GlossProvider>
