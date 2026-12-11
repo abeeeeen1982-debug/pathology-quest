@@ -22,6 +22,7 @@ type Screen =
   | { name: 'map' }
   | { name: 'kouryaku' }
   | { name: 'kq'; ids: number[]; title: string }
+  | { name: 'tk'; ids: number[]; title: string }
 
 export default function App() {
   const store = useSave()
@@ -57,7 +58,8 @@ export default function App() {
         />
       )}
       {screen.name === 'kouryaku' && <Kouryaku store={store} onBack={() => setScreen({ name: 'home' })} />}
-      {screen.name === 'map' && <SimpleText onClose={() => { setFromMap(false); setScreen({ name: 'home' }) }} onSolve={(ids, title, kind) => { if (kind === 'kq') { setScreen({ name: 'kq', ids, title }); return } setFromMap(true); start({ mode: 'revenge', title, ids }) }} />}
+      {screen.name === 'map' && <SimpleText onClose={() => { setFromMap(false); setScreen({ name: 'home' }) }} onSolve={(ids, title, kind) => { if (kind === 'kq') { setScreen({ name: 'kq', ids, title }); return } if (kind === 'tk') { setScreen({ name: 'tk', ids, title }); return } setFromMap(true); start({ mode: 'revenge', title, ids }) }} />}
+      {screen.name === 'tk' && <Kouryaku key={screen.title} store={store} ids={screen.ids} onBack={() => setScreen({ name: 'map' })} />}
       {screen.name === 'kq' && <KokushiMini store={store} ids={screen.ids} title={screen.title} onBack={() => setScreen({ name: 'map' })} />}
       {screen.name === 'zukan' && <Zukan store={store} initialTab={screen.tab} onBack={() => setScreen({ name: 'home' })} />}
     </div>

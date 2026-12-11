@@ -12,9 +12,10 @@ type Store = ReturnType<typeof useSave>
 const NUM = ['①', '②', '③', '④']
 
 // 村上先生の「言い回しひっかけ」攻略問題
-export default function Kouryaku({ store, onBack }: { store: Store; onBack: () => void }) {
+export default function Kouryaku({ store, onBack, ids }: { store: Store; onBack: () => void; ids?: number[] }) {
   const { save, update } = store
-  const [list, setList] = useState<KQ[] | null>(null)
+  const subset = ids ? KQS.filter((x) => ids.includes(x.id)) : null // 構造マップから開いたときは、その項目の問題だけ
+  const [list, setList] = useState<KQ[] | null>(() => (subset ? shuffle(subset) : null))
   const [idx, setIdx] = useState(0)
   const [ans, setAns] = useState<number | null>(null)
   const [okN, setOkN] = useState(0)
@@ -104,11 +105,11 @@ export default function Kouryaku({ store, onBack }: { store: Store; onBack: () =
               ひっかかった問題だけ もう一度
             </button>
           )}
-          <button onClick={() => setList(null)} className="card-btn rounded-2xl bg-rose-500 py-3.5 font-black text-white">
-            範囲をえらびなおす
+          <button onClick={() => (subset ? start(subset) : setList(null))} className="card-btn rounded-2xl bg-rose-500 py-3.5 font-black text-white">
+            {subset ? 'この項目をもう一度' : '範囲をえらびなおす'}
           </button>
           <button onClick={onBack} className="card-btn rounded-2xl border border-white/20 bg-white/5 py-3.5 font-bold">
-            ホームへ
+            {subset ? '構造マップへ' : 'ホームへ'}
           </button>
         </div>
       </div>
@@ -137,7 +138,7 @@ export default function Kouryaku({ store, onBack }: { store: Store; onBack: () =
     <div className="flex h-full flex-col">
       <div className="px-4 pb-2 safe-top">
         <div className="flex items-center gap-2">
-          <button aria-label="中断" onClick={() => setList(null)} className="card-btn rounded-lg bg-white/10 p-1.5">
+          <button aria-label="中断" onClick={() => (subset ? onBack() : setList(null))} className="card-btn rounded-lg bg-white/10 p-1.5">
             <ChevronLeft size={18} />
           </button>
           <div className="flex-1 text-xs font-bold text-rose-300">攻略問題 {idx + 1}/{list.length}</div>
