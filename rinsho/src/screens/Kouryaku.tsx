@@ -152,6 +152,7 @@ export default function Kouryaku({ store, onBack, ids }: { store: Store; onBack:
         <div className="mb-2 flex gap-1.5">
           <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-bold">第{meta.roman}章</span>
           {answered && <span className="rounded-md bg-rose-600 px-2 py-0.5 text-[11px] font-black">ひっかけ:{q.trap}</span>}
+          {q.virt && <span className="rounded-md bg-white/15 px-2 py-0.5 text-[11px] font-bold text-slate-200">仮想問題</span>}
         </div>
         <div className="anim-slide rounded-2xl border border-white/15 bg-white/5 p-4" key={idx}>
           <p className="text-[17px] font-bold leading-relaxed"><Gloss text={q.q} /></p>
