@@ -6,6 +6,8 @@ import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
 import { logAnswer } from '../lib/studylog'
 import { Gloss } from '../lib/Gloss'
+import { MapPoints } from '../lib/MapPoints'
+import { refByTrap } from '../lib/mapref'
 import { sfx, vibrate } from '../lib/sound'
 
 type Store = ReturnType<typeof useSave>
@@ -20,6 +22,7 @@ export default function Kouryaku({ store, onBack, ids }: { store: Store; onBack:
   const [ans, setAns] = useState<number | null>(null)
   const [okN, setOkN] = useState(0)
   const [miss, setMiss] = useState<KQ[]>([])
+  const [hint, setHint] = useState(false)
 
   const start = (l: KQ[]) => {
     setList(shuffle(l))
@@ -130,6 +133,7 @@ export default function Kouryaku({ store, onBack, ids }: { store: Store; onBack:
   }
   const next = () => {
     setAns(null)
+    setHint(false)
     setIdx(idx + 1)
   }
   const meta = CATEGORIES[q.cat - 1]
@@ -157,6 +161,20 @@ export default function Kouryaku({ store, onBack, ids }: { store: Store; onBack:
         <div className="anim-slide rounded-2xl border border-white/15 bg-white/5 p-4" key={idx}>
           <p className="text-[17px] font-bold leading-relaxed"><Gloss text={q.q} /></p>
         </div>
+        {!answered && (
+          <div className="mt-3">
+            <button onClick={() => setHint((v) => !v)} className={`card-btn flex w-full items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold ${hint ? 'border-amber-300 bg-amber-300/20 text-amber-200' : 'border-white/20 bg-white/5'}`}>
+              💡 ヒント
+            </button>
+            {hint && (
+              <div className="anim-slide mt-2 rounded-xl border border-amber-300/40 bg-amber-300/10 p-3 text-[14px] leading-relaxed">
+                <span className="font-black text-amber-300">💡 この問題のひっかけは「{q.trap}」</span>
+                <div className="mt-1">{TRAP_TYPES.find((t) => t.name === q.trap)?.desc}</div>
+                <div className="mt-1 text-[13px] text-slate-300">問題文に〇や下線をつけてから、選択肢を1つずつ「正しい / 誤り」で判定する。</div>
+              </div>
+            )}
+          </div>
+        )}
         <div className="mt-3 grid gap-2">
           {q.choices.map((c, i) => {
             let cls = 'border-white/15 bg-white/5'
@@ -180,6 +198,7 @@ export default function Kouryaku({ store, onBack, ids }: { store: Store; onBack:
               <div className="mt-2.5 text-xs font-black text-amber-300">📖 正しい知識</div>
               <p className="text-[14px] leading-relaxed"><Gloss text={q.explain} /></p>
             </div>
+            <MapPoints r={refByTrap(q.id)} />
             <button onClick={next} className="card-btn mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-rose-500 py-3.5 font-black text-white">
               {idx + 1 < list.length ? '次へ' : '結果を見る'} <ArrowRight size={18} />
             </button>

@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, ChevronLeft } from 'lucide-react'
 import type { useSave } from '../lib/store'
 import { Gloss } from '../lib/Gloss'
+import { Lightbulb } from 'lucide-react'
+import { MapHint, MapPoints } from '../lib/MapPoints'
+import { refByKq } from '../lib/mapref'
 import { sfx, vibrate } from '../lib/sound'
 
 type Store = ReturnType<typeof useSave>
@@ -16,6 +19,7 @@ export default function KokushiMini({ store, ids, title, onBack }: { store: Stor
   const [idx, setIdx] = useState(0)
   const [ans, setAns] = useState<number | null>(null)
   const [okN, setOkN] = useState(0)
+  const [hint, setHint] = useState(false)
 
   useEffect(() => {
     import('../../../pathology/src/data/kokushi.json').then((m) => {
@@ -37,7 +41,7 @@ export default function KokushiMini({ store, ids, title, onBack }: { store: Stor
           <span className="text-xl text-slate-300"> / {list.length}</span>
         </div>
         <div className="mt-8 grid w-full max-w-xs gap-2.5">
-          <button onClick={() => { setIdx(0); setAns(null); setOkN(0) }} className="card-btn rounded-2xl bg-sky-500 py-3.5 font-black text-[#04202e]">
+          <button onClick={() => { setIdx(0); setAns(null); setHint(false); setOkN(0) }} className="card-btn rounded-2xl bg-sky-500 py-3.5 font-black text-[#04202e]">
             もう一度
           </button>
           <button onClick={onBack} className="card-btn rounded-2xl bg-emerald-500 py-3.5 font-black text-[#04231a]">
@@ -83,6 +87,19 @@ export default function KokushiMini({ store, ids, title, onBack }: { store: Stor
           {m && <p className="mb-2 rounded-lg bg-black/25 p-2.5 text-[13px] leading-relaxed text-slate-200">{m[1]}</p>}
           <p className="text-[17px] font-bold leading-relaxed"><Gloss text={m ? m[2] : q.q} /></p>
         </div>
+        {!answered && (
+          <div className="mt-3">
+            <button onClick={() => setHint((v) => !v)} className={`card-btn flex w-full items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold ${hint ? 'border-amber-300 bg-amber-300/20 text-amber-200' : 'border-white/20 bg-white/5'}`}>
+              <Lightbulb size={16} /> ヒント
+            </button>
+            {hint && (
+              <div className="anim-slide mt-2 rounded-xl border border-amber-300/40 bg-amber-300/10 p-3 text-[14px] leading-relaxed">
+                <span className="font-black text-amber-300">💡 ヒント</span>
+                {refByKq(q.no) ? <MapHint r={refByKq(q.no)} /> : <div className="mt-1">{title}</div>}
+              </div>
+            )}
+          </div>
+        )}
         <div className="mt-3 grid gap-2">
           {q.choices.map((c, i) => {
             let cls = 'border-white/15 bg-white/5'
@@ -100,7 +117,8 @@ export default function KokushiMini({ store, ids, title, onBack }: { store: Stor
             <div className={`mb-2 text-2xl font-black ${correct ? 'text-emerald-300' : 'text-red-300'}`}>
               {correct ? '〇 正解!' : '× ざんねん…'} <span className="text-base text-slate-200">正解は{NUM[q.answer]} {q.choices[q.answer]}</span>
             </div>
-            <button onClick={() => { setAns(null); setIdx(idx + 1) }} className="card-btn mt-1 flex w-full items-center justify-center gap-2 rounded-2xl bg-sky-500 py-3.5 font-black text-[#04202e]">
+            <MapPoints r={refByKq(q.no)} />
+            <button onClick={() => { setAns(null); setHint(false); setIdx(idx + 1) }} className="card-btn mt-1 flex w-full items-center justify-center gap-2 rounded-2xl bg-sky-500 py-3.5 font-black text-[#04202e]">
               {idx + 1 < list.length ? '次へ' : '結果を見る'} <ArrowRight size={18} />
             </button>
           </div>
