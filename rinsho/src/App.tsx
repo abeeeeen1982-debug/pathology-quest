@@ -26,11 +26,14 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'home' })
 
   const start = (cfg: QuizConfig) => setScreen({ name: 'quiz', cfg, key: Date.now() })
+  // 構造マップの「例題」から始めた問題は、終わったら構造マップ(元の位置)へ戻す
+  const [fromMap, setFromMap] = useState(false)
+  const back = () => setScreen(fromMap ? { name: 'map' } : { name: 'home' })
 
   return (
     <GlossProvider>
     <div className="mx-auto h-full max-w-md overflow-hidden">
-      {screen.name === 'home' && <Home store={store} onStart={start} onZukan={(tab?: ZukanTab) => setScreen({ name: 'zukan', tab })} onMap={() => setScreen({ name: 'map' })} onKouryaku={() => setScreen({ name: 'kouryaku' })} onNotes={() => setScreen({ name: 'notes' })} onBasic={() => setScreen({ name: 'basic' })} />}
+      {screen.name === 'home' && <Home store={store} onStart={(c) => { setFromMap(false); start(c) }} onZukan={(tab?: ZukanTab) => setScreen({ name: 'zukan', tab })} onMap={() => setScreen({ name: 'map' })} onKouryaku={() => setScreen({ name: 'kouryaku' })} onNotes={() => setScreen({ name: 'notes' })} onBasic={() => setScreen({ name: 'basic' })} />}
       {screen.name === 'basic' && <Basics store={store} onBack={() => setScreen({ name: 'home' })} />}
       {screen.name === 'notes' && <NoteList subject="rinsho" onBack={() => setScreen({ name: 'home' })} />}
       {screen.name === 'quiz' && (
@@ -38,7 +41,7 @@ export default function App() {
           key={screen.key}
           cfg={screen.cfg}
           store={store}
-          onExit={() => setScreen({ name: 'home' })}
+          onExit={back}
           onFinish={(summary) => setScreen({ name: 'result', summary })}
         />
       )}
@@ -46,13 +49,13 @@ export default function App() {
         <Result
           summary={screen.summary}
           store={store}
-          onHome={() => setScreen({ name: 'home' })}
+          onHome={back}
           onRetry={() => start(screen.summary.cfg)}
           onStart={start}
         />
       )}
       {screen.name === 'kouryaku' && <Kouryaku store={store} onBack={() => setScreen({ name: 'home' })} />}
-      {screen.name === 'map' && <SimpleText onClose={() => setScreen({ name: 'home' })} onSolve={(ids, title) => start({ mode: 'revenge', title, ids })} />}
+      {screen.name === 'map' && <SimpleText onClose={() => { setFromMap(false); setScreen({ name: 'home' }) }} onSolve={(ids, title) => { setFromMap(true); start({ mode: 'revenge', title, ids }) }} />}
       {screen.name === 'zukan' && <Zukan store={store} initialTab={screen.tab} onBack={() => setScreen({ name: 'home' })} />}
     </div>
     </GlossProvider>

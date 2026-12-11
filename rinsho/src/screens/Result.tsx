@@ -174,7 +174,7 @@ export default function Result({
           <RotateCcw size={18} /> もう一度挑戦
         </button>
         <button onClick={onHome} className="card-btn flex items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/5 py-3.5 font-bold">
-          <HomeIcon size={18} /> ホームへ
+          <HomeIcon size={18} /> {/^(例題|問[0-9])/.test(summary.cfg.title) ? "テキストの位置へ戻る" : "ホームへ"}
         </button>
       </div>
     </div>

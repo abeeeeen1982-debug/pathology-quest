@@ -51,10 +51,33 @@ function NodeView({ n, depth, deep, focusQ, onSolve }: { n: TNode; depth: number
   )
 }
 
+// 「例題を解いてみる」から戻ったとき、元の位置・表示に戻すための記憶
+const memo = { top: 0, deep: false, keep: false }
+
 export default function SimpleText({ onClose, focusQ, overlay, onSolve }: { onClose: () => void; focusQ?: number; overlay?: boolean; onSolve?: (ids: number[], title: string) => void }) {
-  const [deep, setDeep] = useState(!!focusQ) // 問題から開いたときは詳細、ホームからは俯瞰(ざっくり)
+  const restore = !focusQ && memo.keep
+  const [deep, setDeep] = useState(restore ? memo.deep : !!focusQ) // 問題から開いたときは詳細、ホームからは俯瞰(ざっくり)
   const bodyRef = useRef<HTMLDivElement>(null)
   const q = focusQ ? QUESTIONS.find((x) => x.id === focusQ) : undefined
+
+  // 例題から戻ってきたら、前のスクロール位置へ
+  useEffect(() => {
+    if (!restore) return
+    memo.keep = false
+    const top = memo.top
+    requestAnimationFrame(() => {
+      if (bodyRef.current) bodyRef.current.scrollTop = top
+    })
+  }, [])
+
+  const solve = onSolve
+    ? (ids: number[], title: string) => {
+        memo.top = bodyRef.current?.scrollTop ?? 0
+        memo.deep = deep
+        memo.keep = true
+        onSolve(ids, title)
+      }
+    : undefined
 
   // 問題から開いたとき、その項目へ自動スクロール
   useEffect(() => {
@@ -154,7 +177,7 @@ export default function SimpleText({ onClose, focusQ, overlay, onSolve }: { onCl
               </div>
               <div className="mt-2 -ml-3">
                 {ch.nodes.map((n, i) => (
-                  <NodeView key={i} n={n} depth={0} deep={deep} focusQ={focusQ} onSolve={onSolve} />
+                  <NodeView key={i} n={n} depth={0} deep={deep} focusQ={focusQ} onSolve={solve} />
                 ))}
               </div>
             </section>

@@ -331,7 +331,7 @@ export default function Quiz({
 
       {askExit && (
         <ConfirmModal
-          message="このクエストを中断してホームに戻りますか?(進行中の結果は保存されません)"
+          message={/^(例題|問[0-9])/.test(cfg.title) ? "例題を中断してテキストの位置へ戻りますか?" : "このクエストを中断してホームに戻りますか?(進行中の結果は保存されません)"}
           okLabel="中断する"
           onOk={onExit}
           onCancel={() => setAskExit(false)}
