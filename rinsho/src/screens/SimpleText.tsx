@@ -47,9 +47,8 @@ function NodeView({ n, depth, deep, focusQ, onSolve }: { n: TNode; depth: number
           return (
             <div className={`mt-2 grid gap-1.5 ${btns.length === 1 ? 'grid-cols-1' : btns.length === 2 ? 'grid-cols-2' : 'grid-cols-3'}`}>
               {btns.map((b) => (
-                <button key={b.key} onClick={b.go} className={`card-btn flex min-h-[44px] flex-col items-center justify-center rounded-lg px-1 py-1.5 text-center text-[12px] font-black leading-tight ${b.cls}`}>
-                  <span className="whitespace-nowrap">{b.icon} {b.label}</span>
-                  <span className="text-[11px] font-bold opacity-80">{b.n}問</span>
+                <button key={b.key} onClick={b.go} className={`card-btn flex min-h-[40px] items-center justify-center rounded-lg px-1 py-2 text-center text-[13px] font-black leading-tight ${b.cls}`}>
+                  <span className="whitespace-nowrap">{b.label}</span>
                 </button>
               ))}
             </div>
