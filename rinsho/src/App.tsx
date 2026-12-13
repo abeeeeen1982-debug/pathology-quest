@@ -6,6 +6,7 @@ import Quiz from './screens/Quiz'
 import Result from './screens/Result'
 import SimpleText from './screens/SimpleText'
 import Kouryaku from './screens/Kouryaku'
+import Kakomon from './screens/Kakomon'
 import KokushiMini from './screens/KokushiMini'
 import Zukan, { type Tab as ZukanTab } from './screens/Zukan'
 import Basics from './screens/Basics'
@@ -21,6 +22,7 @@ type Screen =
   | { name: 'basic' }
   | { name: 'map' }
   | { name: 'kouryaku' }
+  | { name: 'kakomon' }
   | { name: 'kq'; ids: number[]; title: string }
   | { name: 'tk'; ids: number[]; title: string }
 
@@ -36,7 +38,7 @@ export default function App() {
   return (
     <GlossProvider>
     <div className="mx-auto h-full max-w-md overflow-hidden">
-      {screen.name === 'home' && <Home store={store} onStart={(c) => { setFromMap(false); start(c) }} onZukan={(tab?: ZukanTab) => setScreen({ name: 'zukan', tab })} onMap={() => setScreen({ name: 'map' })} onKouryaku={() => setScreen({ name: 'kouryaku' })} onNotes={() => setScreen({ name: 'notes' })} onBasic={() => setScreen({ name: 'basic' })} />}
+      {screen.name === 'home' && <Home store={store} onStart={(c) => { setFromMap(false); start(c) }} onZukan={(tab?: ZukanTab) => setScreen({ name: 'zukan', tab })} onMap={() => setScreen({ name: 'map' })} onKouryaku={() => setScreen({ name: 'kouryaku' })} onKakomon={() => setScreen({ name: 'kakomon' })} onNotes={() => setScreen({ name: 'notes' })} onBasic={() => setScreen({ name: 'basic' })} />}
       {screen.name === 'basic' && <Basics store={store} onBack={() => setScreen({ name: 'home' })} />}
       {screen.name === 'notes' && <NoteList subject="rinsho" onBack={() => setScreen({ name: 'home' })} />}
       {screen.name === 'quiz' && (
@@ -57,6 +59,7 @@ export default function App() {
           onStart={start}
         />
       )}
+      {screen.name === 'kakomon' && <Kakomon store={store} onBack={() => setScreen({ name: 'home' })} />}
       {screen.name === 'kouryaku' && <Kouryaku store={store} onBack={() => setScreen({ name: 'home' })} />}
       {screen.name === 'map' && <SimpleText onClose={() => { setFromMap(false); setScreen({ name: 'home' }) }} onSolve={(ids, title, kind) => { if (kind === 'kq') { setScreen({ name: 'kq', ids, title }); return } if (kind === 'tk') { setScreen({ name: 'tk', ids, title }); return } setFromMap(true); start({ mode: 'revenge', title, ids }) }} />}
       {screen.name === 'tk' && <Kouryaku key={screen.title} store={store} ids={screen.ids} onBack={() => setScreen({ name: 'map' })} />}
