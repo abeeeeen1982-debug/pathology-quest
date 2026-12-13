@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { ArrowRight, ChevronLeft } from 'lucide-react'
+import { ArrowRight, ChevronLeft, Lightbulb } from 'lucide-react'
 import { CATEGORIES } from '../data/questions'
-import { KAKOMON, KAKOMON_FULL, KAKOMON_TITLE, type PQ } from '../data/kakomon'
+import { HINTS, KAKOMON, KAKOMON_FULL, KAKOMON_TITLE, MAP_OF, type PQ } from '../data/kakomon'
+import { MapHint, MapPoints } from '../lib/MapPoints'
+import { refByTitle } from '../lib/mapref'
 import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
 import { logAnswer } from '../lib/studylog'
@@ -33,12 +35,14 @@ export default function Kakomon({ store, onBack }: { store: Store; onBack: () =>
   const [miss, setMiss] = useState<PQ[]>([])
   const [savedMiss, setSavedMiss] = useState<number[]>(loadMiss)
   const [best, setBest] = useState<number | null>(loadBest)
+  const [hint, setHint] = useState(false)
 
   const start = (l: PQ[], isFull = false) => {
     setFull(isFull)
     setList(isFull ? l : shuffle(l))
     setIdx(0)
     setAns(null)
+    setHint(false)
     setScore(0)
     setOkN(0)
     setMiss([])
@@ -126,6 +130,7 @@ export default function Kakomon({ store, onBack }: { store: Store; onBack: () =>
     )
   }
 
+  const ref = refByTitle(MAP_OF[q.no])
   const answered = ans !== null
   const correct = answered && ans === q.answer
   const pick = (i: number) => {
@@ -150,6 +155,7 @@ export default function Kakomon({ store, onBack }: { store: Store; onBack: () =>
       localStorage.setItem(BEST_KEY, String(score))
     }
     setAns(null)
+    setHint(false)
     setIdx(idx + 1)
   }
 
@@ -176,6 +182,20 @@ export default function Kakomon({ store, onBack }: { store: Store; onBack: () =>
         <div className="anim-slide rounded-2xl border border-white/15 bg-white/5 p-4" key={idx}>
           <p className="text-[17px] font-bold leading-relaxed"><Gloss text={q.q} /></p>
         </div>
+        {!answered && (
+          <div className="mt-3">
+            <button onClick={() => setHint((v) => !v)} className={`card-btn flex w-full items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold ${hint ? 'border-amber-300 bg-amber-300/20 text-amber-200' : 'border-white/20 bg-white/5'}`}>
+              <Lightbulb size={16} /> ヒント
+            </button>
+            {hint && (
+              <div className="anim-slide mt-2 rounded-xl border border-amber-300/40 bg-amber-300/10 p-3 text-[14px] leading-relaxed">
+                <span className="font-black text-amber-300">💡 ヒント</span>
+                <div className="mt-1"><Gloss text={HINTS[q.no]} /></div>
+                <MapHint r={ref} />
+              </div>
+            )}
+          </div>
+        )}
         <div className="mt-3 grid gap-2">
           {q.choices.map((c, i) => {
             let cls = 'border-white/15 bg-white/5'
@@ -197,6 +217,7 @@ export default function Kakomon({ store, onBack }: { store: Store; onBack: () =>
               <div className="text-xs font-black text-amber-300">📖 解説</div>
               <p className="text-[14px] leading-relaxed"><Gloss text={q.explain} /></p>
             </div>
+            <MapPoints r={ref} />
             <button onClick={next} className="card-btn mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-sky-500 py-3.5 font-black text-white">
               {idx + 1 < list.length ? '次へ' : '結果を見る'} <ArrowRight size={18} />
             </button>

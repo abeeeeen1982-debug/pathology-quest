@@ -48,3 +48,15 @@ export const refByTrap = (id: number): Ref | null => {
   }
   return null
 }
+
+// 項目名から探す(追加過去問用)
+export const refByTitle = (title: string): Ref | null => {
+  let best: TNode[] | null = null
+  const walk = (n: TNode, path: TNode[]) => {
+    const p = [...path, n]
+    if (!best && n.t === title) best = p
+    n.c?.forEach((c) => walk(c, p))
+  }
+  CHAPTERS.forEach((ch) => ch.nodes.forEach((n) => walk(n, [])))
+  return best ? make(best) : null
+}
