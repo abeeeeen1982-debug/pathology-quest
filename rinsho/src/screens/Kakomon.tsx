@@ -55,7 +55,7 @@ export default function Kakomon({ store, onBack }: { store: Store; onBack: () =>
               <ChevronLeft size={20} />
             </button>
             <div>
-              <h1 className="text-lg font-black leading-tight">📝 村上先生の過去問</h1>
+              <h1 className="text-lg font-black leading-tight">📝 追加過去問(村上先生)</h1>
               <div className="text-[11px] text-sky-300">{KAKOMON_TITLE}・全{KAKOMON.length}問・{KAKOMON_FULL}点満点</div>
             </div>
           </div>

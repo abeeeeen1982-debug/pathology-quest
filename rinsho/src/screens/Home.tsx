@@ -136,7 +136,6 @@ export default function Home({
           disabled={revenge.length === 0}
           onClick={() => go({ mode: 'revenge', title: 'リベンジモード', ids: shuffle(revenge), monster: '🔥' })}
         />
-        <ModeBtn icon={<FileText size={22} />} color="from-[#0b3f8a] to-[#2a7fe0]" title="📝 村上先生の過去問(令和6年度 後期中間)" sub="実際の定期試験35問・100点満点で採点" onClick={onKakomon} />
         <ModeBtn icon={<Crosshair size={22} />} color="from-[#8a0b2a] to-[#e0456a]" title="🎯 村上先生の攻略問題(ひっかけ対策)" sub="言い回しのひっかけ7パターンを見破る39問" onClick={onKouryaku} />
         <ModeBtn icon={<Network size={22} />} color="from-[#0b6b5a] to-[#14b89a]" title="シンプルテキスト(構造マップ)" sub="全体を俯瞰:章ごとの親子関係・つながりを一望" onClick={onMap} />
         <ModeBtn icon={<NotebookPen size={22} />} color="from-[#0b5f8a] to-[#2a9fd8]" title="マイノート一覧" sub="自分のコメント・写真(ノート)を見直す" onClick={onNotes} />
@@ -144,6 +143,7 @@ export default function Home({
         <ModeBtn icon={<GraduationCap size={22} />} color="from-[#7a4a0b] to-[#d99a2a]" title="攻略の書(村上先生の出題傾向)" sub="出し方の傾向7つ・おすすめの勉強の順番" onClick={() => setModal('tips')} />
         <ModeBtn icon={<ClipboardList size={22} />} color="from-[#5a4a0b] to-[#b8a020]" title="小テスト・まとめ問題" sub="第5章 小テスト10問／第6章33問・第7章30問" onClick={() => onZukan('short')} />
         <ModeBtn icon={<ScrollText size={22} />} color="from-[#6b0b4a] to-[#d02a8a]" title="国試過去問の答え" sub="第5〜7章のプリントの過去問65問の答えと解説" onClick={() => onZukan('past')} />
+        <ModeBtn icon={<FileText size={22} />} color="from-[#0b3f8a] to-[#2a7fe0]" title="追加過去問(村上先生)" sub="令和6年度 後期中間の35問・100点満点で採点" onClick={onKakomon} />
       </div>
 
       {/* ステージ */}
