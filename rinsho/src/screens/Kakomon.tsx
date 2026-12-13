@@ -24,9 +24,10 @@ const loadBest = (): number | null => {
 }
 
 // 村上先生の過去問(実際に出た定期試験を、そのままの順番・配点で解く)
-export default function Kakomon({ store, onBack }: { store: Store; onBack: () => void }) {
+export default function Kakomon({ store, onBack, nos }: { store: Store; onBack: () => void; nos?: number[] }) {
+  const subset = nos ? KAKOMON.filter((x) => nos.includes(x.no)) : null // ポイント集から開いたときは、その問題だけ
   const { save, update } = store
-  const [list, setList] = useState<PQ[] | null>(null)
+  const [list, setList] = useState<PQ[] | null>(subset)
   const [full, setFull] = useState(false) // 本番形式(全問・問題番号順)か
   const [idx, setIdx] = useState(0)
   const [ans, setAns] = useState<number | null>(null)
@@ -119,11 +120,11 @@ export default function Kakomon({ store, onBack }: { store: Store; onBack: () =>
               まちがえた問題だけ もう一度
             </button>
           )}
-          <button onClick={() => setList(null)} className="card-btn rounded-2xl bg-sky-500 py-3.5 font-black text-white">
-            えらびなおす
+          <button onClick={() => (subset ? start(subset) : setList(null))} className="card-btn rounded-2xl bg-sky-500 py-3.5 font-black text-white">
+            {subset ? 'もう一度' : 'えらびなおす'}
           </button>
           <button onClick={onBack} className="card-btn rounded-2xl border border-white/20 bg-white/5 py-3.5 font-bold">
-            ホームへ
+            {subset ? 'ポイント集へ戻る' : 'ホームへ'}
           </button>
         </div>
       </div>
@@ -163,7 +164,7 @@ export default function Kakomon({ store, onBack }: { store: Store; onBack: () =>
     <div className="flex h-full flex-col">
       <div className="px-4 pb-2 safe-top">
         <div className="flex items-center gap-2">
-          <button aria-label="中断" onClick={() => setList(null)} className="card-btn rounded-lg bg-white/10 p-1.5">
+          <button aria-label="中断" onClick={() => (subset ? onBack() : setList(null))} className="card-btn rounded-lg bg-white/10 p-1.5">
             <ChevronLeft size={18} />
           </button>
           <div className="flex-1 text-xs font-bold text-sky-300">過去問 {idx + 1}/{list.length}</div>

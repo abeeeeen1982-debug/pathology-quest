@@ -1,6 +1,6 @@
 import { Lightbulb } from 'lucide-react'
 import { useState } from 'react'
-import { ArrowLeft, BookOpen, ClipboardList, FileText, Crosshair, GraduationCap, Network, NotebookPen, ScrollText, Flame, RotateCcw, Settings, Skull, Swords, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, Brain, ClipboardList, FileText, Crosshair, GraduationCap, Network, NotebookPen, ScrollText, Flame, RotateCcw, Settings, Skull, Swords, Timer, Trophy, Volume2, VolumeX, X } from 'lucide-react'
 import { CATEGORIES, QUESTIONS } from '../data/questions'
 import { TRENDS } from '../data/notes'
 import { catMastered, levelOf, levelProgress, masteryPct, revengeIds, shuffle, titleOf, XP_PER_LEVEL } from '../lib/store'
@@ -18,6 +18,7 @@ export default function Home({
   onMap,
   onKouryaku,
   onKakomon,
+  onGoro,
   onBasic,
 }: {
   store: Store
@@ -27,6 +28,7 @@ export default function Home({
   onMap: () => void
   onKouryaku: () => void
   onKakomon: () => void
+  onGoro: () => void
   onBasic: () => void
 }) {
   const { save, update, reset } = store
@@ -144,6 +146,7 @@ export default function Home({
         <ModeBtn icon={<ClipboardList size={22} />} color="from-[#5a4a0b] to-[#b8a020]" title="小テスト・まとめ問題" sub="第5章 小テスト10問／第6章33問・第7章30問" onClick={() => onZukan('short')} />
         <ModeBtn icon={<ScrollText size={22} />} color="from-[#6b0b4a] to-[#d02a8a]" title="国試過去問の答え" sub="第5〜7章のプリントの過去問65問の答えと解説" onClick={() => onZukan('past')} />
         <ModeBtn icon={<FileText size={22} />} color="from-[#0b3f8a] to-[#2a7fe0]" title="追加過去問(村上先生)" sub="令和6年度 後期中間の35問・100点満点で採点" onClick={onKakomon} />
+        <ModeBtn icon={<Brain size={22} />} color="from-[#4a0b8a] to-[#8a4ae0]" title="語呂合わせ・覚え方ポイント集" sub="追加過去問の範囲を語呂と要点で覚える(30項目)" onClick={onGoro} />
       </div>
 
       {/* ステージ */}
