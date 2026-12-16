@@ -49,7 +49,7 @@ h1{margin:6px 0 2px;font-size:24px}h2{font-size:13px;color:#fdba74;margin:18px 0
 .ov{display:block;width:100%;text-align:left;border:0;border-radius:12px;background:rgba(0,0,0,.25);color:inherit;font:inherit;padding:9px 12px;cursor:pointer}
 u.gl{text-decoration:underline;text-decoration-color:#38bdf8;text-underline-offset:3px;cursor:pointer}
 #glsheet{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}.glbox{width:100%;max-width:440px;background:#0e2748;border:1px solid rgba(125,211,252,.4);border-radius:22px 22px 0 0;padding:16px 16px 28px}
-.demo{background:#7c2d12;color:#fed7aa;font-size:11px;font-weight:700;padding:6px 10px;border-radius:10px;margin-bottom:10px}
+.rn{display:inline-block;font-style:normal;font-size:26px;transform:scaleX(-1);animation:bob .32s infinite alternate ease-in-out}@keyframes bob{from{transform:scaleX(-1) translateY(0) rotate(0)}to{transform:scaleX(-1) translateY(-6px) rotate(-8deg)}}.lane::before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 10px,transparent 10px 24px);animation:gnd .5s linear infinite}@keyframes gnd{to{background-position:-24px 0}}.tr{position:absolute;right:100%;top:6px;font-size:18px;opacity:0;transition:opacity .15s}.tr.on{opacity:1}.lane:last-child .rn{filter:drop-shadow(0 0 6px rgba(251,146,60,.8))}.demo{background:#7c2d12;color:#fed7aa;font-size:11px;font-weight:700;padding:6px 10px;border-radius:10px;margin-bottom:10px}
 </style></head><body>
 <div id="app"></div>
 <div id="glsheet" onclick="this.style.display='none'"></div>
@@ -291,8 +291,8 @@ function dGo(){var s=hist[pos],sj=s.s,sc=s.sc==null?-1:s.sc,it=shuf(dItems(sj,sc
 function dDraw(){var D=DS,c=D.items[D.i%D.items.length],sx='transform:scaleX(-1);display:inline-block';
   var h='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">'+esc(D.sj)+'</b><b id="dt" style="font-size:26px">'+DUR+'</b></div><div style="height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:4px 0 12px"><div id="db" style="height:100%;width:100%;background:#fb923c"></div></div>';
   h+='<div style="position:relative;border-radius:14px;background:rgba(0,0,0,.28);padding:6px 10px 6px 4px;margin-bottom:12px"><div style="position:absolute;right:6px;top:2px;font-size:22px">🏁</div>';
-  h+='<div style="position:relative;height:38px;border-bottom:1px dashed rgba(255,255,255,.2)"><span id="gh" style="position:absolute;left:0;top:0;font-size:26px;opacity:.5;filter:grayscale(1);transition:left .25s linear;'+sx+'">🏃</span><small style="position:absolute;left:4px;bottom:1px;font-size:9px;color:#9fb3cc">前回の自分</small></div>';
-  h+='<div style="position:relative;height:38px"><span id="me" style="position:absolute;left:0;top:0;font-size:26px;transition:left .25s ease-out;'+sx+'">🏃</span><small style="position:absolute;left:4px;bottom:1px;font-size:9px;color:#6ee7b7">じぶん</small></div></div>';
+  h+='<div class="lane" style="position:relative;height:38px;border-bottom:1px dashed rgba(255,255,255,.2)"><span id="gh" style="position:absolute;left:0;top:0;transition:left .3s linear"><i class="rn" style="opacity:.55;filter:grayscale(1)">🏃</i></span><small style="position:absolute;left:4px;bottom:1px;font-size:9px;color:#9fb3cc">前回の自分</small></div>';
+  h+='<div class="lane" style="position:relative;height:38px"><span id="me" style="position:absolute;left:0;top:0;transition:left .3s cubic-bezier(.2,.9,.3,1.2)"><b id="mt" class="tr">💨</b><i class="rn">🏃</i></span><small style="position:absolute;left:4px;bottom:1px;font-size:9px;color:#6ee7b7">じぶん</small></div></div>';
   h+='<div id="dq" class="q"><p style="font-size:15px">'+esc(c.q)+'</p>';
   c.ch.forEach(function(t,i){h+='<button class="ch" onclick="dAns('+i+')">'+['A','B'][i]+' '+esc(t)+'</button>'});
   h+='</div><div id="dfb" style="text-align:center;font-weight:900;height:22px"></div><div style="text-align:center;font-size:13px;color:#9fb3cc">正解 <b id="dn" style="font-size:20px;color:#fff">'+D.ok+'</b> 問 ／ 前回 '+(D.prev?D.prev.n:'―')+' 問</div>';
@@ -305,7 +305,7 @@ function dTick(){var D=DS;if(!D||D.done)return;var el=(Date.now()-D.t0)/1000,lef
   document.getElementById('gh').style.left='calc('+dPos(g)*100+'% * 0.88)';
   if(left<=0)dEnd()}
 function dAns(i){var D=DS;if(!D||D.done)return;var c=D.items[D.i%D.items.length],ok=i===c.ci,el=(Date.now()-D.t0)/1000;D.tot++;
-  if(ok){D.ok++;D.times.push(el);document.getElementById('me').style.left='calc('+dPos(D.ok)*100+'% * 0.88)'}else D.miss.push(c);
+  if(ok){D.ok++;D.times.push(el);document.getElementById('me').style.left='calc('+dPos(D.ok)*100+'% * 0.88)';var mt=document.getElementById('mt');mt.className='tr on';setTimeout(function(){mt.className='tr'},500)}else D.miss.push(c);
   D.i++;var f=document.getElementById('dfb');
   var nx=D.items[D.i%D.items.length];
   document.getElementById('dn').textContent=D.ok;
