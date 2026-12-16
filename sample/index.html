@@ -46,7 +46,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 function render(){
   document.getElementById('fb').disabled=pos<=0;document.getElementById('ff').disabled=pos>=hist.length-1;
   var s=hist[pos];window.scrollTo(0,0);
-  ({home:home,period:period,subject:subject,review:review,plan:plan,quiz:quiz})[s.v](s);
+  ({home:home,period:period,subject:subject,review:review,plan:plan,quiz:quiz,expl:expl})[s.v](s);
 }
 function home(){
   var h='<div class="demo">🧪 サンプルサイト(見た目と流れの確認用。数字・問題は仮です)</div>';
@@ -158,8 +158,23 @@ function fcItems(n){var pool=[];SM[CURS].chapters.forEach(function(c){flatD(c.no
 function nodeBtns(n){
   var id=NODES.length;NODES.push({s:CURS,n:n});
   var f=fcItems(n).length,k=(n.kq||[]).length;
-  var h='<div style="display:grid;gap:6px;margin-top:8px;grid-template-columns:1fr 1fr"><button class="mb" style="background:#10b981;color:#04231a" onclick="qz('+id+',\'fc\')">一問一答<br><small>'+f+'問</small></button><button class="mb" style="background:#0ea5e9;color:#04202e" onclick="qz('+id+',\'kq\')">国試にチャレンジ<br><small>'+k+'問</small></button></div>';
+  var h='<div style="display:grid;gap:6px;margin-top:8px;grid-template-columns:1fr 1fr"><button class="mb" style="background:#10b981;color:#04231a" onclick="qz('+id+',\'fc\')">一問一答<br><small>'+f+'問</small></button><button class="mb" style="background:#0ea5e9;color:#04202e" onclick="qz('+id+',\'kq\')">国試にチャレンジ<br><small>'+k+'問</small></button></div><button class="mb" style="margin-top:6px;background:rgba(255,255,255,.12);color:#e8f1fb" onclick="ex('+id+')">📖 くわしい解説</button>';
   return h+'<div style="margin-top:5px;font-size:11px;color:#9fb3cc">'+esc(lastTxt(CURS,n.t))+'</div>';
+}
+function ex(id){var o=NODES[id];go({v:'expl',s:o.s,node:o.n.t})}
+function exQ(sj,t){go({v:'expl',s:sj,node:t})}
+function findN(l,t){for(var i=0;i<l.length;i++){if(l[i].t===t)return l[i];if(l[i].c){var r=findN(l[i].c,t);if(r)return r}}return null}
+function expl(s){
+  var n=null;SM[s.s].chapters.forEach(function(c){n=n||findN(c.nodes,s.node)});
+  var h='<h1>📖 くわしい解説</h1><div class="sub">'+esc(s.s)+'</div><div class="q" style="margin-top:12px"><div style="font-size:18px;font-weight:900">'+esc(n.t)+'</div>';
+  if(n.d)h+='<div style="margin-top:6px;font-size:14px;line-height:1.8">'+esc(n.d)+'</div>';
+  if(n.w)h+='<div style="margin-top:8px;border-radius:7px;background:rgba(239,68,68,.15);padding:6px 8px;font-size:12px;font-weight:700;line-height:1.6;color:#fecaca">⚠ '+esc(n.w)+'</div>';
+  h+='</div>';
+  if(n.c&&n.c.length){h+='<h2>▼ 中身</h2>';n.c.forEach(function(c){h+='<div class="fact"><b>'+esc(c.t)+'</b><div style="font-size:13px;line-height:1.7;margin-top:3px">'+esc(c.d||'')+'</div>'+(c.w?'<div style="margin-top:4px;font-size:12px;color:#fecaca;font-weight:700">⚠ '+esc(c.w)+'</div>':'')+'</div>'})}
+  var k=n.kq||[];
+  if(k.length){h+='<h2>▼ 関連する国試の解説('+k.length+'問)</h2>';k.forEach(function(id){var r=KQ[id];h+='<div class="q"><span class="pill">第'+r[0]+'回 問'+r[1]+'</span><p style="font-size:13px">'+esc(r[2])+'</p><div style="font-size:13px;color:#6ee7b7;font-weight:800">正解: '+NUM[r[4]]+' '+esc(r[3][r[4]])+'</div>'+(r[6]?'<div class="ex" style="display:block;margin-top:6px"><b>解説:</b> '+esc(r[6])+'</div>':'<div class="note" style="margin-top:6px">この問題の個別解説は準備中です(本番では順次追加)</div>')+'</div>'})}
+  h+='<button class="big" style="text-align:center;margin-top:8px" onclick="back()"><b style="font-size:15px">◀ もどる</b></button>';
+  A.innerHTML=h;
 }
 function qz(id,kind){var o=NODES[id],it=kind==='fc'?fcItems(o.n):(o.n.kq||[]).map(function(k){return KQ[k]});
   if(!it.length){toast('この項目の問題はまだありません');return}
@@ -174,6 +189,7 @@ function quiz(s){
     if(!s.saved){s.saved=1;QL.push({t:Date.now(),s:s.s,node:s.node,kind:s.kind,ok:s.ok,n:n});try{localStorage.setItem('sample-log-v1',JSON.stringify(QL))}catch(e){}}
     h+='<div class="q" style="text-align:center;margin-top:14px"><div style="font-size:13px;color:#9fb3cc">結果</div><div style="font-size:40px;font-weight:900">'+s.ok+' / '+n+'</div><div style="font-size:12px;color:#9fb3cc;margin-top:6px">'+esc(s.prev)+'</div><div style="font-size:12px;color:#6ee7b7;margin-top:4px">✓ 記録しました(経過・履歴に残ります)</div></div>';
     h+='<button class="big rev" style="text-align:center" onclick="hist[pos].i=0;hist[pos].ok=0;hist[pos].saved=0;hist[pos].st=0;hist[pos].pick=-1;render()"><b style="font-size:16px">もう一度 ▶</b></button><button class="big" style="text-align:center;margin-top:8px" onclick="back()"><b style="font-size:15px">◀ シンプルテキストへ戻る</b></button>';
+    h+='<button class="mb" style="margin-top:8px;background:rgba(255,255,255,.12);color:#e8f1fb" onclick="exQ(hist[pos].s,hist[pos].node)">📖 この項目のくわしい解説</button>';
     A.innerHTML=h;return}
   h+='<div class="sub" style="margin-top:6px">'+(s.i+1)+' / '+n+'</div><div style="margin-top:8px"></div>';
   if(s.kind==='fc'){var c=s.items[s.i];
@@ -189,6 +205,7 @@ function quiz(s){
       h+='<button class="big rev" style="text-align:center;margin-top:8px" onclick="kqNext()"><b style="font-size:15px">'+(s.i+1>=n?'結果を見る':'次へ')+' ▶</b></button>'}
     h+='</div>';
   }
+  if(s.st)h+='<button class="mb" style="margin-top:8px;background:rgba(255,255,255,.12);color:#e8f1fb" onclick="exQ(hist[pos].s,hist[pos].node)">📖 この項目のくわしい解説</button>';
   A.innerHTML=h;
 }
 function HISTALL(){var a=QL.slice().reverse().slice(0,8).map(function(x){var d=new Date(x.t),p=function(v){return(v<10?'0':'')+v};return[(d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes()),KL[x.kind],x.s+'・'+x.node,x.ok+'/'+x.n,'']});return a.concat(HIST)}
