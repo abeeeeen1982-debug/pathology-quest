@@ -457,12 +457,12 @@ function plan(){
   h+='<h2>▼ ここまでの経過</h2>'+tilesH()+'';
   h+=chartH();
   h+=revBox();
-  h+='<h2>▼ 学習ログ(いつ何をやったか)</h2>';
-  var LG=HISTALL(false);
-  if(LG.length){h+=logRows(LG);h+='<div class="note" style="margin:0 0 6px">オレンジ枠の ↻ の行をタップすると、その問題をもう一度復習できます</div>';if(HISTALL(true).length>8)h+='<button class="big" style="text-align:center;margin:6px 0 4px" onclick="go({v:\'log\'})"><b style="font-size:14px">📒 全てのログを見る('+HISTALL(true).length+'件) ▶</b></button>'}else h+='<div class="q"><div class="note" style="margin:0">まだ記録がありません。一問一答や国試チャレンジをやると、ここに残ります。</div></div>';
   h+='<h2>▼ 学科(タップでシンプルテキスト)</h2>'+chipsF()+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
   subjList().forEach(function(o){var x=o.x,i=o.i;h+='<button class="card" style="margin:0;padding:9px" onclick="go({v:\'subject\',p:NOW,s:\''+x[0]+'\',tab:1})"><span style="font-size:20px">'+x[1]+'</span><span style="min-width:0"><span class="t" style="display:block;font-size:13px">'+x[0]+'</span>'+statHtml(x[0],i)+'</span></button>'});
   h+='</div>';
+  h+='<h2>▼ 学習ログ(いつ何をやったか)</h2>';
+  var LG=HISTALL(false);
+  if(LG.length){h+=logRows(LG);h+='<div class="note" style="margin:0 0 6px">オレンジ枠の ↻ の行をタップすると、その問題をもう一度復習できます</div>';if(HISTALL(true).length>8)h+='<button class="big" style="text-align:center;margin:6px 0 4px" onclick="go({v:\'log\'})"><b style="font-size:14px">📒 全てのログを見る('+HISTALL(true).length+'件) ▶</b></button>'}else h+='<div class="q"><div class="note" style="margin:0">まだ記録がありません。一問一答や国試チャレンジをやると、ここに残ります。</div></div>';
   h+='<div class="note">記録は自動で残ります(いつ・何を・何問中何問正解)。ユーザーごとに、この端末内に保存されます。</div>';
   A.innerHTML=h;
 }
