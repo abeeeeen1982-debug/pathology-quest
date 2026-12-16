@@ -203,7 +203,7 @@ function quiz(s){
   if(s.st)h+='<button class="mb" style="margin-top:8px;background:rgba(255,255,255,.12);color:#e8f1fb" onclick="exQ(hist[pos].s,hist[pos].node)">📖 この項目のくわしい解説</button>';
   A.innerHTML=h;
 }
-function HISTALL(){var a=QL.slice().reverse().slice(0,8).map(function(x){var d=new Date(x.t),p=function(v){return(v<10?'0':'')+v};return[(d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes()),KL[x.kind],x.s+'・'+x.node,x.ok+'/'+x.n,'']});return ADM?a.concat(HIST):a}
+var HALL=false;function HISTALL(all){var a=QL.slice().reverse().slice(0,all?99999:8).map(function(x){var d=new Date(x.t),p=function(v){return(v<10?'0':'')+v};return[(d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes()),KL[x.kind],x.s+'・'+x.node,x.ok+'/'+x.n,'']});return ADM?a.concat(HIST):a}
 function day0(t){return new Date(t).setHours(0,0,0,0)}
 function tilesH(){var days={};QL.forEach(function(x){days[day0(x.t)]=1});var st=0,d=day0(Date.now());if(!days[d])d-=864e5;while(days[d]){st++;d-=864e5}var n=0;QL.forEach(function(x){n+=x.n});return '<div class="tiles"><div><small>連続日数</small><b>'+st+'日</b></div><div><small>学習した回数</small><b>'+QL.length+'回</b></div><div><small>解いた問題</small><b>'+n+'問</b></div></div>'}
 function lastBars(){var b=[];for(var k=6;k>=0;k--){var d=day0(Date.now())-k*864e5,t=0;QL.forEach(function(x){if(day0(x.t)===d)t+=x.n});b.push(t)}return b}
@@ -242,7 +242,7 @@ function dTab(s){var sj=s.s,sc=s.sc==null?-1:s.sc,op=s.op||'me',p=dPrev(sj,sc),n
 function dGo(){var s=hist[pos],sj=s.s,sc=s.sc==null?-1:s.sc,it=shuf(dItems(sj,sc)),op=s.op||'me';if(it.length<2)return;
   var p=dPrev(sj,sc),pt;
   if(op==='me')pt=p?p.times:[9,18,27,36,45].map(function(x){return x-3});else{var N=OPS[op][3];pt=[];for(var k=1;k<=N;k++)pt.push(Math.min(44,k*(DUR-2)/N+(Math.random()-.5)*(DUR/N)*.5))}
-  DS={sj:sj,sc:sc,op:op,items:it,i:0,ok:0,tot:0,t0:Date.now(),times:[],miss:[],prev:p,pt:pt,scale:Math.max(pt.length,5)+2,done:0};
+  DS={sj:sj,sc:sc,op:op,items:it,i:0,ok:0,tot:0,t0:Date.now(),times:[],miss:[],log:[],prev:p,pt:pt,scale:Math.max(pt.length,5)+2,done:0};
   dDraw();if(DT)clearInterval(DT);DT=setInterval(dTick,100);window.scrollTo(0,0)}
 function dDraw(){var D=DS,c=D.items[D.i%D.items.length],sx='transform:scaleX(-1);display:inline-block';
   var h='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">'+esc(D.sc==='ALL'?'全科目':D.sj)+'</b><b id="dt" style="font-size:26px">'+DUR+'</b></div><div style="height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:4px 0 12px"><div id="db" style="height:100%;width:100%;background:#fb923c"></div></div>';
@@ -260,7 +260,7 @@ function dTick(){var D=DS;if(!D||D.done)return;var el=(Date.now()-D.t0)/1000,lef
   var w=document.querySelector?document.getElementById('gh').parentNode.offsetWidth:300;
   document.getElementById('gh').style.left='calc('+dPos(g)*100+'% * 0.88)';
   if(left<=0)dEnd()}
-function dAns(i){var D=DS;if(!D||D.done)return;var c=D.items[D.i%D.items.length],ok=i===c.ci,el=(Date.now()-D.t0)/1000;D.tot++;
+function dAns(i){var D=DS;if(!D||D.done)return;var c=D.items[D.i%D.items.length],ok=i===c.ci,el=(Date.now()-D.t0)/1000;D.tot++;D.log.push({c:c,ok:ok,pick:i});
   if(ok){D.ok++;D.times.push(el);document.getElementById('me').style.left='calc('+dPos(D.ok)*100+'% * 0.88)';var mt=document.getElementById('mt');mt.className='tr on';setTimeout(function(){mt.className='tr'},500)}else D.miss.push(c);
   D.i++;var f=document.getElementById('dfb');
   var nx=D.items[D.i%D.items.length];
@@ -273,7 +273,7 @@ function dEnd(){var D=DS;if(D.done)return;D.done=1;clearInterval(DT);DT=null;
   QL.push({t:Date.now(),s:D.sc==='ALL'?'全科目':D.sj,node:'ダッシュ('+(D.sc==='ALL'?'全科目':D.sc<0?'ぜんぶ':SM[D.sj].cats[D.sc].short)+')',kind:'dash',ok:D.ok,n:D.tot});try{localStorage.setItem(LK,JSON.stringify(QL))}catch(e){}
   var opn=D.op==='me'?(p?p.n:null):D.pt.length,onm=OPS[D.op][1];var res=opn===null?'初回の記録です。次回はこの '+D.ok+'問 と競走します':D.op!=='me'?(D.ok>opn?'🎉 '+onm+'に勝った!':D.ok===opn?'🤝 '+onm+'と引き分け':'😤 '+onm+'に負けた… (あと'+(opn-D.ok+1)+'問で勝ち)'):D.ok>p.n?'🎉 前回に勝った! (+'+(D.ok-p.n)+')':D.ok===p.n?'🤝 前回と同点':'😤 惜しい… (前回より −'+(p.n-D.ok)+')';
   var h='<h1>🏁 ゴール!</h1><div class="q" style="text-align:center"><div style="font-size:13px;color:#9fb3cc">'+esc(D.sc==='ALL'?'全科目':D.sj)+'</div><div style="font-size:44px;font-weight:900">'+D.ok+' 問正解</div><div style="font-size:13px;color:#9fb3cc">'+D.tot+'問中 ・ 正答率 '+(D.tot?Math.round(D.ok/D.tot*100):0)+'%</div>'+(p?'<div style="margin-top:6px">前回: '+p.n+'問</div>':'')+'<div style="margin-top:8px;font-weight:900;font-size:16px;color:#fcd34d">'+res+'</div></div>';
-  if(D.miss.length){h+='<h2>▼ まちがえた問題</h2>';D.miss.slice(0,8).forEach(function(c){h+='<div class="fact"><b>'+esc(c.q)+'</b><div style="margin-top:4px;font-size:13px;color:#6ee7b7">正解: '+esc(c.a)+'</div>'+(c.w?'<div style="font-size:12px;color:#fecaca;font-weight:700;margin-top:3px">⚠ '+esc(c.w)+'</div>':'')+'</div>'})}
+  if(D.log.length){h+='<h2>▼ 答えと解説('+D.log.length+'問)</h2>';D.log.forEach(function(L,k){var c=L.c;h+='<div class="fact"><div style="font-weight:800;line-height:1.7">'+(L.ok?'⭕':'❌')+' '+(k+1)+'. '+esc(c.q)+'</div><div style="margin-top:5px;font-size:13px;color:#6ee7b7;font-weight:800;line-height:1.7">正解: '+esc(c.a)+'</div>'+(L.ok?'':'<div style="margin-top:3px;font-size:12px;color:#fca5a5;line-height:1.6">あなたの答え: '+esc(c.ch[L.pick])+'</div>')+(c.w?'<div style="margin-top:4px;font-size:12px;color:#fecaca;font-weight:700">⚠ '+esc(c.w)+'</div>':'')+'</div>'})}
   h+='<button class="big rev" style="text-align:center;margin-top:8px" onclick="dGo()"><b style="font-size:16px">もう一度 ▶</b></button><button class="big" style="text-align:center;margin-top:8px" onclick="render()"><b style="font-size:15px">◀ もどる</b></button>';
   A.innerHTML=h;window.scrollTo(0,0)}
 function tTab(sj){var T=TD[sj];
@@ -335,7 +335,8 @@ function plan(){
   h+='<h2>▼ 学科(タップでシンプルテキスト)</h2>'+chipsF()+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
   subjList().forEach(function(o){var x=o.x,i=o.i;h+='<button class="card" style="margin:0;padding:9px" onclick="go({v:\'subject\',p:NOW,s:\''+x[0]+'\',tab:1})"><span style="font-size:20px">'+x[1]+'</span><span style="min-width:0"><span class="t" style="display:block;font-size:13px">'+x[0]+'</span>'+statHtml(x[0],i)+'</span></button>'});
   h+='</div><h2>▼ いつ何をやったか</h2>';
-  HISTALL().forEach(function(x){h+='<div class="fact" style="display:flex;gap:8px;align-items:center;font-size:13px"><span style="flex:none;width:92px;font-size:11px;color:#9fb3cc">'+x[0]+'</span><span style="flex:1">'+esc(x[2])+(x[4]?' <b style="color:#34d399">'+x[4]+'</b>':'')+'</span><b>'+x[3]+'</b></div>'});
+  HISTALL(HALL).forEach(function(x){h+='<div class="fact" style="display:flex;gap:8px;align-items:center;font-size:13px"><span style="flex:none;width:92px;font-size:11px;color:#9fb3cc">'+x[0]+'</span><span style="flex:1">'+esc(x[2])+(x[4]?' <b style="color:#34d399">'+x[4]+'</b>':'')+'</span><b>'+x[3]+'</b></div>'});
+  if(QL.length>8)h+='<button class="big" style="text-align:center;margin-top:6px" onclick="HALL=!HALL;render()"><b style="font-size:14px">'+(HALL?'▲ 最近の8件だけにする':'▼ 全て見る('+QL.length+'件)')+'</b></button>';
   h+=todoH();
   h+='<button class="big rev" style="text-align:center" onclick="go({v:\'review\'})"><b style="font-size:18px">はじめる ▶</b></button>';
   h+='<div class="note">記録は自動で残ります(いつ・何を・何問中何問正解)。ユーザーごとに、この端末内に保存されます。</div>';
