@@ -102,9 +102,6 @@ function home(){
   h+='<h1>学習クエスト<span class="badge">MAIN</span></h1><div class="sub">1年前期中間〜3年後期期末まで、国試・シンプルテキスト・先生対策を全期間そろえます</div>';
   h+='<div class="tiles"><div><small>連続日数</small><b>5日</b></div><div><small>今日の解答</small><b>18問</b></div><div><small>国試まで</small><b>312日</b></div></div>';
   h+='<button class="big rev" onclick="go({v:\'plan\'})"><small>▼ 経過を見て、はじめる</small><b>🔁 今日の復習</b><span>復習 12問 + 新しい範囲 10問(約15分)</span></button>';
-  h+='<h2>▼ 📖 シンプルテキスト(全10科目・タップですぐ読めます)</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
-  SUBJ.forEach(function(x){h+='<button class="card" style="margin:0;padding:9px" onclick="go({v:\'subject\',p:NOW,s:\''+x[0]+'\',tab:1})"><span style="font-size:20px">'+x[1]+'</span><span class="t" style="font-size:13px">'+x[0]+'</span></button>'});
-  h+='</div>';
   h+='<h2>▼ 先生対策(いまの学校の試験)</h2>';
   subjIn(NOW).filter(function(x){return TEACH[x[0]]}).forEach(function(x){var T=TEACH[x[0]];h+='<button class="card tc" onclick="go({v:\'subject\',p:'+NOW+',s:\''+x[0]+'\',tab:2})"><div class="ic">'+x[1]+'</div><div><div class="t">'+x[0]+'</div><div class="s">'+esc(T.t)+' ・ '+esc(T.m)+'</div></div><div class="go">›</div></button>'});
   h+='<h2>▼ 学年・シーズンをえらぶ(いまは '+perName(NOW)+')</h2>';
