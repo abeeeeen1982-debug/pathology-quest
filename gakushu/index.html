@@ -98,7 +98,7 @@ function render(){
   ({home:home,period:period,subject:subject,review:review,plan:plan,quiz:quiz,expl:expl})[s.v](s);
 }
 function home(){
-  var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:#9fb3cc"><span>👤 ユーザー '+U+'</span><button class="mb" style="width:auto;padding:6px 12px;min-height:30px;background:rgba(255,255,255,.1);color:#e8f1fb;font-size:11px" onclick="logout()">ログアウト</button></div>';
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:#9fb3cc"><span>'+(ADM?'👑 管理者 013(サンプル表示・数字は仮)':'👤 ユーザー '+U)+'</span><button class="mb" style="width:auto;padding:6px 12px;min-height:30px;background:rgba(255,255,255,.1);color:#e8f1fb;font-size:11px" onclick="logout()">ログアウト</button></div>';
   h+='<h1>学習クエスト<span class="badge">MAIN</span></h1><div class="sub">1年前期中間〜3年後期期末まで、国試・シンプルテキスト・先生対策を全期間そろえます</div>';
   h+='<div class="tiles"><div><small>連続日数</small><b>5日</b></div><div><small>今日の解答</small><b>18問</b></div><div><small>国試まで</small><b>312日</b></div></div>';
   h+='<button class="big rev" onclick="go({v:\'plan\'})"><small>▼ 経過を見て、はじめる</small><b>🔁 今日の復習</b><span>復習 12問 + 新しい範囲 10問(約15分)</span></button>';
@@ -194,7 +194,7 @@ function mapHtml(s){
 function mapJump(c){var e=document.getElementById('ch'+c);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
 // ===== end map =====
 // ===== quiz+log =====
-var USERS={'001':1,'002':1,'003':1},U=localStorage.getItem('gakushu-cur');if(!USERS[U])U=null;
+var USERS={'001':1,'002':1,'003':1,'013':1},U=localStorage.getItem('gakushu-cur');if(!USERS[U])U=null;var ADM=U==='013';
 var LK='gakushu-log-v1-'+U,QL=[];try{QL=JSON.parse(localStorage.getItem(LK)||'[]')}catch(e){}
 var NODES=[],CURS='';
 function ago(t){var d=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return d<=0?'今日':d===1?'昨日':d+'日前'}
@@ -257,7 +257,7 @@ function quiz(s){
   if(s.st)h+='<button class="mb" style="margin-top:8px;background:rgba(255,255,255,.12);color:#e8f1fb" onclick="exQ(hist[pos].s,hist[pos].node)">📖 この項目のくわしい解説</button>';
   A.innerHTML=h;
 }
-function HISTALL(){var a=QL.slice().reverse().slice(0,8).map(function(x){var d=new Date(x.t),p=function(v){return(v<10?'0':'')+v};return[(d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes()),KL[x.kind],x.s+'・'+x.node,x.ok+'/'+x.n,'']});return a}
+function HISTALL(){var a=QL.slice().reverse().slice(0,8).map(function(x){var d=new Date(x.t),p=function(v){return(v<10?'0':'')+v};return[(d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes()),KL[x.kind],x.s+'・'+x.node,x.ok+'/'+x.n,'']});return ADM?a.concat(HIST):a}
 function day0(t){return new Date(t).setHours(0,0,0,0)}
 function tilesH(){var days={};QL.forEach(function(x){days[day0(x.t)]=1});var st=0,d=day0(Date.now());if(!days[d])d-=864e5;while(days[d]){st++;d-=864e5}var n=0;QL.forEach(function(x){n+=x.n});return '<div class="tiles"><div><small>連続日数</small><b>'+st+'日</b></div><div><small>学習した回数</small><b>'+QL.length+'回</b></div><div><small>解いた問題</small><b>'+n+'問</b></div></div>'}
 function lastBars(){var b=[];for(var k=6;k>=0;k--){var d=day0(Date.now())-k*864e5,t=0;QL.forEach(function(x){if(day0(x.t)===d)t+=x.n});b.push(t)}return b}
@@ -267,7 +267,7 @@ function logout(){localStorage.removeItem('gakushu-cur');location.reload()}
 function login(){var v=document.getElementById('pw').value.trim();if(!USERS[v]){document.getElementById('pwe').textContent='番号が違います';return}localStorage.setItem('gakushu-cur',v);location.reload()}
 function loginView(){document.getElementById('foot').style.display='none';A.innerHTML='<div style="margin-top:60px;text-align:center"><div style="font-size:44px">🧭</div><h1>学習クエスト</h1><div class="sub">パスワード(3けた)を入れてください</div><input id="pw" inputmode="numeric" maxlength="3" autocomplete="off" style="margin-top:16px;width:60%;text-align:center;font-size:28px;letter-spacing:8px;padding:10px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:inherit" onkeydown="if(event.key===\'Enter\')login()"><div id="pwe" style="color:#f87171;font-size:13px;margin-top:6px;min-height:18px"></div><button class="big rev" style="text-align:center;margin-top:8px" onclick="login()"><b style="font-size:16px">はじめる ▶</b></button></div>'}
 function statData(sj,i){
-  var runs=0,n=0,ok=0,days=99;
+  var runs=ADM?(i%6===5?0:(i*3)%5+1):0,n=runs*10,ok=ADM?Math.round(n*(55+(i*7)%40)/100):0,days=ADM?(i*5)%17+1:99;
   QL.forEach(function(x){if(x.s===sj){runs++;n+=x.n;ok+=x.ok;days=Math.min(days,Math.round((new Date().setHours(0,0,0,0)-new Date(x.t).setHours(0,0,0,0))/864e5))}});
   return{runs:runs,pct:n?Math.round(ok/n*100):0,days:days}}
 function statHtml(sj,i){var d=statData(sj,i);if(!d.runs)return '<span class="s" style="color:#94a3b8">まだ学習していません</span>';
