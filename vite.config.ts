@@ -20,6 +20,7 @@ export default defineConfig({
         miss: p('./miss/index.html'),
         kokushi: p('./kokushi/index.html'),
         kanri: p('./kanri/index.html'),
+        sample: p('./sample/index.html'),
       },
     },
   },
