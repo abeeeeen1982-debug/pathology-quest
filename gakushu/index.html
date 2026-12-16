@@ -469,7 +469,6 @@ function plan(){
   h+='</div><h2>▼ いつ何をやったか</h2>';
   h+=logRows(HISTALL(false));
   if(HISTALL(true).length>8)h+='<button class="big" style="text-align:center;margin-top:6px" onclick="go({v:\'log\'})"><b style="font-size:14px">📒 全てのログを見る('+HISTALL(true).length+'件) ▶</b></button>';
-  h+='<button class="big rev" style="text-align:center" onclick="revStart()"><b style="font-size:18px">復習をはじめる(10問) ▶</b></button>';
   h+='<div class="note">記録は自動で残ります(いつ・何を・何問中何問正解)。ユーザーごとに、この端末内に保存されます。</div>';
   A.innerHTML=h;
 }
