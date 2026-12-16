@@ -151,7 +151,10 @@ var NODES=[],CURS='';
 function ago(t){var d=Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5);return d<=0?'今日':d===1?'昨日':d+'日前'}
 var KL={fc:'一問一答',kq:'国試チャレンジ'};
 function lastTxt(s,t){var o=[];['fc','kq'].forEach(function(k){var a=QL.filter(function(x){return x.s===s&&x.node===t&&x.kind===k});if(a.length){var l=a[a.length-1];o.push(KL[k]+' '+ago(l.t)+' '+l.ok+'/'+l.n)}});return o.length?'前回: '+o.join(' ／ '):'前回: まだやっていません'}
-function fcItems(n){var a=[];function add(x){if(x.d)a.push({q:'「'+x.t+'」とは?(ポイントは?)',a:x.d,w:x.w||''})}add(n);(n.c||[]).forEach(add);return a}
+function flatD(l,a){l.forEach(function(x){if(x.d)a.push(x);if(x.c)flatD(x.c,a)});return a}
+function fcItems(n){var pool=[];SM[CURS].chapters.forEach(function(c){flatD(c.nodes,pool)});var a=[];
+  function add(x){if(!x.d)return;var i=pool.indexOf(x),o=null,k;for(k=1;k<pool.length;k++){var y=pool[(i+k)%pool.length];if(y.d!==x.d){o=y;break}}if(!o)return;var ci=(a.length+x.t.length)%2;var ch=ci?[o.d,x.d]:[x.d,o.d];a.push({q:'「'+x.t+'」の説明として正しいのはどちら?',ch:ch,ci:ci,a:x.d,w:x.w||''})}
+  add(n);(n.c||[]).forEach(add);return a}
 function nodeBtns(n){
   var id=NODES.length;NODES.push({s:CURS,n:n});
   var f=fcItems(n).length,k=(n.kq||[]).length;
@@ -161,13 +164,12 @@ function nodeBtns(n){
 function qz(id,kind){var o=NODES[id],it=kind==='fc'?fcItems(o.n):(o.n.kq||[]).map(function(k){return KQ[k]});
   if(!it.length){toast('この項目の問題はまだありません');return}
   go({v:'quiz',kind:kind,s:o.s,node:o.n.t,items:it,i:0,ok:0,st:0,pick:-1,hint:0,prev:lastTxt(o.s,o.n.t)})}
-function fcShow(){hist[pos].st=1;render()}
-function fcJudge(ok){var s=hist[pos];s.ok+=ok;s.i++;s.st=0;render()}
+function fcPick(i){var s=hist[pos],c=s.items[s.i];s.st=1;s.pick=i;if(i===c.ci)s.ok++;render()}
 function kqPick(i){var s=hist[pos],r=s.items[s.i];s.st=1;s.pick=i;if(i===r[4])s.ok++;render()}
 function kqNext(){var s=hist[pos];s.i++;s.st=0;s.pick=-1;s.hint=0;render()}
 function kqHint(){var s=hist[pos];s.hint=s.hint?0:1;render()}
 function quiz(s){
-  var n=s.items.length,h='<h1>'+(s.kind==='fc'?'📝 一問一答':'🎯 国試にチャレンジ')+'</h1><div class="sub">'+esc(s.s)+' ・ '+esc(s.node)+'</div>';
+  var n=s.items.length,h='<h1>'+(s.kind==='fc'?'📝 一問一答(2択)':'🎯 国試にチャレンジ')+'</h1><div class="sub">'+esc(s.s)+' ・ '+esc(s.node)+'</div>';
   if(s.i>=n){
     if(!s.saved){s.saved=1;QL.push({t:Date.now(),s:s.s,node:s.node,kind:s.kind,ok:s.ok,n:n});try{localStorage.setItem('sample-log-v1',JSON.stringify(QL))}catch(e){}}
     h+='<div class="q" style="text-align:center;margin-top:14px"><div style="font-size:13px;color:#9fb3cc">結果</div><div style="font-size:40px;font-weight:900">'+s.ok+' / '+n+'</div><div style="font-size:12px;color:#9fb3cc;margin-top:6px">'+esc(s.prev)+'</div><div style="font-size:12px;color:#6ee7b7;margin-top:4px">✓ 記録しました(経過・履歴に残ります)</div></div>';
@@ -176,8 +178,8 @@ function quiz(s){
   h+='<div class="sub" style="margin-top:6px">'+(s.i+1)+' / '+n+'</div><div style="margin-top:8px"></div>';
   if(s.kind==='fc'){var c=s.items[s.i];
     h+='<div class="q"><p style="font-size:16px">'+esc(c.q)+'</p>';
-    if(!s.st)h+='<button class="mb" style="background:#fb923c;color:#2b1400;min-height:46px" onclick="fcShow()">答えを見る</button>';
-    else{h+='<div class="ex" style="display:block">'+esc(c.a)+'</div>'+(c.w?'<div style="margin-top:6px;border-radius:7px;background:rgba(239,68,68,.15);padding:6px 8px;font-size:12px;font-weight:700;line-height:1.6;color:#fecaca">⚠ '+esc(c.w)+'</div>':'')+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="mb" style="background:#10b981;color:#04231a;min-height:46px" onclick="fcJudge(1)">○ わかった</button><button class="mb" style="background:#f43f5e;color:#fff;min-height:46px" onclick="fcJudge(0)">× まだ</button></div>'}
+    c.ch.forEach(function(t,i){var cl='ch';if(s.st){if(i===c.ci)cl+=' ok';else if(i===s.pick)cl+=' ng'}h+='<button class="'+cl+'"'+(s.st?' disabled':' onclick="fcPick('+i+')"')+'>'+['A','B'][i]+' '+esc(t)+'</button>'});
+    if(s.st){h+='<div style="font-weight:900;margin:6px 0;color:'+(s.pick===c.ci?'#34d399':'#f87171')+'">'+(s.pick===c.ci?'⭕ 正解':'❌ 不正解(正解は '+['A','B'][c.ci]+')')+'</div>'+(c.w?'<div style="border-radius:7px;background:rgba(239,68,68,.15);padding:6px 8px;font-size:12px;font-weight:700;line-height:1.6;color:#fecaca">⚠ '+esc(c.w)+'</div>':'')+'<button class="big rev" style="text-align:center;margin-top:8px" onclick="kqNext()"><b style="font-size:15px">'+(s.i+1>=n?'結果を見る':'次へ')+' ▶</b></button>'}
     h+='</div>';
   }else{var r=s.items[s.i];
     h+='<div class="q"><span class="pill">第'+r[0]+'回 問'+r[1]+'</span><p>'+esc(r[2])+'</p>';
