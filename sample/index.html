@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f3a"><title>学習クエスト(サンプル)</title>
+<style>*{box-sizing:border-box}html,body{height:100%;margin:0}body{color:#e8f1fb;-webkit-tap-highlight-color:transparent;background:radial-gradient(1200px 600px at 50% -10%,#17406e,#0b1f3a 60%) fixed;font-family:system-ui,-apple-system,Hiragino Sans,Yu Gothic UI,sans-serif}#app{max-width:440px;margin:0 auto;padding:14px 14px 96px}h1{margin:6px 0 2px;font-size:24px}h2{color:#fdba74;margin:18px 0 8px;font-size:13px}.sub{color:#b6c8dd;font-size:12px}.badge{color:#2b1a00;vertical-align:2px;background:#f59e0b;border-radius:99px;margin-left:6px;padding:1px 8px;font-size:10px;font-weight:900;display:inline-block}.tiles{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;display:grid}.tiles div{text-align:center;background:#0000004d;border-radius:12px;padding:8px 0}.tiles small{color:#b6c8dd;font-size:10px;display:block}.tiles b{font-size:16px}.big{text-align:left;width:100%;font:inherit;cursor:pointer;border:0;border-radius:22px;margin-top:14px;padding:18px;display:block;box-shadow:0 8px 22px #0000004d}.big small{font-size:12px;font-weight:700;display:block}.big b{font-size:22px;font-weight:900;display:block}.big span{font-size:13px;font-weight:700}.rev{color:#2b1400;background:linear-gradient(90deg,#f97316,#fbbf24)}.card{text-align:left;width:100%;color:inherit;font:inherit;cursor:pointer;background:#ffffff0f;border:1px solid #ffffff29;border-radius:16px;align-items:center;gap:10px;margin-bottom:8px;padding:12px;display:flex}.card .ic{background:#0000004d;border-radius:12px;flex:none;justify-content:center;align-items:center;width:42px;height:42px;font-size:22px;display:flex}.card .t{font-weight:800}.card .s{color:#b6c8dd;font-size:11px}.card .go{color:#9fb3cc;margin-left:auto;font-size:18px}.yr{background:#00000038;border-radius:16px;margin-bottom:10px;overflow:hidden}.yr>.h{cursor:pointer;align-items:center;gap:8px;padding:12px;font-weight:900;display:flex}.yr>.h em{color:#9fb3cc;margin-left:auto;font-size:11px;font-style:normal;font-weight:700}.yr .b{grid-template-columns:1fr 1fr;gap:8px;padding:0 10px 10px;display:grid}.ses{color:inherit;text-align:left;font:inherit;cursor:pointer;background:#ffffff0f;border:1px solid #ffffff2e;border-radius:14px;padding:10px}.ses b{font-size:14px;display:block}.ses small{color:#b6c8dd;font-size:10px}.ses i{background:#0006;border-radius:9px;height:5px;margin-top:6px;display:block;overflow:hidden}.ses i u{background:#fb923c;height:100%;display:block}.ses.now{background:#fb923c29;border-color:#fb923c}.tabs{gap:6px;margin:12px 0;display:flex}.tabs button{font:inherit;color:inherit;cursor:pointer;background:#ffffff1a;border:0;border-radius:12px;flex:1;padding:10px;font-weight:800}.tabs button.on{color:#2b1400;background:#fb923c}.q{background:#ffffff0f;border:1px solid #ffffff29;border-radius:16px;margin-bottom:10px;padding:14px}.q p{margin:0 0 10px;font-weight:700;line-height:1.7}.ch{text-align:left;width:100%;color:inherit;font:inherit;cursor:pointer;background:#ffffff0d;border:2px solid #fff3;border-radius:12px;margin-bottom:6px;padding:10px;display:block}.ch.ok{background:#10b98140;border-color:#34d399}.ch.ng{background:#ef444440;border-color:#f87171}.fact{background:#ffffff0f;border:1px solid #ffffff29;border-radius:14px;margin-bottom:8px;padding:10px}.fact small{color:#9fb3cc;margin-bottom:4px;font-size:10px;display:block}.fact small b{color:#fff;background:#dc2626;border-radius:6px;margin-right:6px;padding:1px 6px}.fact button{text-align:left;width:100%;font:inherit;color:#d1fae5;cursor:pointer;background:#10b9812e;border:0;border-radius:8px;padding:7px 9px;font-weight:700}.fact button.hide{color:#0000;background:#dc2626}.note{color:#9fb3cc;margin-top:14px;font-size:11px;line-height:1.7}.pill{background:#ffffff1f;border-radius:99px;margin-right:4px;padding:2px 8px;font-size:10px;font-weight:800;display:inline-block}#foot{z-index:50;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#09162af0;border-top:1px solid #ffffff24;position:fixed;bottom:0;left:0;right:0}#foot div{grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;max-width:440px;margin:0 auto;display:grid}#foot button{font:inherit;color:inherit;cursor:pointer;background:#ffffff1a;border:0;border-radius:12px;flex-direction:column;align-items:center;gap:1px;padding:9px 0;font-size:11px;font-weight:800;display:flex}#foot button span{font-size:18px;line-height:1.1}#foot button:disabled{opacity:.3}#foot button.rv{color:#2b1400;background:#f97316}.demo{color:#fed7aa;background:#7c2d12;border-radius:10px;margin-bottom:10px;padding:6px 10px;font-size:11px;font-weight:700}</style></head><body>
+<div id="app"></div>
+<div id="foot"><div>
+<button id="fb"><span>◀</span>戻る</button><button id="fh"><span>🏠</span>メイン</button><button id="ff"><span>▶</span>進む</button><button id="fr" class="rv"><span>🔁</span>復習</button>
+</div></div>
+<script>
+// ===== サンプル用データ(見た目と流れの確認用。数字は仮) =====
+var SEASONS=['前期 中間','前期 期末','後期 中間','後期 期末'];
+var YEARS=['1年','2年','3年'];
+var SUBJ=[['医療概論','🏥',23],['衛生・公衆衛生','🧼',35],['関係法規','⚖️',23],['解剖学','🦴',52],['生理学','❤️',52],['病理学概論','🦠',36],['臨床医学','🩺',301],['東洋医学概論','☯️',95],['経絡経穴概論','📍',90],['東洋医学臨床論','💉',287]];
+// 各科目を習う時期(0=1年前期中間 … 11=3年後期期末)。学校に合わせて後から直せる想定
+var SCHED={'医療概論':[0,1],'衛生・公衆衛生':[2,3],'関係法規':[4,5],'解剖学':[0,3],'生理学':[0,3],'病理学概論':[6,6],'臨床医学':[4,11],'東洋医学概論':[0,3],'経絡経穴概論':[2,7],'東洋医学臨床論':[6,11]};
+var NOW=6; // いま:2年 後期中間
+var SAMPLE={"病理学概論":[[29,33,"疾病特有の症状を現し、次第に増悪する時期はどれか。",["潜伏期","前駆期","侵襲期","極期"],2],[29,34,"常染色体劣性（潜性）遺伝病で、両親ともに健常な保因者の場合、患児が出生する確率はどれか。",["2","4","8","16"],1]],"解剖学":[[29,15,"上肢の骨格について正しいのはどれか。",["肩甲骨上角は外側縁と上縁の間にある。","上腕骨小頭は上腕骨滑車の外側にある。","尺骨頭は尺骨の近位にある。","舟状骨は手根骨の遠位列にある。"],1],[29,16,"大腿の筋で大腿神経に支配されるのはどれか。",["大腿二頭筋","薄筋","半腱様筋","縫工筋"],3]],"生理学":[[29,24,"不要な物質を分解処理する細胞小器官はどれか。",["粗面小胞体","ミトコンドリア","リソソーム","ゴルジ装置"],2],[29,25,"胃液分泌を促進するのはどれか。",["食物による口腔粘膜の刺激","セクレチン分泌の増加","交感神経活動の増加","酸による十二指腸粘膜の刺激"],0]],"臨床医学":[[29,39,"易感染性をきたさないのはどれか。",["高齢","糖尿病","肺結核症","重度の熱傷"],2],[29,40,"次の文で示す意識障害はどれか。「大声で呼びかけると目が覚めるが、またすぐに眠ってしまう。」",["昏睡","半昏睡","昏迷","傾眠"],3]],"東洋医学概論":[[29,91,"陰陽の属性が同じ組合せはどれか。",["温西","遅凸","魄腹","左偶数"],2],[29,92,"陽中の陰の臓が剋する臓の生理作用はどれか。",["疏泄を主る。","血を主る。","運化を主る。","水を主る。"],0]]};
+var NUM=['①','②','③','④'];
+function subjIn(p){return SUBJ.filter(function(s){var r=SCHED[s[0]];return r[0]<=p&&p<=r[1]})}
+function perName(p){return YEARS[Math.floor(p/4)]+' '+SEASONS[p%4]}
+function cnt(p){return subjIn(p).reduce(function(a,s){return a+s[2]},0)}
+
+// ===== 画面遷移(戻る/進む履歴つき) =====
+var hist=[{v:'home'}],pos=0;
+function go(s){hist=hist.slice(0,pos+1);hist.push(s);pos++;render()}
+function back(){if(pos>0){pos--;render()}}
+function fwd(){if(pos<hist.length-1){pos++;render()}}
+document.getElementById('fb').onclick=back;document.getElementById('ff').onclick=fwd;
+document.getElementById('fh').onclick=function(){go({v:'home'})};
+document.getElementById('fr').onclick=function(){go({v:'review'})};
+var A=document.getElementById('app');
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function render(){
+  document.getElementById('fb').disabled=pos<=0;document.getElementById('ff').disabled=pos>=hist.length-1;
+  var s=hist[pos];window.scrollTo(0,0);
+  ({home:home,period:period,subject:subject,review:review})[s.v](s);
+}
+function home(){
+  var h='<div class="demo">🧪 サンプルサイト(見た目と流れの確認用。数字・問題は仮です)</div>';
+  h+='<h1>学習クエスト<span class="badge">MAIN</span></h1><div class="sub">1年前期中間〜3年後期期末まで、国試とシンプルテキストを全期間そろえます</div>';
+  h+='<div class="tiles"><div><small>連続日数</small><b>5日</b></div><div><small>今日の解答</small><b>18問</b></div><div><small>国試まで</small><b>312日</b></div></div>';
+  h+='<button class="big rev" onclick="go({v:\'review\'})"><small>▼ ボタンを押すだけ</small><b>🔁 今日の復習</b><span>復習 12問 + 新しい範囲 10問(約15分)</span></button>';
+  h+='<h2>▼ 学年・シーズンをえらぶ(いまは '+perName(NOW)+')</h2>';
+  YEARS.forEach(function(y,yi){
+    var open=Math.floor(NOW/4)===yi;
+    h+='<div class="yr"><div class="h" onclick="this.nextSibling.style.display=this.nextSibling.style.display===\'none\'?\'grid\':\'none\'">'+y+'<em>'+(open?'いま':'')+'</em></div><div class="b" style="display:'+(open?'grid':'none')+'">';
+    SEASONS.forEach(function(se,si){
+      var p=yi*4+si,n=subjIn(p).length;
+      h+='<button class="ses'+(p===NOW?' now':'')+'" onclick="go({v:\'period\',p:'+p+'})"><b>'+se+'</b><small>'+n+'科目・国試'+cnt(p)+'問</small><i><u style="width:'+(p<NOW?80:p===NOW?35:0)+'%"></u></i></button>';
+    });
+    h+='</div></div>';
+  });
+  h+='<div class="note">※ 各科目をいつ習うかは、学校の時間割に合わせて設定で直せる想定です(いまは一般的な目安)。</div>';
+  A.innerHTML=h;
+}
+function period(s){
+  var p=s.p,h='<h1>'+perName(p)+'</h1><div class="sub">この時期に習う科目:国試の過去問とシンプルテキスト</div>';
+  h+='<button class="big rev" onclick="go({v:\'subject\',p:'+p+',s:\''+subjIn(p)[0][0]+'\',tab:0})"><small>この時期をまとめて</small><b>国試チャレンジ('+cnt(p)+'問から)</b></button>';
+  h+='<h2>▼ 科目</h2>';
+  subjIn(p).forEach(function(x){
+    h+='<button class="card" onclick="go({v:\'subject\',p:'+p+',s:\''+x[0]+'\',tab:0})"><div class="ic">'+x[1]+'</div><div><div class="t">'+x[0]+'</div><div class="s"><span class="pill">国試 '+x[2]+'問</span><span class="pill">シンプルテキスト</span></div></div><div class="go">›</div></button>';
+  });
+  A.innerHTML=h;
+}
+function subject(s){
+  var info=SUBJ.filter(function(x){return x[0]===s.s})[0],h='<div class="sub">'+perName(s.p)+'</div><h1>'+info[1]+' '+s.s+'</h1>';
+  h+='<div class="tabs"><button class="'+(s.tab===0?'on':'')+'" onclick="hist[pos].tab=0;render()">国試の問題</button><button class="'+(s.tab===1?'on':'')+'" onclick="hist[pos].tab=1;render()">シンプルテキスト</button></div>';
+  var rows=SAMPLE[s.s]||[];
+  if(s.tab===0){
+    if(!rows.length)h+='<div class="note">(サンプルにはこの科目の問題は入れていません。本番では全問入ります)</div>';
+    rows.forEach(function(r,qi){
+      h+='<div class="q"><span class="pill">第'+r[0]+'回 問'+r[1]+'</span><p>'+esc(r[2])+'</p>';
+      r[3].forEach(function(c,i){h+='<button class="ch" data-q="'+qi+'" data-i="'+i+'" onclick="pickA(this,'+r[4]+')">'+NUM[i]+' '+esc(c)+'</button>'});
+      h+='</div>';
+    });
+  }else{
+    h+='<div class="note" style="margin-top:0">国試の過去問から「正しい内容」を自動でまとめ、よく出る順に並べます。タップで赤シートを外せます。</div><div style="height:8px"></div>';
+    rows.forEach(function(r,i){
+      h+='<div class="fact"><small>'+(i===0?'<b>×3回出題</b>':'')+esc(r[2].slice(0,40))+'…</small><button class="hide" onclick="this.className=\'\'">'+esc(r[3][r[4]])+'</button></div>';
+    });
+  }
+  A.innerHTML=h;
+}
+function pickA(b,ans){
+  var bs=b.parentNode.querySelectorAll('.ch');
+  for(var i=0;i<bs.length;i++){bs[i].disabled=true;if(i===ans)bs[i].className='ch ok';else if(bs[i]===b)bs[i].className='ch ng'}
+}
+var RV=0;
+function review(){
+  var all=[];Object.keys(SAMPLE).forEach(function(k){SAMPLE[k].forEach(function(r){all.push([k,r])})});
+  var cur=all[RV%all.length],r=cur[1];
+  var h='<h1>🔁 今日の復習</h1><div class="sub">'+(RV%all.length+1)+' / '+all.length+'(サンプル)</div><div class="q" style="margin-top:12px"><span class="pill">'+cur[0]+'</span><span class="pill">第'+r[0]+'回 問'+r[1]+'</span><p>'+esc(r[2])+'</p>';
+  r[3].forEach(function(c,i){h+='<button class="ch" onclick="pickA(this,'+r[4]+');document.getElementById(\'nx\').style.display=\'block\'">'+NUM[i]+' '+esc(c)+'</button>'});
+  h+='</div><button id="nx" class="big rev" style="display:none;text-align:center" onclick="RV++;render()"><b style="font-size:16px">次へ ▶</b></button>';
+  h+='<div class="note">本番では、間違えた問題は翌日、正解した問題は3日後・1週間後…と間をあけて自動で出ます。</div>';
+  A.innerHTML=h;
+}
+render();
+</script></body></html>
