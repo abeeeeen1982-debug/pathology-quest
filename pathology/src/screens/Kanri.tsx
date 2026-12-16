@@ -27,8 +27,9 @@ const INTERVALS = [1, 1, 3, 7, 14, 30] // 箱(0〜5)ごとの次回までの日�
 const KEY = 'kanri-v1'
 type QS = { b: number; d: number; n: number; w: number }
 type US = { best: number; pass: boolean; tries: number }
-type St = { q: Record<number, QS>; u: Record<string, US>; exam: string; log: Record<number, number>; done: Record<number, boolean> }
-const EMPTY: St = { q: {}, u: {}, exam: '', log: {}, done: {} }
+type Hist = { t: number; title: string; unit?: string; ok: number; total: number; pass?: boolean }
+type St = { q: Record<number, QS>; u: Record<string, US>; exam: string; log: Record<number, number>; done: Record<number, boolean>; hist: Hist[] }
+const EMPTY: St = { q: {}, u: {}, exam: '', log: {}, done: {}, hist: [] }
 const loadSt = (): St => {
   try {
     return { ...EMPTY, ...JSON.parse(localStorage.getItem(KEY) || '{}') }
@@ -81,7 +82,7 @@ function buildFacts(all: R7Q[], subject: string): Fact[] {
 export default function Kanri({ store }: { store: Store }) {
   const [all, setAll] = useState<R7Q[] | null>(null)
   const [st, setSt] = useState<St>(loadSt)
-  const [view, setView] = useState<{ name: 'home' } | { name: 'subject'; s: string } | { name: 'text'; s: string }>({ name: 'home' })
+  const [view, setView] = useState<{ name: 'home' } | { name: 'plan' } | { name: 'subject'; s: string } | { name: 'text'; s: string }>({ name: 'home' })
   const [play, setPlay] = useState<null | { title: string; list: R7Q[]; unit?: Unit; mission?: boolean; k: number }>(null)
   const [result, setResult] = useState<null | { ok: number; total: number; unit?: Unit; score?: number; pass?: boolean; mission?: boolean }>(null)
   const got = useRef(new Map<number, boolean>())
@@ -157,6 +158,7 @@ export default function Kanri({ store }: { store: Store }) {
         return { ...s, u: { ...s.u, [u.id]: { best: Math.max(cur.best, score), pass: cur.pass || pass, tries: cur.tries + 1 } } }
       })
     }
+    setSt((s) => ({ ...s, hist: [...(s.hist ?? []), { t: Date.now(), title: p.title, unit: p.unit ? `${p.unit.subject} 第${p.unit.idx + 1}ユニット` : undefined, ok, total, pass: r.pass }].slice(-300) }))
     if (p.mission) setSt((s) => ({ ...s, done: { ...s.done, [T]: true } }))
     setPlay(null)
     setResult(r)
@@ -258,6 +260,82 @@ export default function Kanri({ store }: { store: Store }) {
     )
   }
 
+  const allDone0 = !mission?.unit && (mission?.due.length ?? 0) === 0
+  if (view.name === 'plan') {
+    const due = mission?.due ?? []
+    const bySubj = SUBJECTS.map((x) => [x, due.filter((q) => subjOfQ(q) === x).length] as const).filter(([, n]) => n > 0)
+    const tomorrow = all.filter((q) => st.q[q.no] && st.q[q.no].d === T + 1).length
+    const days = Array.from({ length: 7 }, (_, i) => T - 6 + i)
+    const mx = Math.max(1, ...days.map((d) => st.log[d] ?? 0))
+    const totalU = SUBJECTS.reduce((a, x) => a + units[x].length, 0)
+    const passedU = SUBJECTS.reduce((a, x) => a + subjStat(x).passed, 0)
+    const seen = Object.keys(st.q).length
+    const hist = [...(st.hist ?? [])].reverse().slice(0, 30)
+    const fmt = (t: number) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` }
+    const nu = mission?.unit
+    return (
+      <div className="flex h-full flex-col">
+        <div className="px-4 pb-2 safe-top">
+          <div className="flex items-center gap-2">
+            <button aria-label="戻る" onClick={() => setView({ name: 'home' })} className="card-btn rounded-xl bg-white/10 p-2"><ChevronLeft size={20} /></button>
+            <h1 className="text-lg font-black">🔁 今日の復習:経過と計画</h1>
+          </div>
+        </div>
+        <div className="flex-1 overflow-y-auto px-4 pb-8 safe-bottom">
+          <h2 className="mb-2 text-sm font-bold text-orange-300">▼ ここまでの経過</h2>
+          <div className="grid grid-cols-3 gap-2 text-center text-xs">
+            <Tile icon={<Flame size={14} />} label="連続日数" value={`${streak}日`} />
+            <Tile icon={<Target size={14} />} label="修了ユニット" value={`${passedU}/${totalU}`} />
+            <Tile icon={<CalendarDays size={14} />} label="解いた問題" value={`${seen}/${all.length}`} />
+          </div>
+          <div className="mt-3 rounded-2xl border border-white/15 bg-white/5 p-3">
+            <div className="mb-1 text-[11px] text-slate-300">直近7日の解答数</div>
+            <div className="flex h-16 items-end gap-1.5">
+              {days.map((d) => (
+                <div key={d} className="flex flex-1 flex-col items-center justify-end">
+                  <div className="w-full rounded-t bg-orange-400" style={{ height: `${((st.log[d] ?? 0) / mx) * 100}%`, minHeight: (st.log[d] ?? 0) ? 3 : 0 }} />
+                </div>
+              ))}
+            </div>
+            <div className="mt-1 flex gap-1.5 text-center text-[9px] text-slate-400">
+              {days.map((d) => (<span key={d} className="flex-1">{new Date(d * 864e5).getUTCMonth() + 1}/{new Date(d * 864e5).getUTCDate()}<br />{st.log[d] ?? 0}</span>))}
+            </div>
+          </div>
+
+          <h2 className="mb-2 mt-5 text-sm font-bold text-orange-300">▼ いつ何をやったか</h2>
+          {hist.length === 0 && <p className="rounded-xl bg-black/20 p-3 text-[13px] text-slate-300">まだ記録がありません。今日のやることを終えると、ここに残ります。</p>}
+          <div className="space-y-1.5">
+            {hist.map((h, i) => (
+              <div key={i} className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[13px]">
+                <span className="w-24 shrink-0 text-[11px] text-slate-400">{fmt(h.t)}</span>
+                <span className="min-w-0 flex-1 truncate">{h.unit ?? h.title}{h.unit && h.pass ? ' ✓修了' : ''}</span>
+                <span className="font-black">{h.ok}/{h.total}</span>
+              </div>
+            ))}
+          </div>
+
+          <h2 className="mb-2 mt-5 text-sm font-bold text-orange-300">▼ 今日やること</h2>
+          <div className="rounded-2xl border border-orange-400/40 bg-orange-500/10 p-3 text-[13px] leading-relaxed">
+            <div><b>復習 {due.length}問</b>{bySubj.length ? '(' + bySubj.map(([x, n]) => `${x}${n}`).join('・') + ')' : '(期限の来た問題はなし)'}</div>
+            <div className="mt-1"><b>新しい範囲</b> {nu ? `${nu.subject} 第${nu.idx + 1}ユニット(${nu.qs.length}問)` : 'すべて修了'}</div>
+            <div className="mt-1 text-[11px] text-slate-300">あす復習に来る予定:{tomorrow}問</div>
+          </div>
+          <button
+            disabled={allDone0}
+            onClick={() => {
+              const list = [...shuffle(due)]
+              if (nu) list.push(...shuffle(nu.qs.filter((q) => !list.some((x) => x.no === q.no))))
+              start('今日のやること', list, { unit: nu ?? undefined, mission: true })
+            }}
+            className="card-btn mt-3 w-full rounded-2xl bg-gradient-to-r from-orange-500 to-amber-400 py-4 text-lg font-black text-[#2b1400] disabled:opacity-50"
+          >
+            {st.done[T] ? 'もう一度はじめる ▶' : 'はじめる ▶'}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   // ---- ホーム ----
   const weak = all.filter((q) => (st.q[q.no]?.w ?? 0) > 0 && (st.q[q.no]?.b ?? 0) < 3)
   const nDue = mission?.due.length ?? 0
@@ -285,12 +363,7 @@ export default function Kanri({ store }: { store: Store }) {
       {/* 今日のやること */}
       <button
         disabled={allDone}
-        onClick={() => {
-          const list = [...shuffle(mission!.due)]
-          const u = mission!.unit
-          if (u) list.push(...shuffle(u.qs.filter((q) => !list.some((x) => x.no === q.no))))
-          start('今日のやること', list, { unit: u ?? undefined, mission: true })
-        }}
+        onClick={() => setView({ name: 'plan' })}
         className="card-btn mt-4 w-full rounded-3xl bg-gradient-to-r from-orange-500 to-amber-400 p-5 text-left text-[#2b1400] shadow-lg disabled:opacity-50"
       >
         <div className="text-xs font-bold">{st.done[T] ? '✅ 今日は完了(もう一度やってもOK)' : '▼ ボタンを押すだけ'}</div>

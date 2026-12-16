@@ -80,20 +80,20 @@ function back(){if(pos>0){pos--;render()}}
 function fwd(){if(pos<hist.length-1){pos++;render()}}
 document.getElementById('fb').onclick=back;document.getElementById('ff').onclick=fwd;
 document.getElementById('fh').onclick=function(){go({v:'home'})};
-document.getElementById('fr').onclick=function(){go({v:'review'})};
+document.getElementById('fr').onclick=function(){go({v:'plan'})};
 var A=document.getElementById('app');
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
 function render(){
   document.getElementById('fb').disabled=pos<=0;document.getElementById('ff').disabled=pos>=hist.length-1;
   var s=hist[pos];window.scrollTo(0,0);
-  ({home:home,period:period,subject:subject,review:review})[s.v](s);
+  ({home:home,period:period,subject:subject,review:review,plan:plan})[s.v](s);
 }
 function home(){
   var h='<div class="demo">🧪 サンプルサイト(見た目と流れの確認用。数字・問題は仮です)</div>';
   h+='<h1>学習クエスト<span class="badge">MAIN</span></h1><div class="sub">1年前期中間〜3年後期期末まで、国試・シンプルテキスト・先生対策を全期間そろえます</div>';
   h+='<div class="tiles"><div><small>連続日数</small><b>5日</b></div><div><small>今日の解答</small><b>18問</b></div><div><small>国試まで</small><b>312日</b></div></div>';
-  h+='<button class="big rev" onclick="go({v:\'review\'})"><small>▼ ボタンを押すだけ</small><b>🔁 今日の復習</b><span>復習 12問 + 新しい範囲 10問(約15分)</span></button>';
+  h+='<button class="big rev" onclick="go({v:\'plan\'})"><small>▼ 経過を見て、はじめる</small><b>🔁 今日の復習</b><span>復習 12問 + 新しい範囲 10問(約15分)</span></button>';
   h+='<h2>▼ 先生対策(いまの学校の試験)</h2>';
   subjIn(NOW).filter(function(x){return TEACH[x[0]]}).forEach(function(x){var T=TEACH[x[0]];h+='<button class="card tc" onclick="go({v:\'subject\',p:'+NOW+',s:\''+x[0]+'\',tab:2})"><div class="ic">'+x[1]+'</div><div><div class="t">'+x[0]+'</div><div class="s">'+esc(T.t)+' ・ '+esc(T.m)+'</div></div><div class="go">›</div></button>'});
   h+='<h2>▼ 学年・シーズンをえらぶ(いまは '+perName(NOW)+')</h2>';
@@ -159,6 +159,23 @@ function pickA(b,ans){
   var hb=p.querySelector('.hintb');if(hb){hb.style.display='none';p.querySelector('.hint').style.display='none'}
 }
 function toast(t){var e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(window._t);window._t=setTimeout(function(){e.style.display='none'},2600)}
+var HIST=[['12/16 08:12','今日の復習','解剖学 第3ユニット','8/10','✓修了'],['12/16 08:00','今日の復習','復習(前回の間違い)','9/12',''],['12/15 21:30','今日の復習','生理学 第2ユニット','7/10','もう一度'],['12/15 21:15','今日の復習','復習 11問','10/11',''],['12/14 07:50','国試チャレンジ','病理学概論 25問','19/25',''],['12/13 20:40','今日の復習','病理学概論 第4ユニット','9/10','✓修了']];
+function plan(){
+  var h='<h1>🔁 今日の復習</h1><div class="sub">経過と計画を見てから、はじめます</div>';
+  h+='<h2>▼ ここまでの経過</h2><div class="tiles"><div><small>連続日数</small><b>5日</b></div><div><small>修了ユニット</small><b>14/93</b></div><div><small>解いた問題</small><b>212/994</b></div></div>';
+  var bars=[12,0,25,18,30,22,18],lab=['12/10','11','12','13','14','15','16'];
+  h+='<div class="q" style="margin-top:10px"><div class="sub">直近7日の解答数</div><div style="display:flex;align-items:flex-end;gap:6px;height:64px;margin-top:6px">';
+  bars.forEach(function(b){h+='<div style="flex:1;background:#fb923c;border-radius:4px 4px 0 0;height:'+(b/30*100)+'%;min-height:'+(b?3:0)+'px"></div>'});
+  h+='</div><div style="display:flex;gap:6px;font-size:9px;color:#9fb3cc;text-align:center;margin-top:3px">';
+  lab.forEach(function(l,i){h+='<span style="flex:1">'+l+'<br>'+bars[i]+'</span>'});
+  h+='</div></div>';
+  h+='<h2>▼ いつ何をやったか</h2>';
+  HIST.forEach(function(x){h+='<div class="fact" style="display:flex;gap:8px;align-items:center;font-size:13px"><span style="flex:none;width:92px;font-size:11px;color:#9fb3cc">'+x[0]+'</span><span style="flex:1">'+esc(x[2])+(x[4]?' <b style="color:#34d399">'+x[4]+'</b>':'')+'</span><b>'+x[3]+'</b></div>'});
+  h+='<h2>▼ 今日やること</h2><div class="q" style="border-color:rgba(251,146,60,.45);background:rgba(251,146,60,.1)"><div><b>復習 12問</b>(解剖学4・生理学3・病理学概論5)</div><div style="margin-top:4px"><b>新しい範囲</b> 病理学概論 第5ユニット(10問)</div><div class="sub" style="margin-top:4px">あす復習に来る予定:9問</div></div>';
+  h+='<button class="big rev" style="text-align:center" onclick="go({v:\'review\'})"><b style="font-size:18px">はじめる ▶</b></button>';
+  h+='<div class="note">本番では、記録は自動で残ります(いつ・何を・何問中何問正解)。</div>';
+  A.innerHTML=h;
+}
 var RV=0;
 function review(){
   var all=[];Object.keys(SAMPLE).forEach(function(k){SAMPLE[k].forEach(function(r){all.push([k,r])})});
