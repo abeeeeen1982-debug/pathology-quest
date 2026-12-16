@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, BookText, CalendarDays, ChevronLeft, Eye, EyeOff, Flame, Play, Search, Target } from 'lucide-react'
 import { PlayerMC } from './Original'
 import type { R7Q } from '../data/original'
+import { applyHelp } from '../data/kokushiHelp'
 import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
 
@@ -86,7 +87,7 @@ export default function Kanri({ store }: { store: Store }) {
   const got = useRef(new Map<number, boolean>())
 
   useEffect(() => {
-    import('../data/kokushi.json').then((m) => setAll((m.default as Raw[]).map(toQ)))
+    import('../data/kokushi.json').then((m) => setAll(applyHelp((m.default as Raw[]).map(toQ))))
   }, [])
   useEffect(() => {
     try {

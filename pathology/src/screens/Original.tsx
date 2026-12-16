@@ -415,6 +415,7 @@ export function PlayerMC({ title, list, store, onExit, onDone, limitSec, onAnswe
   const { save, update } = store
   const [picked, setPicked] = useState<number | null>(null)
   const [okCount, setOk] = useState(0)
+  const [showHint, setShowHint] = useState(false)
   const Q = useQueue(list, onDone)
   const q = Q.q
   const answered = picked !== null
@@ -442,10 +443,12 @@ export function PlayerMC({ title, list, store, onExit, onDone, limitSec, onAnswe
   }
   const next = () => {
     setPicked(null)
+    setShowHint(false)
     Q.next(okCount)
   }
   const skip = () => {
     setPicked(null)
+    setShowHint(false)
     Q.skip(okCount)
   }
   if (Q.gate) return <Gate n={Q.skippedN} onSolve={Q.solveSkipped} onFinish={() => onDone(okCount, Q.total)} />
@@ -461,6 +464,14 @@ export function PlayerMC({ title, list, store, onExit, onDone, limitSec, onAnswe
           <Gloss text={q.q} />
         </p>
         <MyNote subject="pathology" qid={`${title.startsWith('国試') ? 'kn' : title.includes('国家試験') ? 'ks' : title.includes('令和8') ? 'r8' : title.includes('復習') ? 'rv' : title.includes('令和7') ? 'r7' : 'r6'}-${q.no}`} title={`${title} ${q.label ?? "問" + q.no} ${q.q}`} />
+        {q.hint && !answered && (
+          <div className="mb-3">
+            <button onClick={() => setShowHint((v) => !v)} className={`card-btn rounded-xl border px-3 py-2 text-sm font-bold ${showHint ? 'border-amber-300 bg-amber-300/20 text-amber-200' : 'border-white/20 bg-white/5'}`}>
+              💡 ヒント
+            </button>
+            {showHint && <div className="anim-slide mt-2 rounded-xl border border-amber-300/40 bg-amber-300/10 p-3 text-[14px] leading-relaxed">{q.hint}</div>}
+          </div>
+        )}
         <div className="grid gap-2.5">
           {q.choices.map((c, i) => {
             let cls = 'border-white/20 bg-white/5'
@@ -485,8 +496,8 @@ export function PlayerMC({ title, list, store, onExit, onDone, limitSec, onAnswe
                 正解:{NUM[q.answer]} <Gloss text={q.choices[q.answer]} />
               </div>
               {q.note && (
-                <div className="mt-1">
-                  <Gloss text={q.note} />
+                <div className="mt-1 whitespace-pre-line">
+                  <span className="font-black text-amber-300">解説:</span> <Gloss text={q.note} />
                 </div>
               )}
             </div>

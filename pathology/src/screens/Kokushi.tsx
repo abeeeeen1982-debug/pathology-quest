@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, ChevronLeft, Search } from 'lucide-react'
 import { PlayerMC } from './Original'
 import type { R7Q } from '../data/original'
+import { applyHelp } from '../data/kokushiHelp'
 import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
 import MyNote from '../lib/MyNote'
@@ -72,7 +73,7 @@ export default function Kokushi({ store, onBack }: { store: Store; onBack: () =>
   const [rand, setRand] = useState(true)
 
   useEffect(() => {
-    import('../data/kokushi.json').then((m) => setAll((m.default as Raw[]).map(toQ)))
+    import('../data/kokushi.json').then((m) => setAll(applyHelp((m.default as Raw[]).map(toQ))))
   }, [])
   const startSim = (a: R7Q[]) => setPhase({ name: 'play', k: Date.now(), sim: true, list: shuffle(a.filter((q) => simCfg!.subs.includes(subjOf(q.no % 1000)))).slice(0, 25) })
   const [simStarted, setSimStarted] = useState(false)
