@@ -208,6 +208,12 @@ function quiz(s){
   A.innerHTML=h;
 }
 function HISTALL(){var a=QL.slice().reverse().slice(0,8).map(function(x){var d=new Date(x.t),p=function(v){return(v<10?'0':'')+v};return[(d.getMonth()+1)+'/'+d.getDate()+' '+p(d.getHours())+':'+p(d.getMinutes()),KL[x.kind],x.s+'・'+x.node,x.ok+'/'+x.n,'']});return a.concat(HIST)}
+function statHtml(sj,i){
+  var runs=i%6===5?0:(i*3)%5+1,n=runs*10,ok=Math.round(n*(55+(i*7)%40)/100),days=(i*5)%17+1,mock=1;
+  QL.forEach(function(x){if(x.s===sj){runs++;n+=x.n;ok+=x.ok;days=Math.min(days,Math.round((new Date().setHours(0,0,0,0)-new Date(x.t).setHours(0,0,0,0))/864e5));if(!runs)days=0}});
+  if(!runs)return '<span class="s" style="color:#94a3b8">まだ学習していません</span>';
+  var pct=n?Math.round(ok/n*100):0,col=pct>=80?'#34d399':pct>=60?'#fcd34d':'#f87171',idle=days>=7;
+  return '<span class="s"><b>'+runs+'回目</b> ・ 正答率 <b style="color:'+col+'">'+pct+'%</b></span><span class="s" style="color:'+(idle?'#f87171':'#9fb3cc')+'">'+(idle?'⚠ ':'')+'最終 '+(days?days+'日前':'今日')+(idle?'(放置)':'')+'</span>'}
 // ===== end quiz =====
 function qcard(r,qi,after){
   var h='<div class="q"><span class="pill">第'+r[0]+'回 問'+r[1]+'</span><p>'+esc(r[2])+'</p>';
@@ -234,7 +240,7 @@ function plan(){
   lab.forEach(function(l,i){h+='<span style="flex:1">'+l+'<br>'+bars[i]+'</span>'});
   h+='</div></div>';
   h+='<h2>▼ 学科(タップでシンプルテキスト)</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
-  SUBJ.forEach(function(x,i){h+='<button class="card" style="margin:0;padding:9px" onclick="go({v:\'subject\',p:NOW,s:\''+x[0]+'\',tab:1})"><span style="font-size:20px">'+x[1]+'</span><span style="min-width:0"><span class="t" style="display:block;font-size:13px">'+x[0]+'</span><span class="s">修了'+(i%4)+'/'+(3+i%5)+(i%3===0?' ・復習'+(2+i%4):'')+'</span></span></button>'});
+  SUBJ.forEach(function(x,i){h+='<button class="card" style="margin:0;padding:9px" onclick="go({v:\'subject\',p:NOW,s:\''+x[0]+'\',tab:1})"><span style="font-size:20px">'+x[1]+'</span><span style="min-width:0"><span class="t" style="display:block;font-size:13px">'+x[0]+'</span><span class="s">修了'+(i%4)+'/'+(3+i%5)+(i%3===0?' ・復習'+(2+i%4):'')+'</span>'+statHtml(x[0],i)+'</span></button>'});
   h+='</div><h2>▼ いつ何をやったか</h2>';
   HISTALL().forEach(function(x){h+='<div class="fact" style="display:flex;gap:8px;align-items:center;font-size:13px"><span style="flex:none;width:92px;font-size:11px;color:#9fb3cc">'+x[0]+'</span><span style="flex:1">'+esc(x[2])+(x[4]?' <b style="color:#34d399">'+x[4]+'</b>':'')+'</span><b>'+x[3]+'</b></div>'});
   h+='<h2>▼ 今日やること</h2><div class="q" style="border-color:rgba(251,146,60,.45);background:rgba(251,146,60,.1)"><div><b>復習 12問</b>(解剖学4・生理学3・病理学概論5)</div><div style="margin-top:4px"><b>新しい範囲</b> 病理学概論 第5ユニット(10問)</div><div class="sub" style="margin-top:4px">あす復習に来る予定:9問</div></div>';
