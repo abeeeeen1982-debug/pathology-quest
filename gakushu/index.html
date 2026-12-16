@@ -70,18 +70,18 @@ function home(){
 }
 function period(s){
   var p=s.p,h='<h1>'+perName(p)+'</h1><div class="sub">この時期に習う科目:国試の過去問とシンプルテキスト</div>';
-  h+='<button class="big rev" onclick="go({v:\'subject\',p:'+p+',s:\''+subjIn(p)[0][0]+'\',tab:0})"><small>この時期をまとめて</small><b>国試チャレンジ('+cnt(p)+'問から)</b></button>';
+  h+='<button class="big rev" onclick="go({v:\'subject\',p:'+p+',s:\''+subjIn(p)[0][0]+'\',tab:1})"><small>この時期をまとめて</small><b>国試チャレンジ('+cnt(p)+'問から)</b></button>';
   var tl=subjIn(p).filter(function(x){return TEACH[x[0]]});
   if(tl.length){h+='<h2>▼ 先生対策(この時期の学校の試験)</h2>';tl.forEach(function(x){var T=TEACH[x[0]];h+='<button class="card tc" onclick="go({v:\'subject\',p:'+p+',s:\''+x[0]+'\',tab:2})"><div class="ic">🎓</div><div><div class="t">'+x[1]+' '+x[0]+'</div><div class="s">'+esc(T.m)+' ・ '+T.i.length+'項目</div></div><div class="go">›</div></button>'})}
   h+='<h2>▼ 科目(国試+シンプルテキスト+先生対策)</h2>';
   subjIn(p).forEach(function(x){
-    h+='<button class="card" onclick="go({v:\'subject\',p:'+p+',s:\''+x[0]+'\',tab:0})"><div class="ic">'+x[1]+'</div><div><div class="t">'+x[0]+'</div><div class="s"><span class="pill">国試 '+x[2]+'問</span><span class="pill">シンプルテキスト</span>'+(TEACH[x[0]]?'<span class="pill" style="background:rgba(37,99,235,.4)">先生対策</span>':'')+'</div></div><div class="go">›</div></button>';
+    h+='<button class="card" onclick="go({v:\'subject\',p:'+p+',s:\''+x[0]+'\',tab:1})"><div class="ic">'+x[1]+'</div><div><div class="t">'+x[0]+'</div><div class="s"><span class="pill">国試 '+x[2]+'問</span><span class="pill">シンプルテキスト</span>'+(TEACH[x[0]]?'<span class="pill" style="background:rgba(37,99,235,.4)">先生対策</span>':'')+'</div></div><div class="go">›</div></button>';
   });
   A.innerHTML=h;
 }
 function subject(s){
   var info=SUBJ.filter(function(x){return x[0]===s.s})[0],h='<div class="sub">'+perName(s.p)+'</div><h1>'+info[1]+' '+s.s+'</h1>';
-  h+='<div class="tabs"><button class="'+(s.tab===0?'on':'')+'" onclick="hist[pos].tab=0;render()">国試</button><button class="'+(s.tab===1?'on':'')+'" onclick="hist[pos].tab=1;render()">シンプルテキスト</button><button class="'+(s.tab===2?'on':'')+'" onclick="hist[pos].tab=2;render()">先生対策</button><button class="'+(s.tab===3?'on':'')+'" onclick="hist[pos].tab=3;render()">🏃ダッシュ</button></div>';
+  h+='<div class="tabs"><button class="'+(s.tab===1?'on':'')+'" onclick="hist[pos].tab=1;render()">テキスト</button><button class="'+(s.tab===3?'on':'')+'" onclick="hist[pos].tab=3;render()">ゲーム</button><button class="'+(s.tab===0?'on':'')+'" onclick="hist[pos].tab=0;render()">国試</button><button class="'+(s.tab===2?'on':'')+'" onclick="hist[pos].tab=2;render()">学校</button></div>';
   var rows=SAMPLE[s.s]||[];
   if(s.tab===0){h+=kTab(s.s)}else if(s.tab===3){h+=dTab(s)}else if(s.tab===2){
     var T=TEACH[s.s];
