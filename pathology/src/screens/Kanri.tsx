@@ -208,7 +208,7 @@ function MapPicker({ onPick, onBack }: { onPick: (s: string) => void; onBack: ()
 export default function Kanri({ store }: { store: Store }) {
   const [all, setAll] = useState<R7Q[] | null>(null)
   const [st, setSt] = useState<St>(loadSt)
-  const [view, setView] = useState<{ name: 'home' } | { name: 'plan' } | { name: 'subject'; s: string } | { name: 'text'; s: string }>({ name: 'home' })
+  const [view, setView] = useState<{ name: 'home' } | { name: 'plan' } | { name: 'subject'; s: string } | { name: 'text'; s: string; from?: 'plan' }>({ name: 'home' })
   const [play, setPlay] = useState<null | { title: string; list: R7Q[]; unit?: Unit; mission?: boolean; k: number }>(null)
   const [result, setResult] = useState<null | { ok: number; total: number; unit?: Unit; score?: number; pass?: boolean; mission?: boolean }>(null)
   const got = useRef(new Map<number, boolean>())
@@ -338,7 +338,7 @@ export default function Kanri({ store }: { store: Store }) {
 
   if (view.name === 'text') {
     if (!view.s) return <MapPicker onPick={(x) => setView({ name: 'text', s: x })} onBack={() => setView({ name: 'home' })} />
-    const back = () => setView({ name: 'subject', s: view.s })
+    const back = () => setView(view.from === 'plan' ? { name: 'plan' } : { name: 'subject', s: view.s })
     if (view.s === '病理学概論')
       return (
         <SimpleText
@@ -445,6 +445,23 @@ export default function Kanri({ store }: { store: Store }) {
             <div className="mt-1 flex gap-1.5 text-center text-[9px] text-slate-400">
               {days.map((d) => (<span key={d} className="flex-1">{new Date(d * 864e5).getUTCMonth() + 1}/{new Date(d * 864e5).getUTCDate()}<br />{st.log[d] ?? 0}</span>))}
             </div>
+          </div>
+
+          <h2 className="mb-2 mt-5 text-sm font-bold text-orange-300">▼ 学科(タップでシンプルテキスト)</h2>
+          <div className="grid grid-cols-2 gap-2">
+            {SUBJECTS.map((x) => {
+              const ss = subjStat(x)
+              const dn = due.filter((q) => subjOfQ(q) === x).length
+              return (
+                <button key={x} onClick={() => setView({ name: 'text', s: x, from: 'plan' })} className="card-btn flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 p-2.5 text-left">
+                  <span className="text-xl">{ICON[x]}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-extrabold">{x}</span>
+                    <span className="block text-[10px] text-slate-300">修了{ss.passed}/{ss.units}{dn ? ` ・復習${dn}` : ''}</span>
+                  </span>
+                </button>
+              )
+            })}
           </div>
 
           <h2 className="mb-2 mt-5 text-sm font-bold text-orange-300">▼ いつ何をやったか</h2>
