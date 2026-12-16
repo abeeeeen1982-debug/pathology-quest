@@ -276,7 +276,7 @@ function kTab(sj){var n=kItems(sj,0).length;if(!n)return'<div class="q"><p>こ�
 var DT=null,DS=null,DUR=45;
 function dKey(sj,sc){return 'gakushu-dash-'+U+'-'+sj+'-'+sc}
 function dPrev(sj,sc){try{return JSON.parse(localStorage.getItem(dKey(sj,sc)))}catch(e){return null}}
-var OPS={me:['🏃','前回の自分','',0],e:['🐢','かめ太','初級',4],m:['🐕','ポチ','中級',7],h:['🐆','ヒョウ丸','上級',11]};
+var OPS={me:['🏃','前回の自分','',0],e:['🐢','かめ太','初級',7],m:['🐕','ポチ','中級',12],h:['🐆','ヒョウ丸','上級',18]};
 function dItems(sj,sc){var out=[];var subs=sc==='ALL'?Object.keys(SM):[sj];subs.forEach(function(sj2){CURS=sj2;SM[sj2].chapters.forEach(function(c,ci){if(sc!=='ALL'&&sc>=0&&ci!==sc)return;c.nodes.forEach(function(n){out=out.concat(fcItems(n))})})});return out}
 function dTab(s){var sj=s.s,sc=s.sc==null?-1:s.sc,op=s.op||'me',p=dPrev(sj,sc),n=dItems(sj,sc).length;
   var h='<div class="q"><div style="font-size:18px;font-weight:900">🏃 '+DUR+'秒ダッシュ</div><div class="note" style="margin:4px 0 10px">'+DUR+'秒で何問答えられる? 正解した数だけ前に進みます。前回の自分(ゴースト)と競走!</div><div style="font-size:12px;font-weight:800;color:#9fb3cc;margin-bottom:6px">範囲</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">';
