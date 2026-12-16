@@ -133,7 +133,9 @@ function plan(){
   h+='</div><div style="display:flex;gap:6px;font-size:9px;color:#9fb3cc;text-align:center;margin-top:3px">';
   lab.forEach(function(l,i){h+='<span style="flex:1">'+l+'<br>'+bars[i]+'</span>'});
   h+='</div></div>';
-  h+='<h2>▼ いつ何をやったか</h2>';
+  h+='<h2>▼ 学科(タップでシンプルテキスト)</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
+  SUBJ.forEach(function(x,i){h+='<button class="card" style="margin:0;padding:9px" onclick="go({v:\'subject\',p:NOW,s:\''+x[0]+'\',tab:1})"><span style="font-size:20px">'+x[1]+'</span><span style="min-width:0"><span class="t" style="display:block;font-size:13px">'+x[0]+'</span><span class="s">修了'+(i%4)+'/'+(3+i%5)+(i%3===0?' ・復習'+(2+i%4):'')+'</span></span></button>'});
+  h+='</div><h2>▼ いつ何をやったか</h2>';
   HIST.forEach(function(x){h+='<div class="fact" style="display:flex;gap:8px;align-items:center;font-size:13px"><span style="flex:none;width:92px;font-size:11px;color:#9fb3cc">'+x[0]+'</span><span style="flex:1">'+esc(x[2])+(x[4]?' <b style="color:#34d399">'+x[4]+'</b>':'')+'</span><b>'+x[3]+'</b></div>'});
   h+='<h2>▼ 今日やること</h2><div class="q" style="border-color:rgba(251,146,60,.45);background:rgba(251,146,60,.1)"><div><b>復習 12問</b>(解剖学4・生理学3・病理学概論5)</div><div style="margin-top:4px"><b>新しい範囲</b> 病理学概論 第5ユニット(10問)</div><div class="sub" style="margin-top:4px">あす復習に来る予定:9問</div></div>';
   h+='<button class="big rev" style="text-align:center" onclick="go({v:\'review\'})"><b style="font-size:18px">はじめる ▶</b></button>';
