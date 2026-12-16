@@ -21,6 +21,7 @@ export default defineConfig({
         kokushi: p('./kokushi/index.html'),
         kanri: p('./kanri/index.html'),
         sample: p('./sample/index.html'),
+        gakushu: p('./gakushu/index.html'),
       },
     },
   },
