@@ -411,7 +411,7 @@ function Player60({ list, store, onExit, onDone }: { list: OrigQ[]; store: Store
   )
 }
 
-export function PlayerMC({ title, list, store, onExit, onDone, limitSec }: { title: string; list: R7Q[]; store: Store; onExit: () => void; onDone: (ok: number, total: number) => void; limitSec?: number }) {
+export function PlayerMC({ title, list, store, onExit, onDone, limitSec, onAnswer }: { onAnswer?: (q: R7Q, ok: boolean) => void; title: string; list: R7Q[]; store: Store; onExit: () => void; onDone: (ok: number, total: number) => void; limitSec?: number }) {
   const { save, update } = store
   const [picked, setPicked] = useState<number | null>(null)
   const [okCount, setOk] = useState(0)
@@ -435,6 +435,7 @@ export function PlayerMC({ title, list, store, onExit, onDone, limitSec }: { tit
     setPicked(i)
     const ok = i === q.answer
     if (ok) setOk((n) => n + 1)
+    onAnswer?.(q, ok)
     update((s) => ({ ...s, xp: s.xp + (ok ? 10 : 0) }))
     sfx(ok ? 'correct' : 'wrong', save.settings.sound)
     vibrate(ok ? 20 : [50, 40, 70])
