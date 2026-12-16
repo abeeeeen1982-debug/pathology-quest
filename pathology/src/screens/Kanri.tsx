@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, BookText, CalendarDays, ChevronLeft, Eye, EyeOff, Flame, Play, Search, Target } from 'lucide-react'
+import { ArrowLeft, BookText, CalendarDays, ChevronLeft, Flame, Layers, Play, Target } from 'lucide-react'
 import { PlayerMC } from './Original'
 import type { R7Q } from '../data/original'
 import { applyHelp } from '../data/kokushiHelp'
+import SimpleText from './SimpleText'
+import { QUESTIONS as PQ } from '../data/questions'
 import { shuffle } from '../lib/store'
 import type { useSave } from '../lib/store'
 
@@ -57,26 +59,150 @@ function buildUnits(all: R7Q[]): Record<string, Unit[]> {
   return out
 }
 
-// ---- シンプルテキスト(過去問の正解から自動作成) ----
+// ---- シンプルテキスト(構造マップ) ----
+// 病理学概論は、これまでの構造マップをそのまま使う。他の科目は、国試の過去問(正しい内容)を系統ごとの木にして同じ形で見せる。
 const NEG = /(誤っ|誤り|正しくない|でないもの|でないのは|ではないもの|ではないのは|含まれないもの|含まれないのは|ないものはどれ|ないのはどれ)/
-type Fact = { key: string; stem: string; text: string; n: number; slot: number }
-function buildFacts(all: R7Q[], subject: string): Fact[] {
-  const map = new Map<string, Fact>()
-  const add = (stem: string, text: string, slot: number) => {
+const BODY: [string, RegExp][] = [
+  ['🦴 骨・関節', /骨|関節|靭帯|椎|頭蓋|縫合|軟骨/],
+  ['💪 筋・運動', /筋|腱|収縮|反射/],
+  ['🧠 神経・脳', /神経|脳|脊髄|髄|視床|睡眠|脳波/],
+  ['❤️ 循環', /心臓|心筋|血管|動脈|静脈|血圧|冠状|リンパ|心拍|刺激伝導/],
+  ['🫁 呼吸', /肺|呼吸|気管|喉頭|横隔膜|鼻腔|酸素|胸郭/],
+  ['🍽️ 消化・栄養・代謝', /胃|腸|肝|膵|胆|食道|消化|唾液|口腔|栄養|糖質|脂質|ビタミン|代謝|吸収/],
+  ['🚽 腎・泌尿・生殖', /腎|尿|膀胱|卵巣|子宮|精巣|性周期|生殖|前立腺|月経|妊娠/],
+  ['🧪 ホルモン', /ホルモン|甲状腺|副腎|下垂体|インスリン|膵島|プロラクチン|バソプレシン/],
+  ['👁️ 感覚器・皮膚', /眼|視覚|聴覚|味覚|耳|嗅|皮膚|網膜|痛覚|感覚/],
+  ['🩸 血液・免疫', /血液|赤血球|白血球|血漿|血小板|免疫|抗体|リンパ球|アレルギー/],
+  ['🔬 細胞・体液・体温', /細胞|DNA|RNA|体温|体液|浸透圧|pH|恒常性/],
+]
+const RULES: Record<string, [string, RegExp][]> = {
+  解剖学: BODY,
+  生理学: BODY,
+  臨床医学: [...BODY, ['🦠 感染症・腫瘍', /感染|ウイルス|細菌|癌|腫瘍|結核|肝炎/], ['🩺 診察・症候', /症状|徴候|診察|検査|所見|疾患|症候群|障害/]],
+  医療概論: [['⚖️ 倫理・権利', /倫理|権利|同意|インフォームド|プライバシ|守秘/], ['🏥 医療・福祉制度', /医療|福祉|介護|保険|制度|法/], ['📜 歴史・人物', /歴史|年|創始|提唱/], ['🌿 健康・疾病観', /健康|疾病|QOL|生活習慣|ヘルス/]],
+  '衛生・公衆衛生': [['🦠 感染症・予防', /感染|予防|ワクチン|接種|消毒|疫学/], ['📊 統計・疫学', /統計|率|死亡|出生|疫学|調査/], ['🏭 環境・労働・食品', /環境|労働|食品|公害|水|空気|騒音|職業/], ['👶 母子・成人・精神', /母子|妊産|乳児|高齢|精神|成人|学校/]],
+  関係法規: [['📘 あはき法(免許・業務)', /あん摩|はり師|きゅう師|免許|業務|施術|広告|届出|施術所/], ['👨‍⚕️ 医師法・医療法', /医師|医療法|病院|診療|薬|保健師|医療/], ['⚠️ 罰則・その他', /罰|処分|取消|違反|条|法/]],
+  東洋医学概論: [['☯️ 陰陽五行', /陰陽|五行|相生|相克|五臓|五色|五味/], ['🫀 蔵象(五臓六腑)', /肝|心|脾|肺|腎|胆|小腸|胃|大腸|膀胱|三焦|臓|腑/], ['💧 気血津液', /気|血|津液|精|営|衛/], ['🧭 病因・病機', /病因|病機|外邪|風|寒|暑|湿|燥|火|七情|内傷/], ['👀 診察・証・治則', /診|脈|舌|弁証|証|治則|望|聞|問|切/]],
+  経絡経穴概論: [['🛤️ 経絡・奇経八脈', /経絡|奇経|督脈|任脈|衝脈|帯脈|経脈|流注/], ['📍 経穴の部位(取穴)', /部位|取穴|穴|経穴|横指|骨度/], ['⭐ 要穴(五行穴・原穴など)', /要穴|原穴|郄|絡穴|募|兪|五行|井|栄|輸|経|合|八会|交会/]],
+  東洋医学臨床論: [['📍 治療の基本・原則', /治療|原則|適応|効果|目的|方法|方針|手技/], ['🪡 はり(刺鍼)', /はり|鍼|刺鍼|置鍼|雀啄|旋撚|寸|刺入|抜鍼/], ['🔥 きゅう(灸)', /きゅう|灸|艾|温灸|施灸|透熱|知熱/], ['⚠️ 安全・感染・事故', /禁忌|消毒|感染|副作用|事故|折鍼|気胸|滅菌|衛生|過誤/], ['🩺 症状別の治療', /痛|症|病|麻痺|障害|こり|炎|症候群/]],
+}
+const topicOf = (subj: string, text: string): string => {
+  for (const [name, re] of RULES[subj] ?? []) if (re.test(text)) return name
+  return '📦 総論・その他'
+}
+type Node = { key: string; t: string; stem: string; note?: string; neg: boolean; kq: number[]; topic: string }
+function buildMap(all: R7Q[], subject: string): { topic: string; nodes: Node[]; n: number }[] {
+  const map = new Map<string, Node>()
+  const add = (q: R7Q, text: string, neg: boolean) => {
     const key = text.replace(/\s/g, '')
     if (key.length < 4) return
-    const f = map.get(key)
-    if (f) f.n++
-    else map.set(key, { key, stem, text, n: 1, slot })
+    const cur = map.get(key)
+    if (cur) {
+      if (!cur.kq.includes(q.no)) cur.kq.push(q.no)
+      if (!cur.note && q.note) cur.note = q.note
+    } else map.set(key, { key, t: text, stem: q.q.replace(/\n/g, ' '), note: q.note, neg, kq: [q.no], topic: topicOf(subject, q.q + text) })
   }
   for (const q of all) {
     if (subjOfQ(q) !== subject) continue
-    const stem = q.q.replace(/\n/g, ' ')
-    const slot = q.no % 1000
-    if (NEG.test(stem)) q.choices.forEach((c, i) => i !== q.answer && add(stem, c, slot))
-    else add(stem, q.choices[q.answer], slot)
+    if (NEG.test(q.q)) q.choices.forEach((c, i) => i !== q.answer && add(q, c, true))
+    else add(q, q.choices[q.answer], false)
   }
-  return [...map.values()].sort((a, b) => b.n - a.n || a.slot - b.slot)
+  const by = new Map<string, Node[]>()
+  for (const nd of map.values()) by.set(nd.topic, [...(by.get(nd.topic) ?? []), nd])
+  return [...by.entries()]
+    .map(([topic, nodes]) => ({ topic, nodes: nodes.sort((a, b) => b.kq.length - a.kq.length), n: nodes.reduce((a, x) => a + x.kq.length, 0) }))
+    .sort((a, b) => b.n - a.n)
+}
+
+function AutoMap({ all, s, onBack, onSolve }: { all: R7Q[]; s: string; onBack: () => void; onSolve: (ids: number[], title: string) => void }) {
+  const [deep, setDeep] = useState(false)
+  const groups = useMemo(() => buildMap(all, s), [all, s])
+  const body = useRef<HTMLDivElement>(null)
+  const jump = (i: number) => (body.current?.querySelector(`#g-${i}`) as HTMLElement | null)?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  return (
+    <div className="flex h-full flex-col">
+      <div className="px-4 pb-2 safe-top">
+        <div className="flex items-center gap-2">
+          <button aria-label="戻る" onClick={onBack} className="card-btn rounded-xl bg-white/10 p-2"><ChevronLeft size={20} /></button>
+          <div className="min-w-0 flex-1">
+            <h1 className="text-lg font-black leading-tight">{ICON[s]} {s}:シンプルテキスト</h1>
+            <div className="text-[11px] text-emerald-300">全体の構造マップ(🔥=国試で何回出たか)</div>
+          </div>
+          <button onClick={() => setDeep(!deep)} className={`card-btn flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-black ${deep ? 'bg-sky-500 text-[#04202e]' : 'bg-emerald-500 text-[#04231a]'}`}>
+            <Layers size={14} />{deep ? 'くわしく' : 'ざっくり'}
+          </button>
+        </div>
+      </div>
+      <div ref={body} className="flex-1 overflow-y-auto px-4 pb-10 safe-bottom">
+        <div className="mb-4 rounded-2xl border border-white/15 bg-white/5 p-3">
+          <div className="mb-2 text-xs font-black text-emerald-300">▼ {s}の全体の流れ(タップでその分野へ)</div>
+          <div className="space-y-1">
+            {groups.map((g, i) => (
+              <button key={g.topic} onClick={() => jump(i)} className="card-btn flex w-full items-center justify-between rounded-xl bg-black/25 px-3 py-2 text-left">
+                <span className="text-sm font-black">{g.topic}</span>
+                <span className="text-[11px] text-slate-300">{g.nodes.length}項目・出題{g.n}回</span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-[10px] leading-relaxed text-slate-400">国試の過去問(第29〜34回)の「正しい内容」を、分野ごとにまとめた構造マップです。分野分けはキーワードによる自動分類のため、少しずれる項目があります。</p>
+        </div>
+        {groups.map((g, i) => (
+          <section key={g.topic} id={`g-${i}`} className="mb-5 scroll-mt-2">
+            <div className="rounded-2xl bg-gradient-to-r from-[#12305a] to-[#0d2547] p-3">
+              <div className="text-[11px] text-emerald-300">{s} ・ 出題{g.n}回</div>
+              <div className="text-base font-black">{g.topic}</div>
+            </div>
+            <div className="mt-2 -ml-3">
+              {g.nodes.map((n) => (
+                <div key={n.key} className="relative ml-3 border-l-2 border-emerald-400 pl-3">
+                  <div className="my-1.5 rounded-xl bg-white/5 px-2.5 py-1.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
+                      <span className="text-[14px] font-bold">{n.t}</span>
+                      {n.kq.length > 1 && <span className="rounded bg-red-600 px-1.5 py-px text-[10px] font-black">🔥{n.kq.length}回</span>}
+                    </div>
+                    {deep && (
+                      <>
+                        {n.note && <div className="mt-0.5 text-[13px] leading-relaxed text-slate-200">{n.note}</div>}
+                        <div className="mt-0.5 text-[11px] leading-relaxed text-slate-400">出題された問い:{n.stem.length > 70 ? n.stem.slice(0, 70) + '…' : n.stem}</div>
+                        {n.neg && <div className="mt-1 rounded-md bg-red-500/15 px-2 py-1 text-[12px] font-bold leading-relaxed text-red-200">⚠ 「誤っているもの」を選ぶ問題で出た、正しい内容です。</div>}
+                      </>
+                    )}
+                    <button onClick={() => onSolve(n.kq, `国試:${n.t.slice(0, 18)}`)} className="card-btn mt-2 flex min-h-[36px] w-full items-center justify-center rounded-lg bg-sky-500 px-1 py-1.5 text-[13px] font-black text-[#04202e]">
+                      🏛 国家試験({n.kq.length}問)
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function MapPicker({ onPick, onBack }: { onPick: (s: string) => void; onBack: () => void }) {
+  return (
+    <div className="flex h-full flex-col">
+      <div className="px-4 pb-2 safe-top">
+        <div className="flex items-center gap-2">
+          <button aria-label="戻る" onClick={onBack} className="card-btn rounded-xl bg-white/10 p-2"><ChevronLeft size={20} /></button>
+          <h1 className="text-lg font-black">📖 シンプルテキスト</h1>
+        </div>
+        <p className="mt-1 text-[11px] text-slate-300">科目をえらぶと、全体の構造マップが開きます</p>
+      </div>
+      <div className="flex-1 space-y-2 overflow-y-auto px-4 pb-8 safe-bottom">
+        {SUBJECTS.map((x) => (
+          <button key={x} onClick={() => onPick(x)} className="card-btn flex w-full items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-3 text-left">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-black/30 text-2xl">{ICON[x]}</div>
+            <div className="font-extrabold">{x}</div>
+            {x === '病理学概論' && <span className="ml-auto rounded-md bg-emerald-500/30 px-2 py-0.5 text-[10px] font-black text-emerald-200">先生用の詳しい版</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 export default function Kanri({ store }: { store: Store }) {
@@ -132,6 +258,7 @@ export default function Kanri({ store }: { store: Store }) {
   }, [all, units, st, T])
 
   const answerLog = (q: R7Q, ok: boolean) => {
+    if (q.no < 1000) return // 病理クエストの例題は、復習の記録には入れない
     got.current.set(q.no, ok)
     setSt((s) => {
       const cur = s.q[q.no] ?? { b: 0, d: T, n: 0, w: 0 }
@@ -204,12 +331,30 @@ export default function Kanri({ store }: { store: Store }) {
         )}
         <p className="mt-3 text-xs text-slate-400">間違えた問題は明日、正解した問題は3日後・1週間後…と間をあけて復習に出ます。</p>
         <button onClick={() => setResult(null)} className="card-btn mt-8 w-full max-w-xs rounded-2xl bg-emerald-500 py-3.5 font-black text-[#04231a]">
-          ホームへ
+          もどる
         </button>
       </div>
     )
 
-  if (view.name === 'text') return <TextView all={all} s={view.s} onBack={() => setView({ name: 'subject', s: view.s })} />
+  if (view.name === 'text') {
+    if (!view.s) return <MapPicker onPick={(x) => setView({ name: 'text', s: x })} onBack={() => setView({ name: 'home' })} />
+    const back = () => setView({ name: 'subject', s: view.s })
+    if (view.s === '病理学概論')
+      return (
+        <SimpleText
+          onClose={back}
+          onSolve={(ids, title, kind) => {
+            // kq=国試の問題番号、それ以外は病理クエストの例題・ひっかけ問題
+            const list: R7Q[] =
+              kind === 'kq'
+                ? ids.map((id) => all.find((q) => q.no === id)).filter((q): q is R7Q => !!q)
+                : ids.map((id) => PQ.find((q) => q.id === id)).filter((q): q is NonNullable<typeof q> => !!q).map((q) => ({ no: q.id, q: q.q, choices: [...q.choices], answer: q.answer, note: q.explain, label: `病理 問${q.id}` }))
+            if (list.length) start(title, list)
+          }}
+        />
+      )
+    return <AutoMap all={all} s={view.s} onBack={back} onSolve={(ids, title) => start(title, ids.map((id) => all.find((q) => q.no === id)).filter((q): q is R7Q => !!q))} />
+  }
 
   if (view.name === 'subject') {
     const s = view.s
@@ -422,72 +567,6 @@ function Tile({ icon, label, value }: { icon: React.ReactNode; label: string; va
         {label}
       </div>
       <div className="text-base font-extrabold">{value}</div>
-    </div>
-  )
-}
-
-// ---- シンプルテキスト:過去問の「正しい内容」を、よく出る順にまとめる ----
-function TextView({ all, s: s0, onBack }: { all: R7Q[]; s: string; onBack: () => void }) {
-  const [s, setS] = useState(s0 || SUBJECTS[0])
-  const [kw, setKw] = useState('')
-  const [sheet, setSheet] = useState(true)
-  const [open, setOpen] = useState<Set<string>>(new Set())
-  const facts = useMemo(() => buildFacts(all, s), [all, s])
-  const shown = useMemo(() => {
-    const k = kw.trim()
-    return (k ? facts.filter((f) => (f.text + f.stem).includes(k)) : facts).slice(0, 300)
-  }, [facts, kw])
-  return (
-    <div className="flex h-full flex-col">
-      <div className="px-4 pb-2 safe-top">
-        <div className="flex items-center gap-2">
-          <button aria-label="戻る" onClick={onBack} className="card-btn rounded-xl bg-white/10 p-2">
-            <ChevronLeft size={20} />
-          </button>
-          <h1 className="flex-1 text-lg font-black">📖 シンプルテキスト</h1>
-          <button
-            onClick={() => {
-              setSheet(!sheet)
-              setOpen(new Set())
-            }}
-            className={`card-btn flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-black ${sheet ? 'bg-red-600' : 'bg-white/10'}`}
-          >
-            {sheet ? <EyeOff size={14} /> : <Eye size={14} />}赤シート{sheet ? 'ON' : 'OFF'}
-          </button>
-        </div>
-        <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1 text-xs font-bold">
-          {SUBJECTS.map((x) => (
-            <button key={x} onClick={() => setS(x)} className={`card-btn shrink-0 rounded-full px-3 py-1.5 ${s === x ? 'bg-indigo-500' : 'bg-white/10'}`}>
-              {ICON[x]} {x}
-            </button>
-          ))}
-        </div>
-        <div className="mt-2 flex items-center gap-2 rounded-xl border border-white/15 bg-black/25 px-3">
-          <Search size={16} className="text-slate-400" />
-          <input value={kw} onChange={(e) => setKw(e.target.value)} placeholder="キーワード検索" className="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-slate-500" style={{ userSelect: 'text' }} />
-        </div>
-        <p className="mt-1.5 text-[10px] leading-relaxed text-slate-400">国試の過去問(第29〜34回)の「正しい内容」を自動でまとめたものです。よく出る順。×数字=過去6回での出題数。解説文は書いていません。</p>
-      </div>
-      <div className="flex-1 space-y-2 overflow-y-auto px-4 pb-8 safe-bottom">
-        {shown.map((f) => {
-          const hide = sheet && !open.has(f.key)
-          return (
-            <div key={f.key} className="rounded-2xl border border-white/15 bg-white/5 p-3">
-              <div className="mb-1 flex items-center gap-1.5 text-[10px] text-slate-400">
-                {f.n > 1 && <span className="rounded-md bg-red-600 px-1.5 py-0.5 font-black text-white">×{f.n}回出題</span>}
-                <span className="line-clamp-2">{f.stem}</span>
-              </div>
-              <button
-                onClick={() => setOpen((o) => new Set(o).add(f.key))}
-                className={`w-full rounded-lg px-2 py-1.5 text-left text-[15px] font-bold leading-relaxed ${hide ? 'bg-red-600/90 text-transparent' : 'bg-emerald-500/15 text-emerald-100'}`}
-              >
-                {f.text}
-              </button>
-            </div>
-          )
-        })}
-        {!shown.length && <p className="py-8 text-center text-sm text-slate-400">該当なし</p>}
-      </div>
     </div>
   )
 }

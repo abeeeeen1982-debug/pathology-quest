@@ -138,10 +138,18 @@ function subject(s){
       h+='<div class="note">学校の試験(先生ごとの問題・傾向・間違え問題)は、国試とは別枠でここにまとめます。国試のタブとはいつでも行き来できます。</div>';
     }
   }else{
-    h+='<div class="note" style="margin-top:0">国試の過去問から「正しい内容」を自動でまとめ、よく出る順に並べます。タップで赤シートを外せます。</div><div style="height:8px"></div>';
+    var deep=!!s.deep;
+    h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div class="sub">全体の構造マップ(🔥=国試で何回出たか)</div><button class="hintb" style="margin:0;background:'+(deep?'#0ea5e9;color:#04202e':'#10b981;color:#04231a')+'" onclick="hist[pos].deep=!hist[pos].deep;render()">☰ '+(deep?'くわしく':'ざっくり')+'</button></div>';
+    h+='<div class="q"><div style="font-size:12px;font-weight:900;color:#6ee7b7;margin-bottom:6px">▼ '+esc(s.s)+'の全体の流れ(タップでその分野へ)</div>';
+    ['🦴 骨・関節','💪 筋・運動','🧠 神経・脳','❤️ 循環'].forEach(function(g,i){h+='<div class="card" style="margin:0 0 4px;padding:8px 12px;background:rgba(0,0,0,.25)"><b style="font-size:14px">'+g+'</b><span class="s" style="margin-left:auto">'+(5-i)+'項目・出題'+(12-i*2)+'回</span></div>'});
+    h+='<div class="note" style="margin:6px 0 0">病理学概論は、これまでの先生用の詳しい構造マップ。他の科目は、国試の過去問から同じ形で組み立てます。</div></div>';
+    h+='<div style="background:linear-gradient(90deg,#12305a,#0d2547);border-radius:16px;padding:10px 12px;margin-bottom:8px"><div style="font-size:11px;color:#6ee7b7">'+esc(s.s)+' ・ 出題12回</div><div style="font-size:16px;font-weight:900">🦴 骨・関節</div></div>';
     rows.forEach(function(r,i){
-      h+='<div class="fact"><small>'+(i===0?'<b>×3回出題</b>':'')+esc(r[2].slice(0,40))+'…</small><button class="hide" onclick="this.className=\'\'">'+esc(r[3][r[4]])+'</button></div>';
+      h+='<div style="border-left:2px solid #34d399;padding-left:10px;margin:0 0 8px 8px"><div style="background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><span style="width:8px;height:8px;border-radius:9px;background:#34d399"></span><b style="font-size:14px">'+esc(r[3][r[4]])+'</b>'+(i===0?'<span style="background:#dc2626;border-radius:5px;padding:0 6px;font-size:10px;font-weight:900">🔥3回</span>':'')+'</div>'
+        +(deep?'<div style="font-size:13px;line-height:1.7;color:#e2e8f0;margin-top:4px">'+esc(r[6]||'')+'</div><div style="font-size:11px;color:#9fb3cc;margin-top:3px">出題された問い:'+esc(r[2].slice(0,60))+'</div>':'')
+        +'<button class="card" style="margin:8px 0 0;justify-content:center;background:#0ea5e9;color:#04202e;border:0;padding:8px;font-weight:900" onclick="toast(\'本番では、この内容の国家試験問題が出ます\')">🏛 国家試験(3問)</button></div></div>';
     });
+    if(!rows.length)h+='<div class="note">(サンプルにはこの科目のデータは入れていません)</div>';
   }
   A.innerHTML=h;
 }
