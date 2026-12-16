@@ -227,26 +227,31 @@ function kTab(sj){var n=kItems(sj,0).length;if(!n)return'<div class="q"><p>こ�
 var DT=null,DS=null,DUR=45;
 function dKey(sj,sc){return 'gakushu-dash-'+U+'-'+sj+'-'+sc}
 function dPrev(sj,sc){try{return JSON.parse(localStorage.getItem(dKey(sj,sc)))}catch(e){return null}}
-function dItems(sj,sc){CURS=sj;var out=[];SM[sj].chapters.forEach(function(c,ci){if(sc>=0&&ci!==sc)return;c.nodes.forEach(function(n){out=out.concat(fcItems(n))})});return out}
-function dTab(s){var sj=s.s,sc=s.sc==null?-1:s.sc,p=dPrev(sj,sc),n=dItems(sj,sc).length;
+var OPS={me:['🏃','前回の自分','',0],e:['🐢','かめ太','初級',4],m:['🐕','ポチ','中級',7],h:['🐆','ヒョウ丸','上級',11]};
+function dItems(sj,sc){var out=[];var subs=sc==='ALL'?Object.keys(SM):[sj];subs.forEach(function(sj2){CURS=sj2;SM[sj2].chapters.forEach(function(c,ci){if(sc!=='ALL'&&sc>=0&&ci!==sc)return;c.nodes.forEach(function(n){out=out.concat(fcItems(n))})})});return out}
+function dTab(s){var sj=s.s,sc=s.sc==null?-1:s.sc,op=s.op||'me',p=dPrev(sj,sc),n=dItems(sj,sc).length;
   var h='<div class="q"><div style="font-size:18px;font-weight:900">🏃 '+DUR+'秒ダッシュ</div><div class="note" style="margin:4px 0 10px">'+DUR+'秒で何問答えられる? 正解した数だけ前に進みます。前回の自分(ゴースト)と競走!</div><div style="font-size:12px;font-weight:800;color:#9fb3cc;margin-bottom:6px">範囲</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">';
   h+='<button class="mb" style="width:auto;padding:7px 12px;background:'+(sc<0?'#fb923c':'rgba(255,255,255,.1)')+';color:'+(sc<0?'#2b1400':'#e8f1fb')+'" onclick="hist[pos].sc=-1;render()">'+esc(sj)+'ぜんぶ</button>';
+  h+='<button class="mb" style="width:auto;padding:7px 12px;background:'+(sc==='ALL'?'#fb923c':'rgba(255,255,255,.1)')+';color:'+(sc==='ALL'?'#2b1400':'#e8f1fb')+'" onclick="hist[pos].sc=\'ALL\';render()">全科目ぜんぶ</button>';
   SM[sj].chapters.forEach(function(c,ci){var on=sc===ci;h+='<button class="mb" style="width:auto;padding:7px 12px;background:'+(on?'#fb923c':'rgba(255,255,255,.1)')+';color:'+(on?'#2b1400':'#e8f1fb')+'" onclick="hist[pos].sc='+ci+';render()">'+esc(SM[sj].cats[ci].short)+'</button>'});
+  h+='</div><div style="font-size:12px;font-weight:800;color:#9fb3cc;margin-bottom:6px">対戦相手</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px">';
+  ['me','e','m','h'].forEach(function(k){var o=OPS[k],on=op===k;h+='<button class="mb" style="padding:8px 2px;background:'+(on?'#fb923c':'rgba(255,255,255,.1)')+';color:'+(on?'#2b1400':'#e8f1fb')+'" onclick="hist[pos].op=\''+k+'\';render()"><span style="font-size:24px;display:block">'+o[0]+'</span><span style="font-size:10px;display:block">'+o[1]+'</span><span style="font-size:9px;display:block;opacity:.8">'+(o[2]||'ゴースト')+'</span></button>'});
   h+='</div><div style="font-size:13px;margin-bottom:10px">'+(p?'前回の記録: <b>'+p.n+'問正解</b>('+p.tot+'問中・'+ago(p.t)+')':'前回の記録: まだありません(はじめは並走ペースのゴーストと競走)')+'</div>';
   h+=n>=2?'<button class="big rev" style="text-align:center" onclick="dGo()"><b style="font-size:18px">スタート ▶</b></button>':'<div class="note">この範囲は問題が少なすぎます。</div>';
   return h+'</div>'}
-function dGo(){var s=hist[pos],sj=s.s,sc=s.sc==null?-1:s.sc,it=shuf(dItems(sj,sc));if(it.length<2)return;
-  var p=dPrev(sj,sc),pt=p?p.times:[9,18,27,36,45].map(function(x){return x-3});
-  DS={sj:sj,sc:sc,items:it,i:0,ok:0,tot:0,t0:Date.now(),times:[],miss:[],prev:p,pt:pt,scale:Math.max(pt.length,5)+2,done:0};
+function dGo(){var s=hist[pos],sj=s.s,sc=s.sc==null?-1:s.sc,it=shuf(dItems(sj,sc)),op=s.op||'me';if(it.length<2)return;
+  var p=dPrev(sj,sc),pt;
+  if(op==='me')pt=p?p.times:[9,18,27,36,45].map(function(x){return x-3});else{var N=OPS[op][3];pt=[];for(var k=1;k<=N;k++)pt.push(Math.min(44,k*(DUR-2)/N+(Math.random()-.5)*(DUR/N)*.5))}
+  DS={sj:sj,sc:sc,op:op,items:it,i:0,ok:0,tot:0,t0:Date.now(),times:[],miss:[],prev:p,pt:pt,scale:Math.max(pt.length,5)+2,done:0};
   dDraw();if(DT)clearInterval(DT);DT=setInterval(dTick,100);window.scrollTo(0,0)}
 function dDraw(){var D=DS,c=D.items[D.i%D.items.length],sx='transform:scaleX(-1);display:inline-block';
-  var h='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">'+esc(D.sj)+'</b><b id="dt" style="font-size:26px">'+DUR+'</b></div><div style="height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:4px 0 12px"><div id="db" style="height:100%;width:100%;background:#fb923c"></div></div>';
+  var h='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:13px">'+esc(D.sc==='ALL'?'全科目':D.sj)+'</b><b id="dt" style="font-size:26px">'+DUR+'</b></div><div style="height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:4px 0 12px"><div id="db" style="height:100%;width:100%;background:#fb923c"></div></div>';
   h+='<div style="position:relative;border-radius:14px;background:rgba(0,0,0,.28);padding:6px 10px 6px 4px;margin-bottom:12px"><div style="position:absolute;right:6px;top:2px;font-size:22px">🏁</div>';
-  h+='<div class="lane" style="position:relative;height:38px;border-bottom:1px dashed rgba(255,255,255,.2)"><span id="gh" style="position:absolute;left:0;top:0;transition:left .3s linear"><i class="rn" style="opacity:.55;filter:grayscale(1)">🏃</i></span><small style="position:absolute;left:4px;bottom:1px;font-size:9px;color:#9fb3cc">前回の自分</small></div>';
+  h+='<div class="lane" style="position:relative;height:38px;border-bottom:1px dashed rgba(255,255,255,.2)"><span id="gh" style="position:absolute;left:0;top:0;transition:left .3s linear"><i class="rn" style="'+(D.op==='me'?'opacity:.55;filter:grayscale(1)':'')+'">'+OPS[D.op][0]+'</i></span><small style="position:absolute;left:4px;bottom:1px;font-size:9px;color:#9fb3cc">'+OPS[D.op][1]+(OPS[D.op][2]?'('+OPS[D.op][2]+')':'')+'</small></div>';
   h+='<div class="lane" style="position:relative;height:38px"><span id="me" style="position:absolute;left:0;top:0;transition:left .3s cubic-bezier(.2,.9,.3,1.2)"><b id="mt" class="tr">💨</b><i class="rn">🏃</i></span><small style="position:absolute;left:4px;bottom:1px;font-size:9px;color:#6ee7b7">じぶん</small></div></div>';
   h+='<div id="dq" class="q"><p style="font-size:15px">'+esc(c.q)+'</p>';
   c.ch.forEach(function(t,i){h+='<button class="ch" onclick="dAns('+i+')">'+['A','B'][i]+' '+esc(t)+'</button>'});
-  h+='</div><div id="dfb" style="text-align:center;font-weight:900;height:22px"></div><div style="text-align:center;font-size:13px;color:#9fb3cc">正解 <b id="dn" style="font-size:20px;color:#fff">'+D.ok+'</b> 問 ／ 前回 '+(D.prev?D.prev.n:'―')+' 問</div>';
+  h+='</div><div id="dfb" style="text-align:center;font-weight:900;height:22px"></div><div style="text-align:center;font-size:13px;color:#9fb3cc">正解 <b id="dn" style="font-size:20px;color:#fff">'+D.ok+'</b> 問 ／ '+(D.op==='me'?'前回 '+(D.prev?D.prev.n:'―'):OPS[D.op][1]+' '+D.pt.length)+' 問</div>';
   A.innerHTML=h}
 function dPos(n){return Math.min(n/DS.scale,1)}
 function dTick(){var D=DS;if(!D||D.done)return;var el=(Date.now()-D.t0)/1000,left=Math.max(0,DUR-el);
@@ -265,9 +270,9 @@ function dAns(i){var D=DS;if(!D||D.done)return;var c=D.items[D.i%D.items.length]
 function dEnd(){var D=DS;if(D.done)return;D.done=1;clearInterval(DT);DT=null;
   var p=D.prev,rec={n:D.ok,tot:D.tot,times:D.times,t:Date.now()};
   try{localStorage.setItem(dKey(D.sj,D.sc),JSON.stringify(rec))}catch(e){}
-  QL.push({t:Date.now(),s:D.sj,node:'ダッシュ('+(D.sc<0?'ぜんぶ':SM[D.sj].cats[D.sc].short)+')',kind:'dash',ok:D.ok,n:D.tot});try{localStorage.setItem(LK,JSON.stringify(QL))}catch(e){}
-  var res=!p?'初回の記録です。次回はこの '+D.ok+'問 と競走します':D.ok>p.n?'🎉 前回に勝った! (+'+(D.ok-p.n)+')':D.ok===p.n?'🤝 前回と同点':'😤 惜しい… (前回より −'+(p.n-D.ok)+')';
-  var h='<h1>🏁 ゴール!</h1><div class="q" style="text-align:center"><div style="font-size:13px;color:#9fb3cc">'+esc(D.sj)+'</div><div style="font-size:44px;font-weight:900">'+D.ok+' 問正解</div><div style="font-size:13px;color:#9fb3cc">'+D.tot+'問中 ・ 正答率 '+(D.tot?Math.round(D.ok/D.tot*100):0)+'%</div>'+(p?'<div style="margin-top:6px">前回: '+p.n+'問</div>':'')+'<div style="margin-top:8px;font-weight:900;font-size:16px;color:#fcd34d">'+res+'</div></div>';
+  QL.push({t:Date.now(),s:D.sc==='ALL'?'全科目':D.sj,node:'ダッシュ('+(D.sc==='ALL'?'全科目':D.sc<0?'ぜんぶ':SM[D.sj].cats[D.sc].short)+')',kind:'dash',ok:D.ok,n:D.tot});try{localStorage.setItem(LK,JSON.stringify(QL))}catch(e){}
+  var opn=D.op==='me'?(p?p.n:null):D.pt.length,onm=OPS[D.op][1];var res=opn===null?'初回の記録です。次回はこの '+D.ok+'問 と競走します':D.op!=='me'?(D.ok>opn?'🎉 '+onm+'に勝った!':D.ok===opn?'🤝 '+onm+'と引き分け':'😤 '+onm+'に負けた… (あと'+(opn-D.ok+1)+'問で勝ち)'):D.ok>p.n?'🎉 前回に勝った! (+'+(D.ok-p.n)+')':D.ok===p.n?'🤝 前回と同点':'😤 惜しい… (前回より −'+(p.n-D.ok)+')';
+  var h='<h1>🏁 ゴール!</h1><div class="q" style="text-align:center"><div style="font-size:13px;color:#9fb3cc">'+esc(D.sc==='ALL'?'全科目':D.sj)+'</div><div style="font-size:44px;font-weight:900">'+D.ok+' 問正解</div><div style="font-size:13px;color:#9fb3cc">'+D.tot+'問中 ・ 正答率 '+(D.tot?Math.round(D.ok/D.tot*100):0)+'%</div>'+(p?'<div style="margin-top:6px">前回: '+p.n+'問</div>':'')+'<div style="margin-top:8px;font-weight:900;font-size:16px;color:#fcd34d">'+res+'</div></div>';
   if(D.miss.length){h+='<h2>▼ まちがえた問題</h2>';D.miss.slice(0,8).forEach(function(c){h+='<div class="fact"><b>'+esc(c.q)+'</b><div style="margin-top:4px;font-size:13px;color:#6ee7b7">正解: '+esc(c.a)+'</div>'+(c.w?'<div style="font-size:12px;color:#fecaca;font-weight:700;margin-top:3px">⚠ '+esc(c.w)+'</div>':'')+'</div>'})}
   h+='<button class="big rev" style="text-align:center;margin-top:8px" onclick="dGo()"><b style="font-size:16px">もう一度 ▶</b></button><button class="big" style="text-align:center;margin-top:8px" onclick="render()"><b style="font-size:15px">◀ もどる</b></button>';
   A.innerHTML=h;window.scrollTo(0,0)}
