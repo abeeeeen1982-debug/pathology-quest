@@ -197,7 +197,7 @@ var KL={fc:'一問一答',kq:'国試チャレンジ',dash:'45秒ダッシュ'};
 function lastTxt(s,t){var o=[];['fc','kq'].forEach(function(k){var a=QL.filter(function(x){return x.s===s&&x.node===t&&x.kind===k});if(a.length){var l=a[a.length-1];o.push(KL[k]+' '+ago(l.t)+' '+l.ok+'/'+l.n)}});return o.length?'前回: '+o.join(' ／ '):'前回: まだやっていません'}
 function flatD(l,a){l.forEach(function(x){if(x.d)a.push(x);if(x.c)flatD(x.c,a)});return a}
 function fcItems(n){var pool=[];SM[CURS].chapters.forEach(function(c){flatD(c.nodes,pool)});var a=[];
-  function add(x){if(!x.d)return;var i=pool.indexOf(x),o=null,k;for(k=1;k<pool.length;k++){var y=pool[(i+k)%pool.length];if(y.d!==x.d){o=y;break}}if(!o)return;var ci=(a.length+x.t.length)%2;var ch=ci?[o.d,x.d]:[x.d,o.d];a.push({q:'「'+x.t+'」の説明として正しいのはどちら?',ch:ch,ci:ci,a:x.d,w:x.w||''})}
+  function add(x){if(!x.d)return;var i=pool.indexOf(x),o=null,k;for(k=1;k<pool.length;k++){var y=pool[(i+k)%pool.length];if(y.d!==x.d){o=y;break}}if(!o)return;var ci=(a.length+x.t.length)%2;var ch=ci?[o.d,x.d]:[x.d,o.d];var cn='';SM[CURS].chapters.forEach(function(c,k){if(flatD(c.nodes,[]).indexOf(x)>=0)cn=SM[CURS].cats[k].name});a.push({q:'「'+x.t+'」の説明として正しいのはどちら?',ch:ch,ci:ci,a:x.d,w:x.w||'',hint:(cn?'【'+cn+'】の中の項目です。':'')+'正解の説明は「'+x.d.slice(0,6)+'…」で始まります。'})}
   add(n);(n.c||[]).forEach(add);return a}
 function nodeBtns(n){
   var id=NODES.length;NODES.push({s:CURS,n:n});
@@ -240,6 +240,7 @@ function quiz(s){
   h+='<div class="sub" style="margin-top:6px">'+(s.i+1)+' / '+n+'</div><div style="margin-top:8px"></div>';
   if(s.kind==='fc'){var c=s.items[s.i];
     h+='<div class="q"><p style="font-size:16px">'+esc(c.q)+'</p>';
+    if(c.hint&&!s.st)h+='<button class="hintb'+(s.hint?' on':'')+'" onclick="kqHint()">💡 ヒント</button>'+(s.hint?'<div class="hint" style="display:block">'+esc(c.hint)+'</div>':'');
     c.ch.forEach(function(t,i){var cl='ch';if(s.st){if(i===c.ci)cl+=' ok';else if(i===s.pick)cl+=' ng'}h+='<button class="'+cl+'"'+(s.st?' disabled':' onclick="fcPick('+i+')"')+'>'+['A','B'][i]+' '+esc(t)+'</button>'});
     if(s.st){h+='<div style="font-weight:900;margin:6px 0;color:'+(s.pick===c.ci?'#34d399':'#f87171')+'">'+(s.pick===c.ci?'⭕ 正解':'❌ 不正解(正解は '+['A','B'][c.ci]+')')+'</div>'+(c.w?'<div style="border-radius:7px;background:rgba(239,68,68,.15);padding:6px 8px;font-size:12px;font-weight:700;line-height:1.6;color:#fecaca">⚠ '+esc(c.w)+'</div>':'')+'<button class="big rev" style="text-align:center;margin-top:8px" onclick="kqNext()"><b style="font-size:15px">'+(s.i+1>=n?'結果を見る':'次へ')+' ▶</b></button>'}
     h+='</div>';
