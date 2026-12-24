@@ -31,7 +31,8 @@ function meta_(file) {
   try { m = JSON.parse(file.getDescription() || '{}'); } catch (err) {}
   return {
     id: file.getId(), name: file.getName(), user: m.user || '', share: !!m.share,
-    subj: m.subj || '', memo: m.memo || '', at: m.at || '', size: file.getSize()
+    subj: m.subj || '', memo: m.memo || '', fname: m.fname || '', at: m.at || '', size: file.getSize(),
+    pdf: file.getMimeType() === 'application/pdf'
   };
 }
 
@@ -39,7 +40,8 @@ function allPhotos_() {
   var out = [], it = folder_().getFiles();
   while (it.hasNext()) {
     var f = it.next();
-    if (String(f.getMimeType()).indexOf('image/') === 0) out.push(meta_(f));
+    var mime = String(f.getMimeType());
+    if (mime.indexOf('image/') === 0 || mime === 'application/pdf') out.push(meta_(f));
   }
   out.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
   return out;
@@ -65,18 +67,18 @@ function doneMap_() {
 // ---- 画面から呼ぶ ----
 function upload(o) {
   if (USERS.indexOf(String(o.user)) < 0) throw new Error('ユーザー番号が違います');
-  var mt = String(o.data).match(/^data:(image\/[a-z+]+);base64,(.+)$/);
-  if (!mt) throw new Error('画像ではありません');
+  var mt = String(o.data).match(/^data:(image\/[a-z+]+|application\/pdf);base64,(.+)$/);
+  if (!mt) throw new Error('画像かPDFではありません');
   var now = new Date();
   var at = Utilities.formatDate(now, 'Asia/Tokyo', 'yyyy-MM-dd HH:mm:ss');
   var stamp = Utilities.formatDate(now, 'Asia/Tokyo', 'yyyyMMdd-HHmmss');
-  var ext = mt[1] === 'image/png' ? 'png' : 'jpg';
+  var ext = mt[1] === 'application/pdf' ? 'pdf' : mt[1] === 'image/png' ? 'png' : 'jpg';
   var name = o.user + '_' + stamp + '_' + (o.n || 1) + '.' + ext;
   var blob = Utilities.newBlob(Utilities.base64Decode(mt[2]), mt[1], name);
   var f = folder_().createFile(blob);
   f.setDescription(JSON.stringify({
     user: String(o.user), share: !!o.share, subj: String(o.subj || '').slice(0, 40),
-    memo: String(o.memo || '').slice(0, 200), at: at
+    memo: String(o.memo || '').slice(0, 200), fname: String(o.fname || '').slice(0, 120), at: at
   }));
   return { ok: true, id: f.getId(), at: at };
 }

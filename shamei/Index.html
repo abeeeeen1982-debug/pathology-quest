@@ -38,12 +38,12 @@ function logout(){localStorage.removeItem('shamei-user');U=null;login()}
 function main(){
   var last=localStorage.getItem('shamei-subj')||'';
   var h='<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#9fb3cc"><span>👤 ユーザー '+U+'</span><button class="mini" onclick="logout()">番号を変える</button></div>';
-  h+='<h1>📷 写メを送る</h1><div class="sub">教科書・プリント・板書の写真を送ると、フォルダにたまります。<br>「アプリ問題更新」のときに問題になり、学習クエストの「📷 読込問題」に入ります。</div>';
+  h+='<h1>📷 写メを送る</h1><div class="sub">教科書・プリント・板書の写真やPDFを送ると、フォルダにたまります。<br>「アプリ問題更新」のときに問題になり、学習クエストの「📷 読込問題」に入ります。</div>';
   h+='<div class="box" style="margin-top:12px">';
   h+='<button class="btn gr" onclick="document.getElementById(\'cam\').click()">📸 カメラで撮る</button>';
-  h+='<button class="btn gy" style="margin-top:8px" onclick="document.getElementById(\'pic\').click()">🖼 写真をえらぶ(何枚でも)</button>';
+  h+='<button class="btn gy" style="margin-top:8px" onclick="document.getElementById(\'pic\').click()">🖼 写真・PDFをえらぶ(何枚でも)</button>';
   h+='<input id="cam" type="file" accept="image/*" capture="environment" style="display:none" onchange="add(this)">';
-  h+='<input id="pic" type="file" accept="image/*" multiple style="display:none" onchange="add(this)">';
+  h+='<input id="pic" type="file" accept="image/*,application/pdf,.pdf" multiple style="display:none" onchange="add(this)">';
   h+='<div id="pv" class="prev"></div>';
   h+='<label class="t">科目</label><select id="subj"><option value="">(写真から判断)</option>'+SUBJ.map(function(s){return '<option'+(s===last?' selected':'')+'>'+s+'</option>'}).join('')+'</select>';
   h+='<label class="t">メモ(なくてOK)</label><input id="memo" placeholder="例: 第3章 炎症 / 先生がテストに出すと言った">';
@@ -53,8 +53,11 @@ function main(){
   A.innerHTML=h;loadList();
 }
 function add(inp){var fs=[].slice.call(inp.files||[]);fs.forEach(function(f){FILES.push(f)});inp.value='';drawPv()}
-function drawPv(){var pv=document.getElementById('pv');pv.innerHTML='';FILES.forEach(function(f,i){var u=URL.createObjectURL(f);var d=document.createElement('div');d.style.position='relative';d.innerHTML='<img src="'+u+'"><button class="mini" style="position:absolute;right:2px;top:2px;padding:2px 6px" onclick="FILES.splice('+i+',1);drawPv()">✕</button>';pv.appendChild(d)});
+function drawPv(){var pv=document.getElementById('pv');pv.innerHTML='';FILES.forEach(function(f,i){var u=URL.createObjectURL(f);var d=document.createElement('div');d.style.position='relative';d.innerHTML=(isPdf(f)?'<div style="aspect-ratio:1;border-radius:8px;background:rgba(239,68,68,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;padding:4px;text-align:center;overflow:hidden;word-break:break-all"><span style="font-size:26px">📄</span>'+esc(f.name)+'</div>':'<img src="'+u+'">')+'<button class="mini" style="position:absolute;right:2px;top:2px;padding:2px 6px" onclick="FILES.splice('+i+',1);drawPv()">✕</button>';pv.appendChild(d)});
   var b=document.getElementById('sb');if(b)b.textContent=FILES.length?'送る('+FILES.length+'枚)':'送る'}
+function isPdf(f){return f.type==='application/pdf'||/\.pdf$/i.test(f.name)}
+// PDFはそのまま(20MBまで)
+function readPdf(f){return new Promise(function(ok,ng){if(f.size>20*1024*1024){ng(new Error('PDFが大きすぎます(20MBまで): '+f.name));return}var r=new FileReader();r.onload=function(){ok(String(r.result).replace(/^data:[^;]*;/,'data:application/pdf;'))};r.onerror=function(){ng(new Error('PDFを開けません'))};r.readAsDataURL(f)})}
 // 長い辺1600pxに縮めてJPEGに(文字が読める大きさ)
 function shrink(f){return new Promise(function(ok,ng){var img=new Image();img.onload=function(){var s=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};img.onerror=function(){ng(new Error('画像を開けません'))};img.src=URL.createObjectURL(f)})}
 function call(fn){var args=[].slice.call(arguments,1);return new Promise(function(ok,ng){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(ng);r[fn].apply(r,args)})}
@@ -63,17 +66,17 @@ async function send(){
   if(!FILES.length){msg('写真をえらんでください','#f87171');return}
   var subj=document.getElementById('subj').value,memo=document.getElementById('memo').value,share=document.getElementById('share').checked;
   localStorage.setItem('shamei-subj',subj);
-  var b=document.getElementById('sb');b.disabled=true;var n=FILES.length,ok=0;
+  var b=document.getElementById('sb');b.disabled=true;var n=FILES.length,ok=0,ng=[];
   for(var i=0;i<n;i++){msg('送信中… '+(i+1)+' / '+n);
-    try{var d=await shrink(FILES[i]);await call('upload',{user:U,data:d,subj:subj,memo:memo,share:share,n:i+1});ok++}catch(e){msg('失敗: '+(e.message||e),'#f87171')}}
+    try{var F=FILES[i],d=isPdf(F)?await readPdf(F):await shrink(F);await call('upload',{user:U,data:d,fname:F.name,subj:subj,memo:memo,share:share,n:i+1});ok++}catch(e){ng.push(e.message||String(e))}}
   FILES=[];drawPv();b.disabled=false;document.getElementById('memo').value='';
-  msg('✓ '+ok+'枚 送りました。「アプリ問題更新」で問題になります','#34d399');loadList();
+  if(ng.length)msg('✓ '+ok+'件 送りました / 失敗 '+ng.length+'件: '+ng[0],'#f87171');else msg('✓ '+ok+'件 送りました。「アプリ問題更新」で問題になります','#34d399');loadList();
 }
 function loadList(){call('myList',U).then(function(L){var e=document.getElementById('list');if(!e)return;
   if(!L.length){e.innerHTML='<div class="sub">まだありません</div>';return}
   var w=L.filter(function(x){return !x.q}).length;
   var h='<div class="sub">全'+L.length+'枚 ・ 問題化まち '+w+'枚</div>';
-  L.forEach(function(x){h+='<div class="row"><div style="flex:1;min-width:0"><div>'+(x.q?'<span class="tag ok">問題化 '+x.q+'問</span>':'<span class="tag wait">まち</span>')+(x.share?'<span class="tag sh">共有</span>':'')+'<b>'+esc(x.subj||'科目なし')+'</b></div><div style="font-size:11px;color:#9fb3cc">'+esc(x.at)+(x.memo?' ・ '+esc(x.memo):'')+'</div></div>'+
+  L.forEach(function(x){h+='<div class="row"><div style="flex:1;min-width:0"><div>'+(x.q?'<span class="tag ok">問題化 '+x.q+'問</span>':'<span class="tag wait">まち</span>')+(x.share?'<span class="tag sh">共有</span>':'')+''+(x.pdf?'📄 ':'')+'<b>'+esc(x.subj||'科目なし')+'</b>'+(x.pdf&&x.fname?' <span style="font-size:11px;color:#9fb3cc">'+esc(x.fname)+'</span>':'')+'</div><div style="font-size:11px;color:#9fb3cc">'+esc(x.at)+(x.memo?' ・ '+esc(x.memo):'')+'</div></div>'+
     '<button class="mini" onclick="share1(\''+x.id+'\','+(!x.share)+')">'+(x.share?'共有やめる':'共有する')+'</button>'+(x.q?'':'<button class="mini" onclick="del1(\''+x.id+'\')">消す</button>')+'</div>'});
   e.innerHTML=h}).catch(function(err){var e=document.getElementById('list');if(e)e.innerHTML='<div class="sub" style="color:#f87171">読み込めません: '+esc(err.message||err)+'</div>'})}
 function share1(id,v){call('setShare',U,id,v).then(loadList).catch(function(e){alert(e.message||e)})}

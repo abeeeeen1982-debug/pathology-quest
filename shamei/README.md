@@ -8,7 +8,7 @@
 ## 「アプリ問題更新」と言われたら
 
 1. 未処理の写真を取る: `curl -sL "<写メアプリURL>?api=list&key=<API_KEY>"` → `photos` のうち `q` が 0 のもの。
-2. 画像を取る: `?api=img&id=<id>&key=<API_KEY>`(base64)。画像を読んで問題を作る。
+2. 画像・PDFを取る: `?api=img&id=<id>&key=<API_KEY>`(base64。`mime` が application/pdf ならPDF。PDFはページごとに読む)。読んで問題を作る。
 3. `public/gakushu/yomikomi.json` の `items` に足す(1問1件):
    - `id`(重複しない)、`owner`(写真の user)、`share`(写真の share)、`subj`(科目。写真の subj か、内容から判断)
    - `src` = 出典の見出し(例: 「第3章 炎症 ＞ 急性炎症」。写真の見出しを書く)
