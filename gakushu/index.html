@@ -46,7 +46,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;
 function render(){rdStop();if(DT){clearInterval(DT);DT=null}
   document.getElementById('fb').disabled=pos<=0;document.getElementById('ff').disabled=pos>=hist.length-1;
   var s=hist[pos];window.scrollTo(0,0);
-  ({home:home,period:period,subject:subject,review:review,plan:plan,quiz:quiz,expl:expl,tview:tview,log:logV,set:setV,ask:askV})[s.v](s);
+  ({home:home,period:period,subject:subject,review:review,plan:plan,quiz:quiz,expl:expl,tview:tview,log:logV,set:setV,ask:askV,yomi:yomiV})[s.v](s);
 }
 function home(){
   var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:#9fb3cc"><span>'+(ADM?'👑 管理者 013(サンプル表示・数字は仮)':'👤 ユーザー '+U)+'</span><span><button class="mb" style="width:auto;padding:6px 12px;min-height:30px;background:rgba(255,255,255,.1);color:#e8f1fb;font-size:11px;margin-right:6px" onclick="go({v:\'set\'})">🔑 パスワード</button><button class="mb" style="width:auto;padding:6px 12px;min-height:30px;background:rgba(255,255,255,.1);color:#e8f1fb;font-size:11px" onclick="logout()">ログアウト</button></span></div>';
@@ -185,7 +185,7 @@ function kqPick(i){var s=hist[pos],r=s.items[s.i];s.st=1;s.pick=i;if(i===r[4])s.
 function kqNext(){var s=hist[pos];s.i++;s.st=0;s.pick=-1;s.hint=0;render()}
 function kqHint(){var s=hist[pos];s.hint=s.hint?0:1;render()}
 function quiz(s){
-  var n=s.items.length,h='<h1>'+(s.kind==='fc'?'📝 一問一答(2択)':'🎯 国試にチャレンジ')+'</h1><div class="sub">'+esc(s.s)+' ・ '+esc(s.node)+'</div>';
+  var n=s.items.length,h='<h1>'+(s.ym?'📷 読込問題':s.kind==='fc'?'📝 一問一答(2択)':'🎯 国試にチャレンジ')+'</h1><div class="sub">'+esc(s.s)+' ・ '+esc(s.node)+'</div>';
   if(s.i>=n){
     if(!s.saved){s.saved=1;QL.push({t:Date.now(),s:s.s,node:s.node,kind:s.kind,ok:s.ok,n:n,qs:s.items.map(qref)});try{localStorage.setItem(LK,JSON.stringify(QL))}catch(e){}}
     h+='<div class="q" style="text-align:center;margin-top:14px"><div style="font-size:13px;color:#9fb3cc">結果</div><div style="font-size:40px;font-weight:900">'+s.ok+' / '+n+'</div><div style="font-size:12px;color:#9fb3cc;margin-top:6px">'+esc(s.prev)+'</div><div style="font-size:12px;color:#6ee7b7;margin-top:4px">✓ 記録しました(経過・履歴に残ります)</div></div>';
@@ -394,7 +394,7 @@ function rdStop(){TS.on=false;TS.paused=false;TS.tok++;try{if(rdOK())speechSynth
 function rdRate(v){TS.rate=+v;try{localStorage.setItem('gakushu-rate',v)}catch(e){}if(TS.on&&!TS.paused){speechSynthesis.cancel();TS.tok++;rdSpeak()}}
 function rdUI(){var p=document.getElementById('rdp');if(p)p.textContent=TS.paused?'▶ つづき':'⏸ 一時停止';var s=document.getElementById('rds');if(s)s.style.opacity=TS.on?1:.4}
 function rdBar(){var o=[[.75,'ゆっくり'],[1,'ふつう'],[1.25,'やや速い'],[1.5,'速い'],[2,'とても速い']],h='<div style="position:sticky;top:0;z-index:20;background:rgba(9,22,42,.96);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:8px;margin-bottom:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button class="mb" style="width:auto;padding:7px 12px;background:#10b981;color:#04231a" onclick="rdAll()">🔊 全部読む</button><button id="rdp" class="mb" style="width:auto;padding:7px 10px;background:rgba(255,255,255,.12);color:#e8f1fb" onclick="rdPause()">⏸ 一時停止</button><button id="rds" class="mb" style="width:auto;padding:7px 10px;background:rgba(255,255,255,.12);color:#e8f1fb;opacity:.4" onclick="rdStop()">⏹</button><select onchange="rdRate(this.value)" style="margin-left:auto;background:#0e2748;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:6px;font:inherit;font-size:12px">';
-  o.forEach(function(x){h+='<option value="'+x[0]+'"'+(Math.abs(x[0]-TS.rate)<.01?' selected':'')+'>速さ: '+x[1]+'</option>'});return h+'</select></div>'}
+  o.forEach(function(x){h+='<option value="'+x[0]+'"'+(Math.abs(x[0]-TS.rate)<.01?' selected':'')+'>速さ: '+x[1]+'</option>'});return h+'</select>'+ymBtn('bar')+'</div>'}
 function sha(t){var b=new TextEncoder().encode(t);return crypto.subtle.digest('SHA-256',b).then(function(d){return Array.prototype.map.call(new Uint8Array(d),function(x){return('0'+x.toString(16)).slice(-2)}).join('')})}
 function pwKey(id){return 'gakushu-pw-'+id}
 function pwHash(id,pw){return sha('gakushu|'+id+'|'+pw)}
@@ -462,6 +462,7 @@ function plan(){
   h+='<h2>▼ ここまでの経過</h2>'+tilesH()+'';
   h+=chartH();
   h+=revBox();
+  h+=ymBtn('plan');
   h+='<h2>▼ 学科(タップでシンプルテキスト)</h2>'+chipsF()+'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">';
   subjList().forEach(function(o){var x=o.x,i=o.i;h+='<button class="card" style="margin:0;padding:9px" onclick="go({v:\'subject\',p:NOW,s:\''+x[0]+'\',tab:1})"><span style="font-size:20px">'+x[1]+'</span><span style="min-width:0"><span class="t" style="display:block;font-size:13px">'+x[0]+'</span>'+statHtml(x[0],i)+'</span></button>'});
   h+='</div>';
@@ -480,5 +481,40 @@ function review(){
   h+='<div class="note">本番では、間違えた問題は翌日、正解した問題は3日後・1週間後…と間をあけて自動で出ます。</div>';
   A.innerHTML=h;
 }
+// ===== 📷 読込問題(写メアプリで送った写真から作った問題) =====
+// 問題は ./yomikomi.json(「アプリ問題更新」で Claude が足す)。owner=自分 か share=true の問題だけ出る
+var SHAMEI_URL='https://script.google.com/macros/s/AKfycbx-Hko1Y5O2vHyg_ifAaBngsaHAdL2hoytUVv9B9ggZBJEZCDLDocSiVQloGVDdCpEA/exec';
+var YM=null,YMG=[];
+function ymLoad(){if(typeof fetch==='undefined')return;fetch('./yomikomi.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){YM=d;ymDone()}).catch(function(){YM={items:[]};ymDone()})}
+function ymDone(){ymPaint();if(hist[pos]&&hist[pos].v==='yomi')render()}
+function ymMine(){return((YM&&YM.items)||[]).filter(function(x){return x.owner===U||x.share})}
+function ymOn(){return U==='013'||ymMine().length>0}
+function ymNew(L){var b='';L.forEach(function(x){if((x.batch||x.at)>b)b=x.batch||x.at});return L.filter(function(x){return(x.batch||x.at)===b})}
+function ymN(){return YM&&ymMine().length?ymMine().length+'問':''}
+function ymW(){if(!YM)return'読み込み中…';var n=ymMine().length;return n?'全'+n+'問 ・ 最新 '+ymNew(ymMine()).length+'問':'まだありません(写メアプリから写真を送ってください)'}
+function ymPaint(){var on=ymOn(),e=document.querySelectorAll('.ymb'),k;for(k=0;k<e.length;k++)e[k].style.display=on?'':'none';e=document.querySelectorAll('.ymn');for(k=0;k<e.length;k++)e[k].textContent=ymN();e=document.querySelectorAll('.ymw');for(k=0;k<e.length;k++)e[k].textContent=ymW()}
+function ymBtn(w){var hide=YM&&!ymOn()||!YM&&U!=='013';
+  if(w==='bar')return '<button class="mb ymb" style="width:auto;flex:1 0 auto;padding:7px 9px;white-space:nowrap;background:#a855f7;color:#fff;display:'+(hide?'none':'')+'" onclick="go({v:\'yomi\',sj:CURS})">📷 読込問題<small class="ymn" style="margin-left:3px">'+ymN()+'</small></button>';
+  return '<div class="ymb" style="display:'+(hide?'none':'')+'"><h2>▼ 読込問題(写メから作った問題)</h2><button class="card" style="border-color:rgba(168,85,247,.6);background:rgba(168,85,247,.16)" onclick="go({v:\'yomi\'})"><div class="ic">📷</div><div><div class="t">読込問題</div><div class="s ymw">'+ymW()+'</div></div><div class="go">›</div></button></div>'}
+function ymItem(x,i){return[0,i+1,x.q,x.ch,x.a,x.hint||'',(x.ex||'')+(x.src?'\n出典: '+x.src:''),'📷 '+(x.src||'写メ')+' ・ 問題化 '+String(x.at||'').slice(0,16)]}
+function ymStart(key,mode){var L=ymMine(),lab;
+  if(key==='new'){L=ymNew(L);lab='最新'}else if(key==='all'){lab='全問'}else{L=L.filter(function(x){return(x.subj||'')+'|'+(x.src||'')===key});lab=key.split('|')[1]||'写メ'}
+  if(mode==='r10'){L=shuf(L).slice(0,10);lab+=' ランダム10問'}
+  if(!L.length){toast('問題がありません');return}
+  var sj=L[0].subj&&L.every(function(x){return x.subj===L[0].subj})?L[0].subj:'読込問題',nd='読込('+lab+')';
+  go({v:'quiz',kind:'kq',ym:1,s:sj,node:nd,items:L.map(ymItem),i:0,ok:0,st:0,pick:-1,hint:0,prev:lastTxt(sj,nd)})}
+function yomiV(s){var L=ymMine(),h='<h1>📷 読込問題</h1><div class="sub">写メアプリで送った写真から作った問題(自分の分 ＋ 全員共有の分)。各問題に出典(見出し)と問題化日時がつきます。</div>';
+  h+='<a href="'+SHAMEI_URL+'" target="_blank" rel="noopener" class="big" style="display:block;text-decoration:none;text-align:center;background:#a855f7;color:#fff;margin-top:12px"><b style="font-size:17px">📸 写メアプリを開く</b><span style="font-size:12px">写真を送る → 「アプリ問題更新」で、ここに問題が入ります</span></a>';
+  if(!YM){h+='<div class="q" style="margin-top:12px"><p>読み込み中…</p></div>';A.innerHTML=h;return}
+  if(!L.length){h+='<div class="q" style="margin-top:12px"><p>まだ読込問題はありません。</p><div class="note" style="margin:0">① 写メアプリで、ユーザー番号 '+U+' でログインして写真を送る<br>② 「アプリ問題更新」と伝える<br>③ ここに問題が入ります(「全員に共有」にした写真は、全員の読込問題に入ります)</div></div>';A.innerHTML=h;return}
+  var nw=ymNew(L),b=nw[0].batch||nw[0].at;
+  h+='<button class="big rev" style="margin-top:12px" onclick="ymStart(\'new\')"><small>🆕 最新の更新('+esc(String(b).slice(0,16))+')</small><b>最新の問題 '+nw.length+'問</b></button>';
+  h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="mb" style="background:#0ea5e9;color:#04202e;min-height:44px" onclick="ymStart(\'all\',\'r10\')">🎲 ランダム10問</button><button class="mb" style="background:rgba(255,255,255,.12);color:#e8f1fb;min-height:44px" onclick="ymStart(\'all\')">全問('+L.length+'問)</button></div>';
+  var G={},order=[];L.forEach(function(x){var k=(x.subj||'')+'|'+(x.src||'');if(!G[k]){G[k]={k:k,subj:x.subj||'',src:x.src||'写メ',n:0,at:'',mine:0,sh:0};order.push(k)}var g=G[k];g.n++;if((x.at||'')>g.at)g.at=x.at||'';if(x.owner===U)g.mine=1;else g.sh=1});
+  order.sort(function(a,b){var A1=G[a],B1=G[b];if(s.sj&&(A1.subj===s.sj)!==(B1.subj===s.sj))return A1.subj===s.sj?-1:1;return A1.at<B1.at?1:-1});
+  YMG=order;h+='<h2>▼ 見出しごと(新しい順'+(s.sj?'・'+esc(s.sj)+'を先頭に':'')+')</h2>';
+  order.forEach(function(k){var g=G[k],nd='読込('+g.src+')';h+='<button class="card" onclick="ymStart(YMG['+order.indexOf(k)+'])"><div class="ic">📷</div><div style="min-width:0"><div class="t">'+esc(g.src)+'</div><div class="s">'+(g.subj?esc(g.subj)+' ・ ':'')+g.n+'問 ・ 問題化 '+esc(g.at.slice(0,16))+(g.sh?' <span class="pill" style="background:rgba(37,99,235,.5)">共有</span>':'')+'</div><div class="s" style="font-size:10px">'+esc(lastTxt(g.subj||'読込問題',nd))+'</div></div><div class="go">›</div></button>'});
+  A.innerHTML=h}
+ymLoad();
 if(U){render();if(needAsk())go({v:'ask'})}else loginView();
 </script></body></html>
