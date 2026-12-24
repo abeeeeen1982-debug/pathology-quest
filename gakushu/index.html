@@ -536,7 +536,7 @@ var SHAMEI_URL='https://script.google.com/macros/s/AKfycbx-Hko1Y5O2vHyg_ifAaBngs
 var YM=null,YMG=[];
 function ymLoad(){if(typeof fetch==='undefined')return;fetch('./yomikomi.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){YM=d;ymDone()}).catch(function(){YM={items:[]};ymDone()})}
 function ymDone(){ymPaint();var h0=hist[pos];if(h0&&(h0.v==='yomi'||h0.v==='subject'&&ymOn()&&!document.querySelector('.tabs .ymb')&&!TS.on))render()}
-function ymMine(){return((YM&&YM.items)||[]).filter(function(x){return x.owner===U||x.share})}
+function ymMine(){return((YM&&YM.items)||[]).filter(function(x){return x.owner===U||x.share||(x.to||[]).indexOf(U)>=0})}
 function ymOn(){return U==='013'||ymMine().length>0}
 function ymNew(L){var b='';L.forEach(function(x){if((x.batch||x.at)>b)b=x.batch||x.at});return L.filter(function(x){return(x.batch||x.at)===b})}
 function ymN(){return YM&&ymMine().length?ymMine().length+'問':''}
