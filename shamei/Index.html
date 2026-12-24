@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja"><head><base target="_top"><meta charset="UTF-8">
+<style>
+*{box-sizing:border-box}html,body{margin:0}
+body{background:#0b1f3a;color:#e8f1fb;font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:440px;margin:0 auto;padding:16px 14px 40px}
+h1{margin:6px 0 2px;font-size:22px}.sub{font-size:12px;color:#b6c8dd;line-height:1.7}
+h2{font-size:13px;color:#fdba74;margin:18px 0 8px}
+.box{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);border-radius:16px;padding:12px;margin-bottom:10px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:900;font-size:16px;cursor:pointer;text-align:center}
+.or{background:linear-gradient(90deg,#f97316,#fbbf24);color:#2b1400}.gr{background:#10b981;color:#04231a}.gy{background:rgba(255,255,255,.12);color:#e8f1fb}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:inherit}
+select option{background:#0e2748}
+label.t{display:block;font-size:12px;font-weight:800;color:#9fb3cc;margin:10px 0 4px}
+.prev{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.prev img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.sw{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:800}.sw input{width:24px;height:24px}
+.row{display:flex;gap:8px;align-items:center;border-top:1px solid rgba(255,255,255,.1);padding:8px 0;font-size:13px}
+.tag{display:inline-block;font-size:10px;font-weight:900;padding:2px 7px;border-radius:99px;margin-right:4px}
+.ok{background:#10b981;color:#04231a}.wait{background:#f59e0b;color:#2b1a00}.sh{background:#2563eb;color:#fff}
+.msg{margin-top:10px;font-weight:800;min-height:20px}
+.mini{border:0;border-radius:8px;padding:5px 8px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.12);color:#e8f1fb}
+</style></head><body><div id="app"></div>
+<script>
+var SUBJ=['医療概論','衛生・公衆衛生','関係法規','解剖学','生理学','病理学概論','臨床医学','東洋医学概論','経絡経穴概論','東洋医学臨床論','運動学','臨床医学総論','その他'];
+var USERS={'001':1,'002':1,'003':1,'004':1,'013':1};
+var U=localStorage.getItem('shamei-user');if(!USERS[U])U=null;
+var A=document.getElementById('app'),FILES=[];
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+function login(){
+  A.innerHTML='<div style="margin-top:50px;text-align:center"><div style="font-size:44px">📷</div><h1>学習クエスト 写メ</h1><div class="sub">学習クエストと同じユーザー番号を入れてください</div>'+
+  '<input id="uid" inputmode="numeric" maxlength="3" placeholder="001" style="margin-top:12px;width:70%;text-align:center;font-size:22px;letter-spacing:6px">'+
+  '<div id="e" class="msg" style="color:#f87171"></div><button class="btn or" style="margin-top:8px" onclick="go()">はじめる</button></div>';
+}
+function go(){var v=document.getElementById('uid').value.trim();if(!USERS[v]){document.getElementById('e').textContent='ユーザー番号が違います';return}U=v;localStorage.setItem('shamei-user',v);main()}
+function logout(){localStorage.removeItem('shamei-user');U=null;login()}
+
+function main(){
+  var last=localStorage.getItem('shamei-subj')||'';
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#9fb3cc"><span>👤 ユーザー '+U+'</span><button class="mini" onclick="logout()">番号を変える</button></div>';
+  h+='<h1>📷 写メを送る</h1><div class="sub">教科書・プリント・板書の写真を送ると、フォルダにたまります。<br>「アプリ問題更新」のときに問題になり、学習クエストの「📷 読込問題」に入ります。</div>';
+  h+='<div class="box" style="margin-top:12px">';
+  h+='<button class="btn gr" onclick="document.getElementById(\'cam\').click()">📸 カメラで撮る</button>';
+  h+='<button class="btn gy" style="margin-top:8px" onclick="document.getElementById(\'pic\').click()">🖼 写真をえらぶ(何枚でも)</button>';
+  h+='<input id="cam" type="file" accept="image/*" capture="environment" style="display:none" onchange="add(this)">';
+  h+='<input id="pic" type="file" accept="image/*" multiple style="display:none" onchange="add(this)">';
+  h+='<div id="pv" class="prev"></div>';
+  h+='<label class="t">科目</label><select id="subj"><option value="">(写真から判断)</option>'+SUBJ.map(function(s){return '<option'+(s===last?' selected':'')+'>'+s+'</option>'}).join('')+'</select>';
+  h+='<label class="t">メモ(なくてOK)</label><input id="memo" placeholder="例: 第3章 炎症 / 先生がテストに出すと言った">';
+  h+='<label class="sw"><input type="checkbox" id="share"> 👥 全員に共有する<span style="font-size:11px;color:#9fb3cc;font-weight:600">(全員の読込問題に入ります)</span></label>';
+  h+='<button id="sb" class="btn or" style="margin-top:12px" onclick="send()">送る</button><div id="m" class="msg"></div></div>';
+  h+='<h2>▼ 送った写真</h2><div id="list" class="box"><div class="sub">読み込み中…</div></div>';
+  A.innerHTML=h;loadList();
+}
+function add(inp){var fs=[].slice.call(inp.files||[]);fs.forEach(function(f){FILES.push(f)});inp.value='';drawPv()}
+function drawPv(){var pv=document.getElementById('pv');pv.innerHTML='';FILES.forEach(function(f,i){var u=URL.createObjectURL(f);var d=document.createElement('div');d.style.position='relative';d.innerHTML='<img src="'+u+'"><button class="mini" style="position:absolute;right:2px;top:2px;padding:2px 6px" onclick="FILES.splice('+i+',1);drawPv()">✕</button>';pv.appendChild(d)});
+  var b=document.getElementById('sb');if(b)b.textContent=FILES.length?'送る('+FILES.length+'枚)':'送る'}
+// 長い辺1600pxに縮めてJPEGに(文字が読める大きさ)
+function shrink(f){return new Promise(function(ok,ng){var img=new Image();img.onload=function(){var s=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85))};img.onerror=function(){ng(new Error('画像を開けません'))};img.src=URL.createObjectURL(f)})}
+function call(fn){var args=[].slice.call(arguments,1);return new Promise(function(ok,ng){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(ng);r[fn].apply(r,args)})}
+function msg(t,c){var e=document.getElementById('m');e.textContent=t;e.style.color=c||'#e8f1fb'}
+async function send(){
+  if(!FILES.length){msg('写真をえらんでください','#f87171');return}
+  var subj=document.getElementById('subj').value,memo=document.getElementById('memo').value,share=document.getElementById('share').checked;
+  localStorage.setItem('shamei-subj',subj);
+  var b=document.getElementById('sb');b.disabled=true;var n=FILES.length,ok=0;
+  for(var i=0;i<n;i++){msg('送信中… '+(i+1)+' / '+n);
+    try{var d=await shrink(FILES[i]);await call('upload',{user:U,data:d,subj:subj,memo:memo,share:share,n:i+1});ok++}catch(e){msg('失敗: '+(e.message||e),'#f87171')}}
+  FILES=[];drawPv();b.disabled=false;document.getElementById('memo').value='';
+  msg('✓ '+ok+'枚 送りました。「アプリ問題更新」で問題になります','#34d399');loadList();
+}
+function loadList(){call('myList',U).then(function(L){var e=document.getElementById('list');if(!e)return;
+  if(!L.length){e.innerHTML='<div class="sub">まだありません</div>';return}
+  var w=L.filter(function(x){return !x.q}).length;
+  var h='<div class="sub">全'+L.length+'枚 ・ 問題化まち '+w+'枚</div>';
+  L.forEach(function(x){h+='<div class="row"><div style="flex:1;min-width:0"><div>'+(x.q?'<span class="tag ok">問題化 '+x.q+'問</span>':'<span class="tag wait">まち</span>')+(x.share?'<span class="tag sh">共有</span>':'')+'<b>'+esc(x.subj||'科目なし')+'</b></div><div style="font-size:11px;color:#9fb3cc">'+esc(x.at)+(x.memo?' ・ '+esc(x.memo):'')+'</div></div>'+
+    '<button class="mini" onclick="share1(\''+x.id+'\','+(!x.share)+')">'+(x.share?'共有やめる':'共有する')+'</button>'+(x.q?'':'<button class="mini" onclick="del1(\''+x.id+'\')">消す</button>')+'</div>'});
+  e.innerHTML=h}).catch(function(err){var e=document.getElementById('list');if(e)e.innerHTML='<div class="sub" style="color:#f87171">読み込めません: '+esc(err.message||err)+'</div>'})}
+function share1(id,v){call('setShare',U,id,v).then(loadList).catch(function(e){alert(e.message||e)})}
+function del1(id){if(!confirm('この写真を消しますか?'))return;call('removePhoto',U,id).then(loadList).catch(function(e){alert(e.message||e)})}
+U?main():login();
+</script></body></html>
